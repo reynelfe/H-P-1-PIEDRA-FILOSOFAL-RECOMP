@@ -1,10 +1,10 @@
 # HP1 Recomp — proyecto Godot
 
 Proyecto Godot creado para trabajar la **capa de inspección y prototipado
-visual** del recomp de HP1 con ayuda de IA. El runtime nativo (`../hp1-native`)
-sigue siendo Rust/CMake y no se toca desde aquí, y las fuentes de verdad del
-port siguen siendo sus trazas (`PS1_METRICS`, `PS1_VRAM_DUMP_PATH`,
-`PS1_RAM_DUMP_FRAME`, `HP1_TRACE_*`).
+visual** del recomp de HP1 con ayuda de IA. El runtime nativo
+([`../hp1-native`](../hp1-native)) es C++/CMake, las herramientas de disco son
+Rust y las fuentes de verdad del port siguen siendo sus trazas (`PS1_METRICS`,
+`PS1_VRAM_DUMP_PATH`, `PS1_RAM_DUMP_FRAME`, `HP1_TRACE_*`).
 
 ## Godot AI (MCP)
 
@@ -16,7 +16,8 @@ port siguen siendo sus trazas (`PS1_METRICS`, `PS1_VRAM_DUMP_PATH`,
 ### Abrir el proyecto
 
 ```sh
-godot --editor --path ~/Documentos/H-P-personal-ps1/hp1-godot
+# Desde la raíz del repositorio
+godot --editor --path hp1-godot
 ```
 
 El servidor MCP solo existe mientras este editor está abierto. El dock
@@ -45,7 +46,8 @@ páginas de display (`0,0` y `0,256`), imprime:
 - `diff`: diferencia con el volcado anterior (detecta congelados y animación).
 
 ```sh
-godot --headless --path ~/Documentos/H-P-personal-ps1/hp1-godot \
+# Desde la raíz del repositorio
+godot --headless --path hp1-godot \
   -s tools/vram_report.gd -- <directorio-o-ppm-absoluto>...
 ```
 
