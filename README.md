@@ -104,11 +104,15 @@ git checkout 49c4a51
 git submodule update --init --recursive
 git apply ../../../patches/ps1recomp/hp1-runtime.patch
 
-# 2) Volver y construir el recomp + runtime
+# 2) Compilar el analizador y el recompilador
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DPS1RECOMP_BUILD_TESTS=OFF
+cmake --build build -j8 --target ps1Analyzer ps1Recomp
+
+# 3) Volver y construir el recomp + runtime
 cd ../../..
 ./ps1recomp/build_loader.sh
 
-# 3) Ejecutar el título/menú
+# 4) Ejecutar el título/menú
 HP1_SKIP_CDINIT=1 HP1_PRELOAD_OVERLAY_DIR=1 HP1_FORCE_AUDIO_CONSUME=1 \
 HP1_RING_FILL=1 HP1_MOVIE_ZERO_LBA=241521 HP1_TICK_TIMER=1 HP1_PAD_BRIDGE=1 \
 PS1_DISPATCH_PERMISSIVE=1 \

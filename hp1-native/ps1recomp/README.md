@@ -23,6 +23,17 @@ sobre un clon de <https://github.com/PS1Recomp/ps1-recomp> en
 >   --add-func 0x30A28 --add-func 0x30A8C
 > ```
 
+La primera vez hay que compilar el analizador y el recompilador del clon de
+PS1Recomp (el script construye `ps1Runtime` al final, pero no estas dos
+herramientas):
+
+```bash
+cd local/vendor/ps1-recomp
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DPS1RECOMP_BUILD_TESTS=OFF
+cmake --build build -j8 --target ps1Analyzer ps1Recomp
+cd ../../..
+```
+
 ```bash
 cd hp1-native
 export HP1_NO_EARLY_JUMP=1          # no saltar al overlay desde el main del loader
