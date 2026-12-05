@@ -1,7 +1,7 @@
 * text=auto eol=lf
 
 # Addon de terceros: no cuenta para el lenguaje del repositorio.
-hp1-godot/addons/godot_ai/** linguist-vendored
+hp1-godot/addons/godot_ai/** linguist-vendored linguist-detectable=false
 
 # El parche es texto generado; se revisa como diff normal.
 hp1-native/patches/**/*.patch text eol=lf
