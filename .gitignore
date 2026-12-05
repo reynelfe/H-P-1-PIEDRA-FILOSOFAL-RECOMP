@@ -74,6 +74,7 @@ compile_commands.json
 *.ppm
 *.trace
 *.snap
+!hp1-native/tools/hp1-disc/tests/snapshots/*.snap
 *.dump
 *.hpsave
 

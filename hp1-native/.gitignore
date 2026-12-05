@@ -39,6 +39,7 @@ KEYS.BIN
 # Trazas, volcados y capturas
 *.trace
 *.snap
+!tools/hp1-disc/tests/snapshots/*.snap
 *.dump
 *.sav
 *.mcr

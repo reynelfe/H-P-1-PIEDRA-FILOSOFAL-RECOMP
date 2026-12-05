@@ -1,0 +1,138 @@
+---
+source: tools/hp1-disc/tests/synthetic.rs
+expression: m
+---
+{
+  "schema_version": 1,
+  "tool": {
+    "name": "hp1-disc",
+    "version": "0.1.0"
+  },
+  "source": {
+    "kind": "bin_cue",
+    "file_name": "test.cue",
+    "data_file": "test.bin",
+    "bytes": 150528,
+    "sha256": "[sha256]"
+  },
+  "identification": {
+    "platform": "ps1",
+    "edition": "Retail disc image (BIN/CUE)",
+    "region": "PAL",
+    "serial": "SLES-99999",
+    "executable": "SLES_999.99",
+    "main_executable": "TEST.GAM",
+    "boot_file": "SYSTEM.CNF",
+    "compatibility": "unverified"
+  },
+  "disc": {
+    "volume_id": "TEST_DISC",
+    "system_id": "PLAYSTATION",
+    "sector_size": 2352,
+    "volume_space_sectors": 64,
+    "observed_sectors": 64,
+    "complete": true,
+    "missing_sectors": 0,
+    "files": [
+      {
+        "path": "SYSTEM.CNF",
+        "lba": 20,
+        "size": 62,
+        "is_dir": false,
+        "available": true,
+        "sha256": "[sha256]"
+      },
+      {
+        "path": "SLES_999.99",
+        "lba": 21,
+        "size": 2048,
+        "is_dir": false,
+        "available": true,
+        "sha256": "[sha256]",
+        "psx_exe": {
+          "entry": 1064412,
+          "text_addr": 1048576,
+          "text_size": 55296,
+          "load_addr": 2148532224
+        }
+      },
+      {
+        "path": "POTTER.DIR",
+        "lba": 22,
+        "size": 44,
+        "is_dir": false,
+        "available": true,
+        "sha256": "[sha256]"
+      },
+      {
+        "path": "POTTER.DAT",
+        "lba": 24,
+        "size": 4096,
+        "is_dir": false,
+        "available": true,
+        "sha256": "[sha256]"
+      },
+      {
+        "path": "MOVIES",
+        "lba": 30,
+        "size": 2048,
+        "is_dir": true,
+        "available": true
+      },
+      {
+        "path": "MOVIES/TEST.STR",
+        "lba": 31,
+        "size": 2048,
+        "is_dir": false,
+        "available": true,
+        "sha256": "[sha256]"
+      },
+      {
+        "path": "TEST.GAM",
+        "lba": 32,
+        "size": 2048,
+        "is_dir": false,
+        "available": true,
+        "sha256": "[sha256]",
+        "psx_exe": {
+          "entry": 373448,
+          "text_addr": 65536,
+          "text_size": 430080,
+          "load_addr": 2147549184
+        }
+      }
+    ]
+  },
+  "cue": {
+    "tracks": 1,
+    "data_track": 1,
+    "data_mode": "MODE2/2352",
+    "sector_size": 2352,
+    "data_file": "test.bin"
+  },
+  "archive": {
+    "dir_file": "POTTER.DIR",
+    "dat_file": "POTTER.DAT",
+    "entry_count": 2,
+    "dat_size": 4096,
+    "dat_available": 4096,
+    "members": [
+      {
+        "name": "AMERICAN.BIN",
+        "offset": 0,
+        "size": 100,
+        "available": true
+      },
+      {
+        "name": "T1L1M000.WAD",
+        "offset": 2048,
+        "size": 2048,
+        "available": true
+      }
+    ]
+  },
+  "warnings": [
+    "serial SLES-99999 no catalogado; compatibilidad sin verificar"
+  ],
+  "errors": []
+}
