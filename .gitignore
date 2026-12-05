@@ -1,0 +1,103 @@
+# ============================================================================
+# Datos que NUNCA deben entrar al repositorio
+# ============================================================================
+# Copias del juego, imágenes de disco y ejecutables extraídos
+*.bin
+*.cue
+*.iso
+*.chd
+*.pbp
+*.dat
+*.dir
+*.gam
+*.wad
+*.img
+*.vag
+*.xa
+*.str
+*.mov
+*.mp4
+*.ps-x-exe
+*.boot.exe
+EBOOT.PBP
+KEYS.BIN
+
+# Archivos concretos de la raíz del workspace (copia de trabajo local)
+/*.jpg
+/*.jpeg
+/*.png
+/*.exe
+
+# BIOS, tarjetas, guardados y datos extraídos
+bios/
+memcards/
+saves/
+local/
+original-game/
+extracted/
+generated-assets/
+traces-private/
+generated/recomp/
+hp1-native/local/
+hp1-native/bios/
+hp1-native/memcards/
+hp1-native/saves/
+hp1-native/original-game/
+hp1-native/extracted/
+hp1-native/generated-assets/
+hp1-native/traces-private/
+
+# ============================================================================
+# Artefactos de compilación y herramientas
+# ============================================================================
+target/
+build/
+.godot/
+.cache/
+CMakeFiles/
+CMakeCache.txt
+cmake-build-*/
+compile_commands.json
+*.o
+*.obj
+*.a
+*.lib
+*.so
+*.dll
+*.exe
+*.pdb
+*.ilk
+*.dSYM/
+
+# Logs, volcados y capturas de trabajo
+*.log
+*.ppm
+*.trace
+*.snap
+*.dump
+*.hpsave
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# ============================================================================
+# Entornos y secretos
+# ============================================================================
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+
+# ============================================================================
+# Sistema / editores
+# ============================================================================
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*~

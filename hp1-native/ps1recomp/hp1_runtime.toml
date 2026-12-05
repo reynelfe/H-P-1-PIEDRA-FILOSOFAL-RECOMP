@@ -1,0 +1,19 @@
+[game]
+name = "Harry Potter and the Philosopher's Stone"
+serial = "SLES-03663"
+
+# Las rutas son relativas a hp1-native/ (el CWD del runtime). Arranque
+# directo del overlay (sin loader); ver ps1recomp/README.md.
+[disc]
+cue_path = "../Harry Potter and the Philosopher's Stone (Europe) (Es,It,Pt).cue"
+exe_path = "local/extracted/EURO2.GAM"
+
+[video]
+width = 640
+height = 480
+res_scale = 1
+vsync = true
+
+[audio]
+volume = 60
+mute = false

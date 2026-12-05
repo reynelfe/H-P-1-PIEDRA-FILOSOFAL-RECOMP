@@ -1,0 +1,3786 @@
+diff --git a/ps1Recomp/src/dispatch_emitter.cpp b/ps1Recomp/src/dispatch_emitter.cpp
+index 9e53c47..2fe9302 100644
+--- a/ps1Recomp/src/dispatch_emitter.cpp
++++ b/ps1Recomp/src/dispatch_emitter.cpp
+@@ -98,8 +98,8 @@ std::string emitDispatchBody() {
+     static std::unordered_map<uint32_t, uint32_t> s_unknownHits;
+     auto& hitCount = s_unknownHits[addr];
+     if (hitCount < 5) {
+-        fmt::print(stderr, "[DISPATCH] Unknown target: 0x{:08X} (RA=0x{:08X}, phys=0x{:08X})\n",
+-                   addr, ctx->r[31], phys);
++        fmt::print(stderr, "[DISPATCH] Unknown target: 0x{:08X} (RA=0x{:08X}, site=0x{:08X}, phys=0x{:08X})\n",
++                   addr, ctx->r[31], ps1LastIndirectSite(), phys);
+     } else if (hitCount == 5) {
+         fmt::print(stderr, "[DISPATCH] Unknown target: 0x{:08X} -- suppressing further logs\n", addr);
+     }
+diff --git a/ps1Recomp/src/main.cpp b/ps1Recomp/src/main.cpp
+index 98caac2..6623404 100644
+--- a/ps1Recomp/src/main.cpp
++++ b/ps1Recomp/src/main.cpp
+@@ -164,6 +164,154 @@ detectJumpTable(const std::vector<uint32_t> &instrs, size_t jr_idx,
+   return targets;
+ }
+ 
++// Overlay variant of detectJumpTable.
++//
++// An overlay is a raw PS-X EXE segment, not an ELF: its table entries are
++// unrelocated overlay addresses (0x0003C934, not 0x8003C934) and there is no
++// ElfParser section to consult.  The bounds check that guards the table can
++// also sit at function entry, far outside the fixed window used above.  Read
++// the entries straight from the overlay image and stop at the first one that
++// leaves the function -- in practice the table is followed by rodata, so this
++// is unambiguous.
++static std::vector<uint32_t>
++detectOverlayJumpTable(const std::vector<uint32_t> &instrs, size_t jr_idx,
++                       uint32_t funcAddr, uint32_t funcSize,
++                       const uint8_t *code, uint32_t ramBase,
++                       uint32_t codeSize) {
++  if (jr_idx == 0 || code == nullptr || funcSize == 0)
++    return {};
++
++  Instruction jr_inst = MipsDecoder::decode(instrs[jr_idx]);
++  uint8_t target_reg = jr_inst.rs;
++  if (target_reg == 31)
++    return {};
++
++  // Step 1: LW $target_reg, N($base_reg) within 6 instructions back.
++  int lw_idx = -1;
++  uint8_t lw_base_reg = 0;
++  int16_t lw_imm = 0;
++  for (int j = (int)jr_idx - 1; j >= 0 && j >= (int)jr_idx - 6; j--) {
++    Instruction inst = MipsDecoder::decode(instrs[j]);
++    if (inst.id == InstrId::LW && inst.rt == target_reg) {
++      lw_idx = j;
++      lw_base_reg = inst.rs;
++      lw_imm = inst.imm16;
++      break;
++    }
++  }
++  if (lw_idx < 0)
++    return {};
++
++  // Step 2: ADDU $lw_base, $rconst, $rscale within 12 instructions back.
++  int addu_idx = -1;
++  uint8_t addu_rs = 0, addu_rt = 0;
++  for (int j = lw_idx - 1; j >= 0 && j >= (int)jr_idx - 12; j--) {
++    Instruction inst = MipsDecoder::decode(instrs[j]);
++    if (inst.id == InstrId::ADDU && inst.rd == lw_base_reg) {
++      addu_idx = j;
++      addu_rs = inst.rs;
++      addu_rt = inst.rt;
++      break;
++    }
++  }
++  if (addu_idx < 0)
++    return {};
++
++  // Step 3: resolve the constant operand to LUI (+ optional ADDIU).
++  uint32_t lui_val = 0;
++  int16_t addiu_imm = 0;
++  auto traceToLui = [&](uint8_t reg) {
++    lui_val = 0;
++    addiu_imm = 0;
++    for (int j = lw_idx - 1; j >= 0 && j >= (int)jr_idx - 20; j--) {
++      Instruction inst = MipsDecoder::decode(instrs[j]);
++      if (inst.id == InstrId::LUI && inst.rt == reg) {
++        lui_val = static_cast<uint32_t>(static_cast<uint16_t>(inst.imm16)) << 16;
++        return true;
++      }
++      if ((inst.id == InstrId::ADDIU || inst.id == InstrId::ADDI) &&
++          inst.rt == reg && inst.rs == reg) {
++        addiu_imm = inst.imm16;
++      }
++    }
++    return false;
++  };
++
++  // Step 3b: either ADDU operand may be the constant.  Prefer the one that
++  // yields a table inside the overlay image and only fall back to the other
++  // when that check fails: `sltiu`/`lui` sequences that load the *index* often
++  // carry their own `lui` (0x319A8 loads the screen id, 0x319BC the table), and
++  // the naive "rs first" choice then produces an address outside every section.
++  auto resolveBase = [&](uint8_t constReg, uint8_t idxReg, uint32_t &addr,
++                         uint8_t &scaled) {
++    if (!traceToLui(constReg))
++      return false;
++    addr = lui_val + static_cast<uint32_t>(addiu_imm) +
++           static_cast<uint32_t>(lw_imm);
++    scaled = idxReg;
++    if (addr < ramBase)
++      return false;
++    return (addr - ramBase) + 4 <= codeSize;
++  };
++
++  uint8_t scaled_reg = 0;
++  uint32_t table_addr = 0;
++  if (!resolveBase(addu_rs, addu_rt, table_addr, scaled_reg) &&
++      !resolveBase(addu_rt, addu_rs, table_addr, scaled_reg))
++    return {};
++
++  uint32_t table_off = table_addr - ramBase;
++
++  // Step 4: optional bounds check.  It may be at function entry, so scan the
++  // whole function instead of a fixed window.  The address filter below stops
++  // at the first out-of-function entry, which bounds the table even when the
++  // check is not recovered.
++  uint32_t max_entries = kJumpTableMaxEntries;
++  int sll_idx = -1;
++  uint8_t index_reg = 0;
++  for (int j = addu_idx - 1; j >= 0 && j >= (int)jr_idx - 24; j--) {
++    Instruction inst = MipsDecoder::decode(instrs[j]);
++    if (inst.id == InstrId::SLL && inst.rd == scaled_reg && inst.shamt == 2) {
++      sll_idx = j;
++      index_reg = inst.rt;
++      break;
++    }
++  }
++  if (sll_idx >= 0) {
++    for (int j = sll_idx - 1; j >= 0; j--) {
++      Instruction inst = MipsDecoder::decode(instrs[j]);
++      if ((inst.id == InstrId::SLTIU || inst.id == InstrId::SLTI) &&
++          inst.rs == index_reg) {
++        uint32_t bound = static_cast<uint32_t>(static_cast<uint16_t>(inst.imm16));
++        if (bound > 0 && bound <= max_entries)
++          max_entries = bound;
++        break;
++      }
++    }
++  }
++
++  // Step 5: read entries from the overlay image.  Entries are overlay
++  // addresses; stop as soon as one leaves the function or the table.
++  const uint32_t funcEnd = funcAddr + funcSize;
++  std::vector<uint32_t> targets;
++  for (uint32_t i = 0; i < max_entries; ++i) {
++    uint32_t entry_off = table_off + i * 4;
++    if (entry_off + 4 > codeSize)
++      break;
++    uint32_t entry = static_cast<uint32_t>(code[entry_off]) |
++                     (static_cast<uint32_t>(code[entry_off + 1]) << 8) |
++                     (static_cast<uint32_t>(code[entry_off + 2]) << 16) |
++                     (static_cast<uint32_t>(code[entry_off + 3]) << 24);
++    if (entry < funcAddr || entry >= funcEnd)
++      break;
++    if ((entry & 3u) != 0)
++      break;
++    if (std::find(targets.begin(), targets.end(), entry) == targets.end())
++      targets.push_back(entry);
++  }
++  return targets;
++}
++
+ int main(int argc, char *argv[]) {
+   if (argc < 2) {
+     fmt::print("Usage: ps1Recomp <config.toml> [output_file.cpp]\n");
+@@ -636,8 +784,34 @@ int main(int argc, char *argv[]) {
+                      ovl_funcs.size());
+         }
+ 
+-        // Determine function sizes (distance to next function)
+-        std::sort(ovl_funcs.begin(), ovl_funcs.end());
++        // Tamaños explícitos opcionales (parche local para HP1): el config
++        // del analizador trae size por función y evita interpretar datos como
++        // código al calcular la distancia a la función siguiente.
++        std::vector<uint32_t> ovl_sizes;
++        if (ov.contains("sizes")) {
++          auto sizes = toml::find<std::vector<int64_t>>(ov, "sizes");
++          for (auto s : sizes)
++            ovl_sizes.push_back(static_cast<uint32_t>(s));
++        }
++        if (!ovl_sizes.empty() && ovl_sizes.size() != ovl_funcs.size()) {
++          fmt::print(stderr,
++                     "  Warning: {} sizes != {} functions; ignoring sizes\n",
++                     ovl_sizes.size(), ovl_funcs.size());
++          ovl_sizes.clear();
++        }
++        if (!ovl_sizes.empty()) {
++          std::vector<std::pair<uint32_t, uint32_t>> pairs;
++          pairs.reserve(ovl_funcs.size());
++          for (size_t i = 0; i < ovl_funcs.size(); ++i)
++            pairs.emplace_back(ovl_funcs[i], ovl_sizes[i]);
++          std::sort(pairs.begin(), pairs.end());
++          for (size_t i = 0; i < pairs.size(); ++i) {
++            ovl_funcs[i] = pairs[i].first;
++            ovl_sizes[i] = pairs[i].second;
++          }
++        } else {
++          std::sort(ovl_funcs.begin(), ovl_funcs.end());
++        }
+ 
+         // Forward-declare overlay functions
+         for (size_t fi = 0; fi < ovl_funcs.size(); ++fi) {
+@@ -660,7 +834,9 @@ int main(int argc, char *argv[]) {
+             uint32_t fEnd = (fi + 1 < ovl_funcs.size())
+                                 ? ovl_funcs[fi + 1]
+                                 : (ovl_ramBase + ovl_codeSize);
+-            uint32_t fSize = fEnd - fAddr;
++            uint32_t fSize = (fi < ovl_sizes.size())
++                                 ? ovl_sizes[fi]
++                                 : (fEnd - fAddr);
+ 
+             uint32_t localOff = fAddr - ovl_ramBase;
+             if (localOff + fSize > ovl_codeSize)
+@@ -700,6 +876,27 @@ int main(int argc, char *argv[]) {
+               }
+             }
+ 
++            // Recover jump tables before emission.  The generic ELF path
++            // does this in its per-function loop; overlays need the raw
++            // image variant because their entries are unrelocated overlay
++            // addresses and the bounds check can be at function entry.
++            for (uint32_t jj = 0; jj < numInstrs; ++jj) {
++              Instruction jinst = MipsDecoder::decode(rfunc.instructions[jj]);
++              if (jinst.id != InstrId::JR || jinst.rs == 31)
++                continue;
++              auto targets = detectOverlayJumpTable(
++                  rfunc.instructions, jj, fAddr, fSize, code, ovl_ramBase,
++                  ovl_codeSize);
++              if (targets.empty())
++                continue;
++              for (uint32_t target : targets) {
++                uint32_t idx = (target - fAddr) / 4;
++                if (idx < numInstrs)
++                  rfunc.isLabelTarget[idx] = true;
++              }
++              rfunc.jumpTables.push_back({jj, std::move(targets)});
++            }
++
+             result_cpp += emitter.emitFunction(rfunc);
+             result_cpp += "\n";
+           }
+diff --git a/ps1Runtime/include/runtime/bios/bios.h b/ps1Runtime/include/runtime/bios/bios.h
+index 38d8318..45f7eba 100644
+--- a/ps1Runtime/include/runtime/bios/bios.h
++++ b/ps1Runtime/include/runtime/bios/bios.h
+@@ -23,6 +23,8 @@
+ #include "runtime/memory.h"
+ #include <atomic>
+ #include <cstdint>
++#include <cstdio>
++#include <cstdlib>
+ #include <cstdlib>
+ #include <functional>
+ #include <memory>
+@@ -136,6 +138,11 @@ public:
+     ++drainCalls_;
+     if ((++pumpCounter_ & 0x3FFu) == 0)
+       pumpVBlank();
++    // Continuous CD: advance the drive from guest yield points, not only
++    // from the once-per-VBlank tick, so per-sector reads are not limited to
++    // one per frame.
++    if (cdContinuous_ && (++cdTickCounter_ & 0x3Fu) == 0 && cdrom_)
++      cdrom_->tick(3413u * 4u);
+     if (spGuard_)
+       checkStackPointer();
+     // A yield point is only safe where the guest has a usable stack.
+@@ -154,6 +161,12 @@ public:
+     // Deferring costs nothing: the callback stays queued and is dispatched at
+     // the next yield point that does have a stack, a few microseconds later.
+     if (!guestStackUsable()) {
++      if (std::getenv("PS1_CD_DEBUG") &&
++          cdIntPending_.load(std::memory_order_relaxed) != 0) {
++        std::fprintf(stderr, "[CD-DRAIN] no-stack sp=0x%08X pending=%u\n",
++                     ctx_.r29,
++                     cdIntPending_.load(std::memory_order_relaxed));
++      }
+       ++drainDeferredNoStack_;
+       return;
+     }
+@@ -201,6 +214,28 @@ public:
+   // call VSync (the NSF loader is one) still reach a backward branch, and the
+   // counter below keeps the pump cheap enough for that path.
+   // `waiting`: the game is idle in VSync rather than polled mid-work.
++  /// Bring-up: deliver a card event without a card command.  The game's
++  /// libcard waits on SwCARD EvSpINT and never issues the command that would
++  /// normally produce it.
++  void configureCdContinuous();
++
++  void deliverCardEvent(uint32_t spec) {
++    eventSystem_.triggerEvent(0xF0000009, spec | 0x0020);
++    eventSystem_.triggerEvent(0xF0000011, spec | 0x0020);
++  }
++
++  // Card completions are serialized: `_card_info`/`_card_read`/`_card_write`
++  // can be issued back-to-back (HP1 probes two card contexts before waiting),
++  // but libcard's result flags are global.  Delivering every completion in the
++  // issuing call coalesces them and the first `testEvent` consumes the only
++  // event; the second context then waits forever on "Comprobando TARJETA DE
++  // MEMORIA".  Queue one completion and release it on the next VBlank.
++  void queueCardEvent(uint32_t spec) {
++    std::lock_guard<std::mutex> lk(cardEventMutex_);
++    cardEventQueue_.push(spec);
++  }
++  void pumpCardEvent();
++
+   void setVBlankPump(std::function<void(bool waiting)> pump) {
+     vblankPump_ = std::move(pump);
+   }
+@@ -234,8 +269,14 @@ public:
+   // overwrite live data rather than fail loudly.  A frame needs headroom
+   // below $sp, hence the floor.
+   bool guestStackUsable() const {
+-    const uint32_t masked = ctx_.r29 & 0x1FFFFFFFu;
+-    return masked >= 0x400u && masked < 0x200000u;
++    const uint32_t phys = ctx_.r29 & 0x1FFFFFFFu;
++    // El scratchpad de 1 KiB no sirve como pila de callback.
++    if (phys >= 0x1F800000u && phys < 0x1F800400u)
++      return false;
++    // HP1 usa una pila alta (0x807FFE10); Memory la enmascara a 2 MB, así que
++    // el chequeo debe usar la misma máscara que el mapa de RAM.
++    const uint32_t masked = phys & 0x1FFFFFu;
++    return masked >= 0x400u;
+   }
+ 
+   // Diagnostic snapshot (PS1_METRICS).  Written on the game thread, read
+@@ -289,6 +330,7 @@ public:
+ 
+ private:
+   recomp_context &ctx_;
++  cdrom::VirtualFs *fs_ = nullptr;
+   Heap heap_;
+   EventSystem eventSystem_;
+   FileIO fileIo_;
+@@ -305,6 +347,9 @@ private:
+   uint32_t cardRequest(uint32_t port, CardOp op, uint32_t sector, uint32_t addr);
+   bool cardChangeAcked_ = false;     // _new_card: ignore the change flag once
+   uint8_t cardStatus_[2] = {1, 1};   // _card_status per slot
++  // One completion per VBlank; see queueCardEvent().
++  std::queue<uint32_t> cardEventQueue_;
++  std::mutex cardEventMutex_;
+ 
+   // Memory card files ("bu00:"/"bu10:").  Their handles start above FileIO's
+   // so one fd space covers both devices.
+@@ -340,6 +385,10 @@ private:
+   uint32_t padBuf2Size_ = 0;
+   bool padActive_ = false;
+ 
++  // `PS1_CD_CONTINUOUS=1`: advance the CD controller from guest yield points.
++  bool cdContinuous_ = false;
++  uint32_t cdTickCounter_ = 0;
++
+   // BSS mirror addresses for legacy MIPS polling (set via setBssMirrors).
+   // 0 = disabled (HLE-only games leave them unset).
+   uint32_t cdSyncMirror_ = 0;
+diff --git a/ps1Runtime/include/runtime/cdrom/cdrom_controller.h b/ps1Runtime/include/runtime/cdrom/cdrom_controller.h
+index c77b82d..692e64f 100644
+--- a/ps1Runtime/include/runtime/cdrom/cdrom_controller.h
++++ b/ps1Runtime/include/runtime/cdrom/cdrom_controller.h
+@@ -100,6 +100,14 @@ public:
+   // Returns the number of bytes written to `dst`, or 0 if none was ready.
+   uint32_t takeSectorPayload(uint8_t *dst, uint32_t maxBytes);
+ 
++  /// Acknowledge the current INT1 without waiting for the guest to write the
++  /// CD acknowledge bits.  The HLE ring consumer already took the sector, so
++  /// the next tick may deliver the following one.
++  void ackRead() {
++    std::lock_guard<std::recursive_mutex> lk(mtx_);
++    waitingForAck_ = false;
++  }
++
+   // Raw access, kept for tests and diagnostics.  Not safe to read across a
+   // `tick` from another thread -- use `takeSectorPayload` in the DMA and HLE
+   // paths instead.
+@@ -124,6 +132,18 @@ public:
+     std::lock_guard<std::recursive_mutex> lk(mtx_);
+     return cyclesPerSector_;
+   }
++  /// Un ReadN nuevo debe continuar desde currentLba_ en vez de reiniciar al
++  /// último Setloc (streaming del driver nativo de HP1).
++  void setReadContinue(bool v) {
++    std::lock_guard<std::recursive_mutex> lk(mtx_);
++    readContinue_ = v;
++  }
++  /// Fuerza el LBA de la próxima lectura (shim del PoC para la cabecera de
++  /// POTTER.DIR cuando el file system del loader no hace Setloc).
++  void setForcedLba(uint32_t lba) {
++    std::lock_guard<std::recursive_mutex> lk(mtx_);
++    forcedLba_ = lba;
++  }
+ 
+   // XA-ADPCM callback for SPU
+   using XaCallback = std::function<void(const int16_t *, uint32_t)>;
+@@ -141,9 +161,25 @@ public:
+   }
+ 
+   // HLE helper: stop an active read (equivalent to CdlPause from the game's perspective)
++  uint32_t currentLba() const { return currentLba_; }
++
+   void stopReading() {
+     std::lock_guard<std::recursive_mutex> lk(mtx_);
+     state_ = CdromState::Idle;
++    hleMetered_ = false;
++  }
++
++  /// `true` mientras la lectura en curso la lanzo el HLE de `CdRead` y su
++  /// longitud la lleva `psyq_state().cdRemaining`.  Con `false` la lectura es
++  /// streaming de libcd (`CdControlB(6)`): no hay contador y la unidad debe
++  /// seguir alimentandose hasta que el juego la pare.
++  void setHleMetered(bool v) {
++    std::lock_guard<std::recursive_mutex> lk(mtx_);
++    hleMetered_ = v;
++  }
++  bool hleMetered() const {
++    std::lock_guard<std::recursive_mutex> lk(mtx_);
++    return hleMetered_;
+   }
+ 
+   // Returns true if a secondary response (e.g. INT2 after CdlInit INT3) is queued.
+@@ -193,6 +229,8 @@ private:
+   uint8_t setLocSector_ = 0;
+   uint32_t currentLba_ = 0;
+   uint32_t seekTarget_ = 0;
++  bool readContinue_ = false;
++  uint32_t forcedLba_ = 0xFFFFFFFF;
+ 
+   // Mode
+   uint8_t mode_ = 0; // bit7=speed, bit5=sectorSize, bit4=xaFilter,
+@@ -208,6 +246,7 @@ private:
+   uint32_t cyclesPerSector_ = 0; // depends on 1x/2x speed
+   int32_t readCycleCounter_ = 0; // signed: negative = startup seek delay
+   bool waitingForAck_ = false;   // true after INT1 until game acknowledges
++  bool hleMetered_ = false;      // lectura lanzada por el HLE de CdRead
+ 
+   // XA filter
+   uint8_t xaFilterFile_ = 0;
+diff --git a/ps1Runtime/include/runtime/cdrom/virtual_fs.h b/ps1Runtime/include/runtime/cdrom/virtual_fs.h
+index a60fa22..cf8eea1 100644
+--- a/ps1Runtime/include/runtime/cdrom/virtual_fs.h
++++ b/ps1Runtime/include/runtime/cdrom/virtual_fs.h
+@@ -28,6 +28,14 @@ public:
+   virtual std::optional<std::vector<uint8_t>>
+   readFile(const std::string &filepath);
+ 
++  // Directory lookup (ISO9660) for A0 firstfile/nextfile.
++  virtual std::optional<Iso9660DirEntry>
++  findFile(const std::string &filepath);
++
++  // Miembro del archivo POTTER.DIR/POTTER.DAT (LEGAL.IMG, etc.).
++  virtual std::optional<std::vector<uint8_t>>
++  readArchiveMember(const std::string &name);
++
+   // Get the boot executable path from SYSTEM.CNF
+   virtual std::optional<std::string> getBootPath();
+ 
+@@ -37,6 +45,14 @@ public:
+   uint32_t getCurrentDisc() const { return currentDiscIndex_; }
+ 
+ private:
++  struct ArchiveEntry {
++    std::string name;
++    uint32_t size = 0;
++    uint32_t offset = 0;
++  };
++  std::vector<ArchiveEntry> archiveEntries_;
++  bool archiveLoaded_ = false;
++
+   std::unique_ptr<BinReader> binReader_;
+   std::unique_ptr<Iso9660Parser> isoParser_;
+   std::unique_ptr<ExeExtractor> exeExtractor_;
+diff --git a/ps1Runtime/include/runtime/gpu/gpu.h b/ps1Runtime/include/runtime/gpu/gpu.h
+index af3fbce..e7bb0f8 100644
+--- a/ps1Runtime/include/runtime/gpu/gpu.h
++++ b/ps1Runtime/include/runtime/gpu/gpu.h
+@@ -75,6 +75,11 @@ public:
+   // Read GPU Status Register (GPUSTAT)
+   uint32_t readGPUSTAT() const;
+ 
++  // Toggle the interlace/field bit (GPUSTAT bit 31).  Real hardware flips it
++  // every field; games use the change to synchronise a frame wait.  Leaving
++  // it fixed makes those loops spin until their timeout ("VSync: timeout").
++  void toggleField() { gpuStat_ ^= (1u << 31); }
++
+   // Get a pointer to the 1024x512 VRAM framebuffer (live -- game thread writes here)
+   const Color16 *getVRAM() const { return vram_.data(); }
+ 
+diff --git a/ps1Runtime/include/runtime/memory.h b/ps1Runtime/include/runtime/memory.h
+index 0d0564d..29b5465 100644
+--- a/ps1Runtime/include/runtime/memory.h
++++ b/ps1Runtime/include/runtime/memory.h
+@@ -28,6 +28,9 @@
+ #include "runtime/mdec/mdec.h"
+ #include "runtime/spu/spu.h"
+ #include "runtime/timers/timers.h"
++
++#include <execinfo.h>
++#include <fmt/core.h>
+ #include <atomic>
+ #include <cstdint>
+ #include <cstring>
+@@ -91,6 +94,14 @@ public:
+         return cdrom_->readRegister(phys);
+       return 0;
+     }
++    // SIO JOY_DATA is polled byte-by-byte by PsyQ's libpad; the 16/32-bit
++    // paths already route it, but byte access must too or pad commands and
++    // responses are silently dropped.
++    if (phys == 0x1F801040) {
++      if (input_)
++        return static_cast<uint8_t>(input_->readRegister(phys) & 0xFF);
++      return 0;
++    }
+     // I/O ports -- return 0 for byte reads not explicitly handled
+     return 0;
+   }
+@@ -151,6 +162,14 @@ public:
+     if (phys == 0x1F801810) {
+       return gpu_ ? gpu_->readGPUREAD() : 0;
+     }
++    // Timer registers: el wrapper de VSync del juego los lee con `lw`
++    // (MEM_READ32), no con `lh`; sin esta rama el guest siempre ve 0 y la
++    // espera de frame nunca avanza.
++    if (phys >= 0x1F801100 && phys < 0x1F801130) {
++      if (timers_)
++        return timers_->readRegister(phys);
++      return 0;
++    }
+     if (phys == 0x1F801814) {
+       return gpu_ ? gpu_->readGPUSTAT() : 0;
+     }
+@@ -230,11 +249,40 @@ public:
+ 
+   // Write
+ 
++
++  // PS1_WATCH_WRITE=<addr>: informe de escrituras con backtrace del host.
++  void watchWrite(uint32_t phys, uint32_t val, int width) const {
++    static const uint32_t watchAddr = []() {
++      const char *e = std::getenv("PS1_WATCH_WRITE");
++      return (e && *e) ? static_cast<uint32_t>(std::strtoul(e, nullptr, 0))
++                       : 0u;
++    }();
++    static const uint32_t rangeLo = []() {
++      const char *e = std::getenv("PS1_WATCH_RANGE_LO");
++      return (e && *e) ? static_cast<uint32_t>(std::strtoul(e, nullptr, 0))
++                       : 0xFFFFFFFFu;
++    }();
++    static const uint32_t rangeHi = []() {
++      const char *e = std::getenv("PS1_WATCH_RANGE_HI");
++      return (e && *e) ? static_cast<uint32_t>(std::strtoul(e, nullptr, 0))
++                       : 0u;
++    }();
++    const bool inRange = (phys >= rangeLo && phys < rangeHi);
++    if ((watchAddr == 0 || phys != watchAddr) && !inRange)
++      return;
++    fmt::print(stderr, "[WATCH] write{} 0x{:08X} = 0x{:08X}\n", width, phys,
++               val);
++    void *bt[20];
++    const int n = ::backtrace(bt, 20);
++    ::backtrace_symbols_fd(bt, n, 2);
++  }
++
+   void write8(uint32_t addr, uint8_t val) {
+     uint32_t phys = toPhysical(addr);
+ 
+     if (phys < RAM_SIZE) {
+       ram_[phys] = val;
++      watchWrite(phys, val, 8);
+       return;
+     }
+     if (phys >= SCRATCHPAD_BASE && phys < SCRATCHPAD_BASE + SCRATCHPAD_SIZE) {
+@@ -249,6 +297,15 @@ public:
+       return;
+     }
+ 
++    // SIO JOY_DATA byte writes: PsyQ libpad shifts its command bytes through
++    // this register one byte at a time.  Without this the controller never
++    // answers and games report "no controller in port 1".
++    if (phys == 0x1F801040) {
++      if (input_)
++        input_->writeRegister(phys, val);
++      return;
++    }
++
+     // BIOS is ROM -- writes are ignored
+     // Other I/O ports -- ignored at byte level
+   }
+@@ -299,12 +356,14 @@ public:
+     // RAM fast-path
+     if (phys < RAM_SIZE) {
+       std::memcpy(&ram_[phys], &val, sizeof(val));
++      watchWrite(phys, val, 16);
+       std::atomic_thread_fence(std::memory_order_release);
+       // Fire write watchpoint if registered for this address
+       if (watchpointPhysAddr_ != 0 && phys == watchpointPhysAddr_ &&
+           watchpointCb_) {
+         watchpointCb_(val);
+       }
++      watchWrite(phys, val, 32);
+       return;
+     }
+ 
+diff --git a/ps1Runtime/include/runtime/psyq/psyq_hle.h b/ps1Runtime/include/runtime/psyq/psyq_hle.h
+index 0811c20..92f1391 100644
+--- a/ps1Runtime/include/runtime/psyq/psyq_hle.h
++++ b/ps1Runtime/include/runtime/psyq/psyq_hle.h
+@@ -79,6 +79,19 @@ void applyRootCounterTicks(recomp_context *ctx, uint32_t vblanks);
+ /// When n == 0, just drains pending callbacks and returns the current count.
+ void hle_VSync(recomp_context *ctx);
+ 
++/// Loader reader (func_001007E0) -- copy LEGAL.IMG directly into the guest
++/// buffer, bypassing the loader's broken custom CD ring.
++void hle_hp1_loader_read(recomp_context *ctx);
++
++/// HP1 overlay reader (0x10CDC) fast path: serve the opened member from
++/// POTTER.DAT.  Called from the recompiled reader when a member is open.
++extern "C" void hp1_overlay_read_fast(recomp_context *ctx);
++
++/// HP1 libpad state bridge: report the terminal "stable" state (7) so the
++/// frontend treats the host keyboard pad as connected.
++void hle_hp1_pad_state(recomp_context *ctx);
++void hle_hp1_pad_state2(recomp_context *ctx);
++
+ /// DrawSync(mode) -- wait for GPU drawing to complete.
+ /// Since the runtime GPU is fully synchronous, this always returns 0
+ /// immediately (mode 0) or the current command-queue depth (mode 1).
+diff --git a/ps1Runtime/include/runtime/psyq/psyq_state.h b/ps1Runtime/include/runtime/psyq/psyq_state.h
+index 3e9820e..c0c63b6 100644
+--- a/ps1Runtime/include/runtime/psyq/psyq_state.h
++++ b/ps1Runtime/include/runtime/psyq/psyq_state.h
+@@ -97,12 +97,18 @@ public:
+   uint32_t cdRemaining = 0; ///< Sectors still pending in the active read.
+   uint32_t cdDestPtr   = 0; ///< PS1 RAM addr where the next sector lands.
+   uint32_t cdWordCount = 0; ///< Words per sector (512 raw, 585 with subhdr).
++  /// Driver nativo con anillo: GP y tabla de punteros (0 = no ring).
++  uint32_t cdRingGp    = 0;
++  uint32_t cdRingTable = 0;
+ 
+   // CDROM async callbacks
+-  /// Game-side callback registered by `CdReadCallback` / `CdReadyCallback`.
+-  /// `bios.cpp` INT1/INT4 dispatch will invoke this once Phase 2.4 lands.
+-  uint32_t cdDataCb   = 0;
+-  /// Notify-side callback (`CdDataCallback` legacy alias).
++  /// Callback registered by `CdReadCallback` (INT1 data ready).
++  uint32_t cdReadCb  = 0;
++  /// Callback registered by `CdReadyCallback` (INT4 data end).
++  uint32_t cdReadyCb = 0;
++  /// Callback registered by `CdDataCallback` (INT1/INT4 data).
++  uint32_t cdDataCb  = 0;
++  /// Notify-side callback (`CdSyncCallback`/legacy alias).
+   uint32_t cdNotifyCb = 0;
+ 
+   // GPU async callback
+@@ -167,6 +173,12 @@ public:
+   /// cannot derive it. Zero disables the initialisation.
+   uint32_t gpuEnvAddr = 0;
+ 
++  /// Base of PsyQ libgpu's standard `info` block (`version`, `w`, `h`, ...).
++  /// `LoadImage` clamps every upload against `info.w`/`info.h`; when
++  /// `ResetGraph` is HLE'd those fields stay zero and every image upload is
++  /// silently reduced to 0x0. Zero disables the initialisation.
++  uint32_t gpuInfoAddr = 0;
++
+   /// Top of libetc's private interrupt stack.  PSY-Q's `startIntr` points the
+   /// interrupt context's $sp here, so callbacks never run on the interrupted
+   /// code's stack.  That matters: hand-written loops (Crash's level
+diff --git a/ps1Runtime/src/bios/bios.cpp b/ps1Runtime/src/bios/bios.cpp
+index 24d54c7..b05b69f 100644
+--- a/ps1Runtime/src/bios/bios.cpp
++++ b/ps1Runtime/src/bios/bios.cpp
+@@ -24,33 +24,40 @@ using detail::readString;
+ // Constructor / Destructor
+ 
+ Bios::Bios(recomp_context &ctx, cdrom::VirtualFs &fs, Memory &mem)
+-    : ctx_(ctx), heap_(mem), eventSystem_(ctx), fileIo_(fs, mem) {
++    : ctx_(ctx), fs_(&fs), heap_(mem), eventSystem_(ctx), fileIo_(fs, mem) {
+   // Reset syscall and handlers
+   // In a real PS1, vectors are at 0x80000080
+ 
+-  // Set up A0, B0, and C0 sentinel tables at the end of RAM (2MB limit).
+-  // When a game reads GetXTable()[i] and does `jalr $v0`, $v0 will contain
+-  // the sentinel 0x0000X0xx, which recomp_dispatch() maps to the BIOS handler.
+-  // This covers both direct BIOS calls and indirect calls through stored table
+-  // pointers (used by some games like Tomba that cache table pointers in BSS).
+-  //
+-  // Layout (growing downward from end of RAM):
+-  //   A0 table: 0xC0 entries * 4 = 0x300 bytes  -> starts at 0x801FFD00
+-  //   B0 table: 0x60 entries * 4 = 0x180 bytes  -> starts at 0x801FFE00 (was -0x200)
+-  //   C0 table: 0x20 entries * 4 = 0x080 bytes  -> starts at 0x801FFF80
+-  uint32_t a0Addr = 0x80000000 + (2 * 1024 * 1024) - 0x500; // 0x801FFB00
+-  uint32_t b0Addr = 0x80000000 + (2 * 1024 * 1024) - 0x200; // 0x801FFE00
+-  uint32_t c0Addr = b0Addr + 0x180;                         // 0x801FFF80
+-
+-  for (int i = 0; i < 0xC0; i++) {
+-    mem.write32(a0Addr + i * 4, 0x0000A000 + i); // Sentinel for A0:i
+-  }
+-  for (int i = 0; i < 0x60; i++) {
+-    mem.write32(b0Addr + i * 4, 0x0000B000 + i); // Sentinel for B0:i
+-  }
+-  for (int i = 0; i < 0x20; i++) {
+-    mem.write32(c0Addr + i * 4, 0x0000C000 + i); // Sentinel for C0:i
+-  }
++  // Set up A0, B0, and C0 sentinel tables in BIOS ROM.
++  //
++  // They used to live at the top of RDRAM (0x801FFB00..0x80200000), but the
++  // game's real stack top is 0x801FFFF0 (the PS1 decodes only 21 address
++  // bits, so the 8 MB value the loader passes wraps to 2 MB).  The stack
++  // grows down straight through that area and overwrites the tables, which
++  // silently breaks every GetB0Table/GetC0Table user -- libpad's InitPAD /
++  // StartPAD calls among them.  On real hardware the tables are in BIOS ROM,
++  // so put them there: reads already route to `bios_`.
++  //
++  // Layout at 0x1FC40000:
++  //   A0 table: 0xC0 entries * 4 = 0x300 bytes
++  //   B0 table: 0x60 entries * 4 = 0x180 bytes
++  //   C0 table: 0x20 entries * 4 = 0x080 bytes
++  constexpr uint32_t kTableBase = 0x1FC40000;
++  auto writeBiosWord = [&](uint32_t addr, uint32_t v) {
++    const uint32_t off = addr - 0x1FC00000;
++    if (off + 4 <= Memory::BIOS_SIZE)
++      std::memcpy(mem.biosPtr() + off, &v, sizeof(v));
++  };
++  const uint32_t a0Addr = kTableBase;
++  const uint32_t b0Addr = a0Addr + 0x300;
++  const uint32_t c0Addr = b0Addr + 0x180;
++
++  for (int i = 0; i < 0xC0; i++)
++    writeBiosWord(a0Addr + i * 4, 0x0000A000 + i); // Sentinel for A0:i
++  for (int i = 0; i < 0x60; i++)
++    writeBiosWord(b0Addr + i * 4, 0x0000B000 + i); // Sentinel for B0:i
++  for (int i = 0; i < 0x20; i++)
++    writeBiosWord(c0Addr + i * 4, 0x0000C000 + i); // Sentinel for C0:i
+ 
+   // Store the table pointers where BIOS calls can return them.
+   // K0/K1 are kernel-reserved registers; the game must not rely on them.
+@@ -60,6 +67,10 @@ Bios::Bios(recomp_context &ctx, cdrom::VirtualFs &fs, Memory &mem)
+ 
+ Bios::~Bios() = default;
+ 
++void Bios::configureCdContinuous() {
++  cdContinuous_ = std::getenv("PS1_CD_CONTINUOUS") != nullptr;
++}
++
+ // Entry Points
+ 
+ void Bios::executeA0() {
+@@ -184,6 +195,8 @@ void Bios::triggerCdromEvent(uint8_t cdIntType) {
+   //
+   if (cdIntType == 1 && cdrom_) {
+     cdIntPending_.store(cdIntType, std::memory_order_release);
++    if (std::getenv("PS1_CD_DEBUG"))
++      fmt::print(stderr, "[CD-INT] pending set\n");
+     // DO NOT ACK here -- let the game thread's drainPendingCallbacks
+     // handle ACK after dispatching the callback.  This keeps the CDROM
+     // in waitingForAck state so tick() won't generate more INT1s.
+@@ -191,31 +204,68 @@ void Bios::triggerCdromEvent(uint8_t cdIntType) {
+     auto &state = ps1::psyq::psyq_state();
+ 
+     // HLE register-direct sector copy
+-    // When the game programs DMA Ch3 directly (no libcd HLE in flight:
+-    // cdRemaining == 0 and cdDataCb == 0), the channel was previously
+-    // armed before the sector was ready -- `DMA::executeChannel` deferred
+-    // it and left the start bit set.  Now that INT1 has fired, retry
+-    // any armed channels so the deferred CDROM transfer runs.  Safe to
+-    // call unconditionally: other channels won't be triggered unless
+-    // their own start/trigger bits are set.
+-    if (dma_ && state.cdRemaining == 0 && state.cdDataCb == 0) {
++    // When the game programs DMA Ch3 directly (no libcd HLE read in flight:
++    // cdRemaining == 0), the channel may have been armed before the sector
++    // was ready -- `DMA::executeChannel` deferred it and left the start bit
++    // set.  Now that INT1 has fired, retry any armed channels so the
++    // deferred CDROM transfer runs.  A registered data callback does NOT
++    // exclude DMA: HP1's loader driver registers one and still uses Ch3.
++    if (dma_ && state.cdRemaining == 0) {
+       dma_->checkAndRunTransfers();
+     }
+ 
+-    // HLE libcd sector copy (no callback registered)
++    // HLE libcd sector copy
+     // When the game uses libcd HLE `CdRead` (state.cdRemaining > 0,
+-    // cdDestPtr/cdWordCount stashed) but never registered
+-    // `CdReadCallback` (cdDataCb == 0), the drainPendingCallbacks pump
+-    // would dispatch nothing and ACK -- discarding the sector.  Copy it
+-    // ourselves to the destination CdRead stashed in psyq_state.
+-    if (state.cdRemaining > 0 && state.cdDataCb == 0 && state.cdDestPtr != 0) {
++    // cdDestPtr/cdWordCount stashed), copy the sector ourselves even if the
++    // game registered a data callback: some callbacks (HP1's 0x6941C) only
++    // deliver an event and never touch the destination buffer, which left
++    // CdReadSync waiting forever.  A callback that also copies via DMA is
++    // harmless -- it sees the same sector already in place.
++    if (state.cdRemaining > 0 && state.cdDestPtr != 0) {
+       // Take the whole payload in one step.  The CDROM state machine ticks on
+       // the render thread and overwrites its sector buffer, so copying word by
+       // word out of `getSectorBuffer` used to splice two sectors together.
++      const uint32_t dest = state.cdDestPtr;
++      if (std::getenv("PS1_CD_DEBUG"))
++        fmt::print(stderr,
++                   "[CD-COPY] enter dest=0x{:08X} rem={} words={}\n",
++                   state.cdDestPtr, state.cdRemaining, state.cdWordCount);
+       std::array<uint8_t, ps1::cdrom::SECTOR_SIZE_RAW> payload{};
+       const uint32_t got =
+           cdrom_->takeSectorPayload(payload.data(), payload.size());
++      if (std::getenv("PS1_CD_DEBUG"))
++        fmt::print(stderr, "[CD-COPY] got={} rem={}\n", got,
++                   state.cdRemaining);
+       if (got > 0) {
++        if (std::getenv("PS1_CD_DEBUG")) {
++          fmt::print(stderr, "[CD-COPY] first8=");
++          for (int i = 0; i < 8; ++i)
++            fmt::print(stderr, "{:02X}", payload[i]);
++          fmt::print(stderr, "\n");
++        }
++        // HP1's CD_newmedia reads the PVD and the path table into the same
++        // buffer and only checks the "CD001" signature afterwards.  Cache the
++        // PVD and restore it over the path-table read so the signature and the
++        // root-dir record stay valid (shim local del PoC).
++        //
++        // Desactivado por defecto: el overlay lee el path table en su propio
++        // buffer y el shim se lo machacaba con el PVD.  Solo se activa con
++        // PS1_CD_PVD_SHIM=1 (experimento del loader).
++        static const bool pvdShim = [] {
++          const char *e = std::getenv("PS1_CD_PVD_SHIM");
++          return e && *e && std::strcmp(e, "0") != 0;
++        }();
++        static std::array<uint8_t, 2048> pvdCache{};
++        static uint32_t pvdDest = 0;
++        static bool pvdValid = false;
++        const bool isPvd =
++            pvdShim && payload.size() >= 6 && payload[0] == 0x01 &&
++            std::memcmp(payload.data() + 1, "CD001", 5) == 0;
++        if (isPvd) {
++          std::memcpy(pvdCache.data(), payload.data(), pvdCache.size());
++          pvdDest = dest;
++          pvdValid = true;
++        }
+         uint32_t words = state.cdWordCount;
+         for (uint32_t i = 0; i < words; ++i) {
+           uint32_t off = i * 4;
+@@ -227,8 +277,21 @@ void Bios::triggerCdromEvent(uint8_t cdIntType) {
+                           (static_cast<uint32_t>(payload[off + 3]) << 24);
+           ctx_.mem->write32(state.cdDestPtr + i * 4, word);
+         }
++        if (!isPvd && pvdValid && dest == pvdDest) {
++          for (uint32_t i = 0; i < pvdCache.size() / 4; ++i) {
++            uint32_t word = static_cast<uint32_t>(pvdCache[i * 4]) |
++                            (static_cast<uint32_t>(pvdCache[i * 4 + 1]) << 8) |
++                            (static_cast<uint32_t>(pvdCache[i * 4 + 2]) << 16) |
++                            (static_cast<uint32_t>(pvdCache[i * 4 + 3]) << 24);
++            ctx_.mem->write32(pvdDest + i * 4, word);
++          }
++          if (std::getenv("PS1_CD_DEBUG"))
++            fmt::print(stderr, "[CD-COPY] restored PVD at 0x{:08X}\n", pvdDest);
++        }
+         state.cdDestPtr += words * 4;
+         state.cdRemaining -= 1;
++        if (std::getenv("PS1_CD_DEBUG"))
++          fmt::print(stderr, "[CD-COPY] remAfter={}\n", state.cdRemaining);
+         if (state.cdRemaining == 0)
+           cdrom_->stopReading();
+       }
+@@ -383,6 +446,9 @@ void Bios::triggerVBlankEvent() {
+   // the PsyQ CdInit polling loop.  Card events should only be triggered
+   // by actual SIO/CDROM hardware activity (i.e. triggerCdromEvent).
+ 
++  // Card completions are serialized one per VBlank (see queueCardEvent).
++  pumpCardEvent();
++
+   // HLE PsyQ display swap callback (SysEnqIntRP replacement)
+   //
+   // On a real PS1, the SysEnqIntRP priority chain includes a PsyQ VBlank
+@@ -420,6 +486,25 @@ void Bios::triggerVBlankEvent() {
+   }
+ }
+ 
++void Bios::pumpCardEvent() {
++  uint32_t spec = 0;
++  {
++    std::lock_guard<std::mutex> lk(cardEventMutex_);
++    if (cardEventQueue_.empty())
++      return;
++    spec = cardEventQueue_.front();
++    cardEventQueue_.pop();
++  }
++  const uint32_t evSpec = spec | 0x0020;
++  eventSystem_.triggerEvent(0xF0000009, evSpec);
++  eventSystem_.triggerEvent(0xF4000001, evSpec);
++  eventSystem_.triggerEvent(0xF0000011, evSpec);
++  if (std::getenv("PS1_CARD_TRACE")) {
++    fmt::print(stderr, "[CARD-PUMP] spec=0x{:X} remaining={}\n", spec,
++               cardEventQueue_.size());
++  }
++}
++
+ bool Bios::drainGateEnabled() {
+   const char *e = std::getenv("PS1_DRAIN_GATE");
+   return !(e && e[0] == '0');
+@@ -443,6 +528,12 @@ void Bios::reportBadStackPointer(uint32_t sp) {
+ 
+ void Bios::drainPendingCallbacksSlow() {
+   ++drainSlow_;
++  if (std::getenv("PS1_CD_DEBUG")) {
++    const uint8_t pending = cdIntPending_.load(std::memory_order_relaxed);
++    if (pending != 0)
++      fmt::print(stderr, "[CD-DRAIN] enter pending={} draining={}\n", pending,
++                 draining_);
++  }
+   if (vsyncPtr_ == nullptr)
+     vsyncPtr_ = &ps1::psyq::psyq_state().vsyncCounter;
+ 
+@@ -493,6 +584,15 @@ void Bios::drainPendingCallbacksSlow() {
+   // rest of this method then consumes.  Phase 3.3.
+   drainCdromEventQueue();
+ 
++  // VBlank diferido: el juego puede estar en un bucle de espera que nunca
++  // llama VSync (secuenciador de audio).  En hardware el trabajo del vblank
++  // corre por interrupcion; aqui se ejecuta una vez por frame desde el drain,
++  // que es lo que encola el callback de swap (gpuSwapCb) del juego.
++  if (ps1::psyq::psyq_state().vblankPending.exchange(
++          false, std::memory_order_acq_rel)) {
++    triggerVBlankEvent();
++  }
++
+   // Tick libetc InterruptCallback / DMACallback handlers once per VBlank.
+   // Delivered here rather than in triggerVBlankEvent because that only runs
+   // inside hle_VSync -- loading loops (Crash's NS_waitForAllLoads) spin
+@@ -519,13 +619,27 @@ void Bios::drainPendingCallbacksSlow() {
+           ++drainDispatched_;
+         }
+       };
+-      deliver(st.intrCallback[0]);
+-      for (std::size_t irq = 4; irq <= 6; ++irq)
++      // Deliver every libetc InterruptCallback line once per VBlank.  The
++      // card driver (and libsnd) register on timer lines 1-3, which used to
++      // be skipped; their state machines then never polled.
++      for (std::size_t irq = 0; irq < 8; ++irq)
+         deliver(st.intrCallback[irq]);
+       const uint8_t done = dma_ ? dma_->takeCompleted() : 0;
+       for (std::size_t ch = 0; ch < ::ps1::DMA::NUM_CHANNELS; ++ch)
+         if (done & (1u << ch))
+           deliver(st.dmaCallback[ch]);
++
++      // Bring-up workaround: the game's frame timer (0x78A9C) is advanced by
++      // FUN_00042560, which the native table installs but no VBlank handler
++      // calls in this runtime.  Queue one tick per VBlank so the main loop
++      // can leave its pre-level state.  This is a diagnostic hook, not a
++      // replacement for the real interrupt chain.
++      static const bool tickTimer =
++          std::getenv("HP1_TICK_TIMER") != nullptr;
++      if (tickTimer) {
++        eventSystem_.queueCallback(0x00042560);
++        ++drainDispatched_;
++      }
+     }
+   }
+ 
+@@ -574,11 +688,30 @@ void Bios::drainPendingCallbacksSlow() {
+   //
+   // Maximum sectors to process per call -- prevents infinite loops if
+   // something goes wrong, and limits time spent in one drain call.
+-  constexpr int MAX_SECTORS_PER_DRAIN = 32;
++  //
++  // Presupuesto configurable: un juego que consume el anillo *desde el codigo
++  // principal* (HP1: FUN_001007e0 espera a que d8b4 != d8c8) necesita correr
++  // entre sector y sector.  Despachar una rafaga de 32 llena su anillo de 16
++  // buffers antes de que pueda consumir nada.  El valor por defecto es 1, que
++  // reproduce el ritmo de interrupciones real; PS1_CD_PUMP_BUDGET permite
++  // subirlo para juegos que solo consumen en el callback.
++  static const int pumpBudget = []() {
++    const char *e = std::getenv("PS1_CD_PUMP_BUDGET");
++    if (e && *e) {
++      int v = std::atoi(e);
++      if (v > 0)
++        return v;
++    }
++    return 1;
++  }();
++  constexpr int MAX_SECTORS_PER_DRAIN_CAP = 32;
++  const int maxSectorsPerDrain =
++      pumpBudget < MAX_SECTORS_PER_DRAIN_CAP ? pumpBudget
++                                             : MAX_SECTORS_PER_DRAIN_CAP;
+ 
+   auto &state = ps1::psyq::psyq_state();
+ 
+-  for (int pump = 0; pump < MAX_SECTORS_PER_DRAIN; ++pump) {
++  for (int pump = 0; pump < maxSectorsPerDrain; ++pump) {
+     // Drain the cross-thread queue at the top of each pump iteration: the
+     // previous iteration's `cdrom_->tick(...)` may have fired the IRQ
+     // callback inline, which now enqueues onto `cdEventQueue_` instead of
+@@ -587,6 +720,8 @@ void Bios::drainPendingCallbacksSlow() {
+     drainCdromEventQueue();
+ 
+     uint8_t intType = cdIntPending_.exchange(0, std::memory_order_acquire);
++    if (std::getenv("PS1_CD_DEBUG") && intType != 0)
++      fmt::print(stderr, "[CD-DRAIN] intType={}\n", intType);
+     if (intType == 0)
+       break;
+ 
+@@ -594,20 +729,75 @@ void Bios::drainPendingCallbacksSlow() {
+     auto saved = static_cast<ps1::CPUContext>(ctx_);
+ 
+     if (intType == 1 || intType == 4) {
+-      // INT1 (DataReady) or INT4 (DataEnd) -> call dataCb
+-      uint32_t dataCb = state.cdDataCb;
++      // INT1/INT4 -> todos los callbacks; HP1 registra el anillo de fichero
++      // en CdReadyCallback (0x100378) y debe correr también en INT1.
++      uint32_t readCb  = state.cdReadCb;
++      uint32_t readyCb = state.cdReadyCb;
++      uint32_t dataCb  = state.cdDataCb;
+       int32_t remaining = static_cast<int32_t>(state.cdRemaining);
+       static int hleDispatch = 0;
+       hleDispatch++;
+       if (detail::biosVerbose() && hleDispatch <= 20) {
+-        fmt::print(stderr, "[CD-CB] #{} INT{} dataCb=0x{:08X} remaining={}\n",
+-                   hleDispatch, intType, dataCb, remaining);
++        fmt::print(stderr,
++                   "[CD-CB] #{} INT{} read=0x{:08X} ready=0x{:08X} "
++                   "data=0x{:08X} remaining={}\n",
++                   hleDispatch, intType, readCb, readyCb, dataCb, remaining);
+       }
+-      if (dataCb != 0) {
++      auto callCb = [&](uint32_t cb) {
++        if (cb == 0)
++          return;
+         ctx_.r4 = intType; // a0 = interrupt type
+         ctx_.r5 = 0;       // a1 (unused by dataCb in practice)
+         ps1::psyq::enterInterruptStack(ctx_.r29);
+-        recomp_dispatch(ctx_.mem->ramPtr(), &ctx_, dataCb);
++        if (std::getenv("PS1_CD_DEBUG") && cb == 0x0010041C) {
++          fmt::print(stderr,
++                     "[CD-CB] ring before gp=0x{:08X} d8b4={} d8c8={} "
++                     "d8c4={} d898={} d8a0={}\n",
++                     ctx_.r28, ctx_.mem->read32(ctx_.r28 + 720),
++                     ctx_.mem->read32(ctx_.r28 + 740),
++                     ctx_.mem->read32(ctx_.r28 + 736),
++                     ctx_.mem->read32(ctx_.r28 + 692),
++                     ctx_.mem->read32(ctx_.r28 + 700));
++        }
++        recomp_dispatch(ctx_.mem->ramPtr(), &ctx_, cb);
++        if (std::getenv("PS1_CD_DEBUG") && cb == 0x0010041C) {
++          fmt::print(stderr,
++                     "[CD-CB] ring after  gp=0x{:08X} idx720={} idx740={} "
++                     "full={} avail={}\n",
++                     ctx_.r28, ctx_.mem->read32(ctx_.r28 + 720),
++                     ctx_.mem->read32(ctx_.r28 + 740),
++                     ctx_.mem->read32(ctx_.r28 + 736),
++                     ctx_.mem->read32(ctx_.r28 + 692));
++        }
++      };
++      uint32_t lastCb = 0;
++      auto callUnique = [&](uint32_t cb) {
++        if (cb != 0 && cb != lastCb) {
++          callCb(cb);
++          lastCb = cb;
++        }
++      };
++      callUnique(readCb);
++      // El callback del anillo incrementa gp+740; el siguiente INT1 debe
++      // copiar al buffer correspondiente de la tabla.
++      if (state.cdRingGp != 0 && state.cdRingTable != 0) {
++        const uint32_t idx =
++            ctx_.mem->read32(state.cdRingGp + 740) & 0xF;
++        const uint32_t next =
++            ctx_.mem->read32(state.cdRingTable + idx * 4);
++        if (next >= 0x10000 && next < 0x200000)
++          state.cdDestPtr = next;
++      }
++      callUnique(readyCb);
++      callUnique(dataCb);
++      // If neither the BIOS copy nor the callback consumed the sector,
++      // account for it here so CdReadSync can make progress.
++      if (remaining > 0 &&
++          state.cdRemaining == static_cast<uint32_t>(remaining)) {
++        state.cdRemaining -= 1;
++        if (std::getenv("PS1_CD_DEBUG"))
++          fmt::print(stderr, "[CD-CB] fallback remBefore={} remAfter={}\n",
++                     remaining, state.cdRemaining);
+       }
+     } else if (intType == 2) {
+       // INT2 (Complete) -> call notifyCb
+@@ -623,7 +813,16 @@ void Bios::drainPendingCallbacksSlow() {
+     // INT5 (DiskError) -- not expected in normal operation.
+ 
+     // ACK the interrupt so the CDROM can deliver the next sector.
++    //
++    // Solo si alguien consumio el sector.  Con el anillo del juego lleno
++    // nadie lo toma; ackear aqui dejaria la unidad libre para entregar el
++    // siguiente y el pump continuo leeria el disco entero.  Sin ACK la
++    // unidad queda gated (waitingForAck_) y el juego la reanuda con su
++    // proximo CdlReadN, que ya lleva la posicion explicita.
+     if (cdrom_ && (intType == 1 || intType == 4)) {
++      if (cdrom_->hasSectorReady()) {
++        break; // nadie lo consumio: mantener backpressure
++      }
+       cdrom_->ackInterrupt(0x1F);
+       cdrom_->clearWaitingForAck();
+     }
+@@ -637,20 +836,42 @@ void Bios::drainPendingCallbacksSlow() {
+     // When remaining <= 0, the read is complete -- stop feeding cycles
+     // so the CDROM transitions out of ReadingData state naturally.
+     //
+-    if (cdrom_ && (intType == 1) && state.cdRemaining != 0) {
+-      int32_t remainAfterCb = static_cast<int32_t>(state.cdRemaining);
+-      if (remainAfterCb > 0) {
+-        // Give enough cycles for the next sector to be "ready".
+-        cdrom_->tick(0);
+-        // If the above didn't fire an INT1 (no accumulated cycles), feed
+-        // one sector's worth of cycles so reads don't stall at 1/frame.
+-        if (cdIntPending_.load(std::memory_order_relaxed) == 0) {
+-          cdrom_->tick(cdrom_->getCyclesPerSector());
++    // Avance de la unidad tras un INT1.
++    //
++    // `state.cdRemaining` solo cuenta las lecturas lanzadas por el HLE de
++    // `CdRead`.  HP1 hace streaming con `CdControlB(6)` desde la libcd del
++    // overlay: no hay contador HLE, y con la condicion anterior el pump
++    // paraba la unidad tras el primer sector.  La carga leia ~11 sectores/s
++    // y se quedaba en la pantalla de carga.  Mientras el controlador siga en
++    // ReadingData hay que alimentarlo; es el juego quien lo detiene con
++    // CdControl(9)/CdReadBreak o agotando su propio ring.
++    const bool hleReadActive = state.cdRemaining != 0;
++    const bool driveReading =
++        cdrom_ && !cdrom_->hleMetered() &&
++        cdrom_->getState() == ps1::cdrom::CdromState::ReadingData;
++    if (cdrom_ && (intType == 1) && (hleReadActive || driveReading)) {
++      if (hleReadActive) {
++        int32_t remainAfterCb = static_cast<int32_t>(state.cdRemaining);
++        if (remainAfterCb > 0) {
++          // Give enough cycles for the next sector to be "ready".
++          cdrom_->tick(0);
++          // If the above didn't fire an INT1 (no accumulated cycles), feed
++          // one sector's worth of cycles so reads don't stall at 1/frame.
++          if (cdIntPending_.load(std::memory_order_relaxed) == 0) {
++            cdrom_->tick(cdrom_->getCyclesPerSector());
++          }
++        } else {
++          // Read complete -- stop the CDROM so it doesn't generate more INT1s.
++          cdrom_->stopReading();
++          cdIntPending_.store(0, std::memory_order_release);
+         }
+       } else {
+-        // Read complete -- stop the CDROM so it doesn't generate more INT1s.
+-        cdrom_->stopReading();
+-        cdIntPending_.store(0, std::memory_order_release);
++        // Streaming de libcd: el avance lo marca el tiempo de invitado
++        // (tick del VBlank), no cada drain.  Avanzar un sector por drain
++        // llenaba el anillo de 16 durante la copia de un solo sector y el
++        // lector lo reiniciaba descartandolo: medido, cada sector se releia
++        // 16 veces (64 rellenos por cada 4 LBA nuevos).
++        cdrom_->tick(0);
+       }
+     }
+   }
+@@ -755,6 +976,10 @@ void Bios::stub_printf() {
+ // Pad Buffer Update (called each VBlank)
+ 
+ void Bios::updatePadBuffers() {
++  static const bool trace = std::getenv("HP1_TRACE_PADBUF") != nullptr;
++  if (trace)
++    fmt::print("[PADBUF] active={} buf1=0x{:08X} buf2=0x{:08X}\n",
++               padActive_, padBuf1Addr_, padBuf2Addr_);
+   if (!padActive_ || !input_)
+     return;
+ 
+diff --git a/ps1Runtime/src/bios/event_system.cpp b/ps1Runtime/src/bios/event_system.cpp
+index a00a02a..c50bd31 100644
+--- a/ps1Runtime/src/bios/event_system.cpp
++++ b/ps1Runtime/src/bios/event_system.cpp
+@@ -74,6 +74,11 @@ uint32_t EventSystem::closeEvent(uint32_t eventId) {
+ uint32_t EventSystem::waitEvent(uint32_t eventId) {
+   if (eventId >= events_.size())
+     return 0;
++  static const long traceId = []() {
++    const char *e = std::getenv("PS1_EVENT_TRACE");
++    return (e && *e) ? std::strtol(e, nullptr, 0) : -1;
++  }();
++  static unsigned long waitPolls = 0, waitHits = 0;
+ 
+   // Check if the event has been triggered via the atomic bitmask
+   uint32_t bit = 1u << eventId;
+@@ -81,12 +86,20 @@ uint32_t EventSystem::waitEvent(uint32_t eventId) {
+   if (bits & bit) {
+     // Clear this bit atomically (acknowledge) -- same pattern as testEvent
+     triggeredBits_.fetch_and(~bit, std::memory_order_release);
++    if (traceId >= 0 && eventId == static_cast<uint32_t>(traceId))
++      fmt::print(stderr, "[EVTW{}] hit bits=0x{:08X}\n", eventId, bits);
+     return 1;
+   }
+ 
+   // Not triggered yet -- on a real PS1, this would spin-wait.
+   // In our HLE, the caller (recompiled code) is in a polling loop
+   // that will call drainPendingCallbacks() before re-checking.
++  if (traceId >= 0 && eventId == static_cast<uint32_t>(traceId)) {
++    ++waitPolls;
++    if ((waitPolls % 500000) == 0)
++      fmt::print(stderr, "[EVTW{}] polls={} hits={} bits=0x{:08X}\n",
++                 eventId, waitPolls, waitHits, bits);
++  }
+   return 0;
+ }
+ 
+@@ -181,8 +194,21 @@ void EventSystem::triggerEvent(uint32_t classId, uint32_t specId) {
+   }
+   for (size_t i = 0; i < events_.size(); i++) {
+     auto &ev = events_[i];
+-    if (ev.classId == classId && ev.specId == specId) {
++    // PsyQ's `spec` is a bitmask (EvSpINT=0x20, EvSpIOE=0x04, ...), not an
++    // exact value.  Matching only when specId is identical misses every
++    // event opened with a combination mask (e.g. 0x20|0x04) and is why the
++    // RCnt1/card waiters never saw their trigger.
++    if (ev.classId == classId && (ev.specId & specId) != 0) {
+       found = true;
++      if (std::getenv("PS1_CARD_TRACE") &&
++          (classId == 0xF4000001 || classId == 0xF0000011 ||
++           classId == 0xF0000009)) {
++        fmt::print(stderr,
++                   "[CARD-EVT] class=0x{:08X} spec=0x{:X} id={} enabled={} "
++                   "mode=0x{:X} handler=0x{:08X} cb={}\n",
++                   classId, specId, i, ev.enabled, ev.mode, ev.handler,
++                   (ev.mode == 0x1000 && ev.handler != 0) ? 1 : 0);
++      }
+       if (!ev.enabled) {
+         // Buffer the trigger; will be applied when EnableEvent is called.
+         ev.pendingTrigger = true;
+@@ -299,6 +325,17 @@ void EventSystem::drainPendingCallbacks() {
+                        std::chrono::duration_cast<std::chrono::nanoseconds>(
+                            std::chrono::steady_clock::now() - t0)
+                            .count()));
++    if (std::getenv("PS1_CARD_TRACE") && cb.handlerPc >= 0x67B00 &&
++        cb.handlerPc < 0x67C00) {
++      fmt::print(stderr,
++                 "[CARD-DISP] handler=0x{:08X} flags=0x{:X},0x{:X},0x{:X},"
++                 "0x{:X},0x{:X},0x{:X},0x{:X},0x{:X}\n",
++                 cb.handlerPc, ctx_.mem->read32(0x88378),
++                 ctx_.mem->read32(0x8837C), ctx_.mem->read32(0x88380),
++                 ctx_.mem->read32(0x88384), ctx_.mem->read32(0x88388),
++                 ctx_.mem->read32(0x8838C), ctx_.mem->read32(0x88390),
++                 ctx_.mem->read32(0x88394));
++    }
+ 
+     // Restore all registers that the game was using
+     static_cast<ps1::CPUContext &>(ctx_) = saved;
+diff --git a/ps1Runtime/src/bios/file_io.cpp b/ps1Runtime/src/bios/file_io.cpp
+index cb8bdf4..dfb504e 100644
+--- a/ps1Runtime/src/bios/file_io.cpp
++++ b/ps1Runtime/src/bios/file_io.cpp
+@@ -18,7 +18,8 @@ int32_t FileIO::open(const char *path, int32_t mode) {
+   fmt::print("[BIOS] open('{}', {})\n", pathStr, mode);
+ 
+   int32_t fdIdx = -1;
+-  for (int32_t i = 0; i < MAX_FDS; i++) {
++  // El BIOS/loader considera el fd 0 como fallo; reservarlo y empezar en 1.
++  for (int32_t i = 1; i < MAX_FDS; i++) {
+     if (!fds_[i].inUse) {
+       fdIdx = i;
+       break;
+@@ -52,6 +53,8 @@ int32_t FileIO::open(const char *path, int32_t mode) {
+ 
+   // Read the file from the CD-ROM filesystem
+   auto fileData = fs_.readFile(fsPath);
++  if (!fileData)
++    fileData = fs_.readArchiveMember(fsPath);
+   if (!fileData) {
+     fmt::print("[BIOS] open failed: File not found '{}'\n", fsPath);
+     return -1;
+diff --git a/ps1Runtime/src/bios/syscall_a.cpp b/ps1Runtime/src/bios/syscall_a.cpp
+index de2e48b..27a1749 100644
+--- a/ps1Runtime/src/bios/syscall_a.cpp
++++ b/ps1Runtime/src/bios/syscall_a.cpp
+@@ -4,6 +4,12 @@
+ #include "runtime/gpu/gpu.h"
+ #include <cctype>
+ #include <cstdlib>
++#include <cstring>
++#include <cstdint>
++#include <optional>
++#include <vector>
++
++extern void recomp_dispatch(uint8_t *rdram, recomp_context *ctx, uint32_t addr);
+ 
+ namespace ps1::bios {
+ 
+@@ -16,7 +22,113 @@ namespace {
+ uint32_t sRandSeed = 1;
+ }
+ 
++// Workaround PoC: inyecta la tabla POTTER.DIR en los globals del overlay.
++extern "C" void hp1_preload_overlay_dir();
++
+ void Bios::handleA0(uint32_t index) {
++  // Exec(EXEC *exec) -- variante que recibe el struct ya cargado en RAM.
++  //
++  // HP1 (y los stubs de libapi) saltan a la tabla A0 con el indice en $t1;
++  // el stub de Exec usa 0x43, que en otras BIOS es nextfile.  Se distinguen
++  // por el magic del primer argumento: un EXEC empieza por "PS-X EXE".
++  auto tryExecStruct = [&]() -> bool {
++    const uint32_t execAddr = ctx_.r[A0];
++    if (execAddr < 0x80000000u || execAddr >= 0x80200000u)
++      return false;
++    char magic[8] = {};
++    for (int i = 0; i < 8; ++i)
++      magic[i] = static_cast<char>(ctx_.mem->read8(execAddr + i));
++    if (std::memcmp(magic, "PS-X EXE", 8) != 0)
++      return false;
++
++    const uint32_t entry = ctx_.mem->read32(execAddr + 0x10);
++    const uint32_t gp0 = ctx_.mem->read32(execAddr + 0x14);
++    const uint32_t tAddr = ctx_.mem->read32(execAddr + 0x18);
++    const uint32_t tSize = ctx_.mem->read32(execAddr + 0x1C);
++    const uint32_t sAddr = ctx_.mem->read32(execAddr + 0x30);
++    const uint32_t sSize = ctx_.mem->read32(execAddr + 0x34);
++    const uint32_t spBase = ctx_.mem->read32(execAddr + 0x38);
++    const uint32_t fp0 = ctx_.mem->read32(execAddr + 0x3C);
++    const uint32_t argc = ctx_.r[A1];
++    const uint32_t argv = ctx_.r[A2];
++    BIOS_LOG("[BIOS] Exec(EXEC*) entry=0x{:08X} gp=0x{:08X} t=0x{:X}/{:X} "
++             "s=0x{:X}/{:X} sp=0x{:08X} argc={}\n",
++             entry, gp0, tAddr, tSize, sAddr, sSize, spBase, argc);
++    if (gp0 != 0)
++      ctx_.r[28] = gp0;
++    if (sSize != 0)
++      ctx_.r[29] = sAddr + sSize;
++    else if (spBase != 0)
++      ctx_.r[29] = spBase;
++    if (fp0 != 0)
++      ctx_.r[30] = fp0;
++    // Convencion de arranque de un PS-X EXE: a0=argc, a1=argv, ra=0.
++    ctx_.r[A0] = argc;
++    ctx_.r[A1] = argv;
++    ctx_.r[31] = 0;
++    ctx_.pc = entry;
++    uint8_t *ram = ctx_.mem->ramPtr();
++    recomp_dispatch(ram, &ctx_, entry);
++    ctx_.r[V0] = 1;
++    return true;
++  };
++
++  // Carga un PS-X EXE ya leido en memoria y salta a su entry point.
++  auto execImage = [&](const std::vector<uint8_t> &d,
++                       const std::string &label) -> bool {
++    if (d.size() < 0x800 || std::memcmp(d.data(), "PS-X EXE", 8) != 0) {
++      BIOS_LOG("[BIOS] Exec: {} no es PS-X EXE\n", label);
++      return false;
++    }
++    auto rd32 = [&](size_t off) -> uint32_t {
++      if (off + 4 > d.size())
++        return 0;
++      return static_cast<uint32_t>(d[off]) |
++             (static_cast<uint32_t>(d[off + 1]) << 8) |
++             (static_cast<uint32_t>(d[off + 2]) << 16) |
++             (static_cast<uint32_t>(d[off + 3]) << 24);
++    };
++    const uint32_t entry = rd32(0x10);
++    const uint32_t gp0 = rd32(0x14);
++    const uint32_t t_addr = rd32(0x18), t_size = rd32(0x1C);
++    const uint32_t d_addr = rd32(0x20), d_size = rd32(0x24);
++    const uint32_t b_addr = rd32(0x28), b_size = rd32(0x2C);
++    const uint32_t s_addr = rd32(0x30), s_size = rd32(0x34);
++    if (0x800ull + t_size + d_size > d.size()) {
++      BIOS_LOG("[BIOS] Exec: {} truncado\n", label);
++      return false;
++    }
++    uint8_t *ram = ctx_.mem->ramPtr();
++    auto copySeg = [&](uint32_t addr, const uint8_t *src, uint32_t size) {
++      // Los headers PS-X EXE usan direcciones fisicas (0x00010000); tambien
++      // se aceptan direcciones KSEG0 (0x80010000).
++      const uint64_t off = (addr >= 0x80000000u) ? (addr - 0x80000000u) : addr;
++      if (off + size > 0x200000u)
++        return false;
++      std::memcpy(ram + off, src, size);
++      return true;
++    };
++    if (!copySeg(t_addr, d.data() + 0x800, t_size) ||
++        (d_size && !copySeg(d_addr, d.data() + 0x800 + t_size, d_size))) {
++      BIOS_LOG("[BIOS] Exec: {} fuera de RDRAM\n", label);
++      return false;
++    }
++    if (b_size) {
++      const uint64_t boff =
++          (b_addr >= 0x80000000u) ? (b_addr - 0x80000000u) : b_addr;
++      if (boff + b_size <= 0x200000u)
++        std::memset(ram + boff, 0, b_size);
++    }
++    if (gp0) ctx_.r[28] = gp0;
++    if (s_size) ctx_.r[29] = s_addr + s_size;
++    ctx_.pc = entry;
++    BIOS_LOG("[BIOS] Exec: {} entry=0x{:08X} t=0x{:X}/{:X}\n", label, entry,
++             t_addr, t_size);
++    recomp_dispatch(ram, &ctx_, entry);
++    ctx_.r[V0] = 1;
++    return true;
++  };
++
+   switch (index) {
+   // String functions
+   case 0x0A: { // bzero
+@@ -197,6 +309,25 @@ void Bios::handleA0(uint32_t index) {
+   }
+   case 0x1D:    // rindex (BSD alias for strrchr)
+   case 0x1F: { // strrchr
++    if (std::getenv("PS1_CD_DEBUG")) {
++      std::string s;
++      for (int i = 0; i < 64; ++i) {
++        char ch = static_cast<char>(ctx_.mem->read8(ctx_.r[A0] + i));
++        if (ch == '\0')
++          break;
++        s += ch;
++      }
++      const uint32_t tbl = ctx_.mem->read32(0x10D8B8);
++      const uint32_t cnt = ctx_.mem->read32(0x10D8CC);
++      fmt::print(stderr, "[CD-A01F] '{}' tbl=0x{:08X} cnt={} ", s, tbl, cnt);
++      for (uint32_t e = 0; e < 3 && e < cnt; ++e) {
++        char n[13] = {0};
++        for (int j = 0; j < 12; ++j)
++          n[j] = static_cast<char>(ctx_.mem->read8(tbl + e * 20 + j));
++        fmt::print(stderr, "e{}=[{}] ", e, n);
++      }
++      fmt::print(stderr, "\n");
++    }
+     uint32_t s = ctx_.r[A0];
+     char c = static_cast<char>(ctx_.r[A1]);
+     char curr;
+@@ -448,15 +579,197 @@ void Bios::handleA0(uint32_t index) {
+ 
+   // A(42h) firstfile / A(43h) nextfile are the B(42h)/B(43h) functions
+   // (psx-spx kernelbios.md).  Crash lists its saves with B(42h) then A(43h).
+-  case 0x42: // firstfile(name, *dir_entry)
+-  case 0x43: // nextfile(*dir_entry)
+-    handleB0(index);
++  case 0x42: { // A0 firstfile(name, *dir_entry) -- búsqueda ISO9660
++    uint32_t nameAddr = ctx_.r[A0];
++    std::string name;
++    for (int i = 0; i < 256; ++i) {
++      char c = static_cast<char>(ctx_.mem->read8(nameAddr + i));
++      if (c == '\0')
++        break;
++      name += c;
++    }
++    std::string path = name;
++    if (path.rfind("cdrom:", 0) == 0)
++      path.erase(0, 6);
++    while (!path.empty() && (path.front() == '\\' || path.front() == '/'))
++      path.erase(0, 1);
++
++    std::optional<ps1::cdrom::Iso9660DirEntry> entry;
++    auto tryPath = [&](const std::string &p) {
++      if (!entry && fs_ && !p.empty())
++        entry = fs_->findFile(p);
++    };
++    tryPath(path);
++    if (!entry && path.size() > 2 && path.ends_with(";1"))
++      tryPath(path.substr(0, path.size() - 2));
++    if (!entry)
++      tryPath(path + ";1");
++
++    if (!entry) {
++      BIOS_LOG("[BIOS] A0:42 firstfile('{}') -> no encontrado\n", name);
++      ctx_.r[V0] = 0;
++      break;
++    }
++    uint32_t de = ctx_.r[A1];
++    if (de != 0) {
++      for (int i = 0; i < 40; ++i)
++        ctx_.mem->write8(de + i, 0);
++      const std::string &n = entry->name.empty() ? path : entry->name;
++      for (std::size_t i = 0; i < n.size() && i < 19; ++i)
++        ctx_.mem->write8(de + i, static_cast<uint8_t>(n[i]));
++      ctx_.mem->write32(de + 20, 0); // attr: fichero
++      ctx_.mem->write32(de + 24, entry->data_length);
++      // DIRENTRY.start es un CdlLOC (mm, ss, ff) en BCD.
++      const uint32_t msf = entry->extent_lba + 150u;
++      const uint8_t mm = static_cast<uint8_t>((msf / 4500u) % 100u);
++      const uint8_t ss = static_cast<uint8_t>((msf / 75u) % 60u);
++      const uint8_t ff = static_cast<uint8_t>(msf % 75u);
++      auto toBcd = [](uint8_t v) {
++        return static_cast<uint8_t>(((v / 10u) << 4) | (v % 10u));
++      };
++      ctx_.mem->write8(de + 28, toBcd(mm));
++      ctx_.mem->write8(de + 29, toBcd(ss));
++      ctx_.mem->write8(de + 30, toBcd(ff));
++      ctx_.mem->write8(de + 31, 0);
++    }
++    BIOS_LOG("[BIOS] A0:42 firstfile('{}') -> lba={} size={}\n", name,
++             entry->extent_lba, entry->data_length);
++    ctx_.r[V0] = de;
+     break;
++  }
++  case 0x43: { // Exec(DIRENTRY*) en la BIOS de HP1 (0x42 = firstfile)
++    if (tryExecStruct())
++      break;
++    const uint32_t de = ctx_.r[A0];
++    std::string nm;
++    for (int i = 0; i < 20; ++i) {
++      const char c = static_cast<char>(ctx_.mem->read8(de + i));
++      if (c == '\0')
++        break;
++      nm += c;
++    }
++    while (!nm.empty() && nm.back() == ' ')
++      nm.pop_back();
++    // DIRENTRY.start es un CdlLOC (BCD); si no lo parece, cae a LBA u32.
++    auto bcd = [](uint8_t v) {
++      return static_cast<int>((v >> 4) * 10 + (v & 0x0F));
++    };
++    const uint8_t r28 = ctx_.mem->read8(de + 28);
++    const uint8_t r29 = ctx_.mem->read8(de + 29);
++    const uint8_t r30 = ctx_.mem->read8(de + 30);
++    const bool looksBcd = ((r28 >> 4) <= 9 && (r28 & 0xF) <= 9) &&
++                          ((r29 >> 4) <= 9 && (r29 & 0xF) <= 9) &&
++                          ((r30 >> 4) <= 9 && (r30 & 0xF) <= 9);
++    int lba = -1;
++    if (looksBcd) {
++      const int bm = bcd(r28), bs = bcd(r29), bf = bcd(r30);
++      lba = (bm * 60 + bs) * 75 + bf - 150;
++    }
++    if (lba < 0 || lba > 0x40000)
++      lba = static_cast<int>(ctx_.mem->read32(de + 28));
++    BIOS_LOG("[BIOS] A0:43 Exec(DIRENTRY '{}' lba={} size={})\n", nm, lba,
++             ctx_.mem->read32(de + 24));
++
++    std::optional<std::vector<uint8_t>> data;
++    if (fs_) {
++      data = fs_->readFile(nm);
++      if (!data)
++        data = fs_->readFile(nm + ";1");
++      if (!data)
++        data = fs_->readArchiveMember(nm);
++    }
++    if (!data) {
++      BIOS_LOG("[BIOS] A0:43 fichero '{}' no encontrado\n", nm);
++      ctx_.r[V0] = 0;
++      break;
++    }
++    if (!execImage(*data, nm))
++      ctx_.r[V0] = 0;
++    break;
++  }
+ 
+   // CD-ROM stubs
+   case 0x70: // _bu_init
+     BIOS_LOG("[BIOS] _bu_init() [STUB]\n");
+     break;
++  case 0x71: { // Exec(EXEC *exec, int argc, char **argv) o Exec(nombre)
++    // Variante struct (la que usa el loader de HP1 via el stub de libapi).
++    if (tryExecStruct())
++      break;
++
++    uint32_t nameAddr = ctx_.r[A0];
++    std::string name;
++    for (int i = 0; i < 256; ++i) {
++      char c = static_cast<char>(ctx_.mem->read8(nameAddr + i));
++      if (c == '\0') break;
++      name += c;
++    }
++    // A0(0x71) se usa en esta BIOS tanto para Exec como para el read de bajo
++    // nivel de libcd.  Sin una extensión/nombre de fichero, no es Exec: se
++    // devuelve éxito para no intentar cargar la cadena de debug de intr.c.
++    const bool fileLike = name.find(".GAM") != std::string::npos ||
++                          name.find(".EXE") != std::string::npos ||
++                          name.find("cdrom:") != std::string::npos;
++    if (!fileLike) {
++      BIOS_LOG("[BIOS] A0:71 non-file '{}' -> return 1 (CD read shim)\n", name);
++      ctx_.r[V0] = 1;
++      break;
++    }
++    auto peek = [&](uint32_t addr) -> std::string {
++      std::string s;
++      for (int i = 0; i < 64; ++i) {
++        char c = static_cast<char>(ctx_.mem->read8(addr + i));
++        if (c == '\0') break;
++        if (c < 0x20 || c > 0x7E) { s += '?'; continue; }
++        s += c;
++      }
++      return s;
++    };
++    auto peekPtr = [&](uint32_t addr) -> std::string {
++      uint32_t p = ctx_.mem->read32(addr);
++      return peek(p);
++    };
++    BIOS_LOG("[BIOS] Exec raw a0=0x{:08X} a1=0x{:08X} a2=0x{:08X} "
++             "s0='{}' s1='{}' s2='{}' p0='{}' p1='{}' p2='{}'\n",
++             ctx_.r[A0], ctx_.r[A1], ctx_.r[A2], peek(ctx_.r[A0]),
++             peek(ctx_.r[A1]), peek(ctx_.r[A2]), peekPtr(ctx_.r[A0]),
++             peekPtr(ctx_.r[A1]), peekPtr(ctx_.r[A2]));
++
++    auto readFs = [&](const std::string &p)
++        -> std::optional<std::vector<uint8_t>> {
++      return fs_ ? fs_->readFile(p) : std::nullopt;
++    };
++    std::optional<std::vector<uint8_t>> data = readFs(name);
++    std::string tried = name;
++    if (!data) {
++      std::string alt = name;
++      if (!alt.empty() && alt.front() == '\\') alt.erase(0, 1);
++      data = readFs(alt);
++      tried = alt;
++    }
++    if (!data) {
++      std::string alt = tried;
++      auto semi = alt.find(';');
++      if (semi != std::string::npos) alt.resize(semi);
++      data = readFs(alt);
++      tried = alt;
++    }
++    if (!data) {
++      std::string alt = tried;
++      if (alt.find(';') == std::string::npos) alt += ";1";
++      data = readFs(alt);
++    }
++    if (!data && fs_)
++      data = fs_->readArchiveMember(name);
++    if (!data) {
++      BIOS_LOG("[BIOS] Exec: no encontrado ({}); se ignora\n", name);
++      ctx_.r[V0] = 0;
++      break;
++    }
++    if (!execImage(*data, name))
++      ctx_.r[V0] = 0;
++    break;
++  }
+   case 0x72: // _96_CdStop
+     BIOS_LOG("[BIOS] _96_CdStop() [STUB]\n");
+     break;
+diff --git a/ps1Runtime/src/bios/syscall_b.cpp b/ps1Runtime/src/bios/syscall_b.cpp
+index d5e0a31..b7443e5 100644
+--- a/ps1Runtime/src/bios/syscall_b.cpp
++++ b/ps1Runtime/src/bios/syscall_b.cpp
+@@ -190,9 +190,16 @@ void Bios::handleB0(uint32_t index) {
+     break;
+   case 0x4A: // InitCARD
+     BIOS_LOG("[BIOS] InitCARD(pad_enable: {})\n", ctx_.r[A0]);
++    // The BIOS card driver reports "ready" through the SwCARD/HwCARD events.
++    // Games open those before InitCARD/StartCARD; without this initial
++    // delivery they wait forever for a card that never announces itself.
++    eventSystem_.triggerEvent(0xF0000009, 0x0024);
++    eventSystem_.triggerEvent(0xF0000011, 0x0024);
+     break;
+   case 0x4B: // StartCARD
+     BIOS_LOG("[BIOS] StartCARD()\n");
++    eventSystem_.triggerEvent(0xF0000009, 0x0024);
++    eventSystem_.triggerEvent(0xF0000011, 0x0024);
+     break;
+   case 0x4C: // StopCARD
+     BIOS_LOG("[BIOS] StopCARD()\n");
+@@ -270,7 +277,8 @@ uint32_t Bios::cardRequest(uint32_t port, CardOp op, uint32_t sector,
+   if (card == nullptr || !card->isPresent()) {
+     spec = 0x0100;
+     cardStatus_[slot] = 0x11;
+-  } else if (card->changed() && !cardChangeAcked_) {
++  } else if (card->changed() && !cardChangeAcked_ &&
++             std::getenv("PS1_CARD_NOCHANGE") == nullptr) {
+     spec = 0x2000;
+     cardStatus_[slot] = 0x21;
+   } else if (sector < input::MemoryCard::NUM_SECTORS) {
+@@ -289,10 +297,23 @@ uint32_t Bios::cardRequest(uint32_t port, CardOp op, uint32_t sector,
+   }
+   if (op != CardOp::Info)
+     cardChangeAcked_ = false;
++  if (std::getenv("PS1_CARD_TRACE")) {
++    fmt::print(stderr,
++               "[CARD-TRACE] port=0x{:02X} slot={} op={} sector=0x{:X} "
++               "present={} changed={} ack={} status=0x{:X} spec=0x{:X} "
++               "pendingCBs={}\n",
++               port, slot, static_cast<int>(op), sector,
++               card ? card->isPresent() : 0, card ? card->changed() : 0,
++               cardChangeAcked_, cardStatus_[slot], spec,
++               eventSystem_.hasPendingCallbacks() ? 1 : 0);
++  }
+   BIOS_LOG("[BIOS] card port=0x{:02X} op={} sector=0x{:X} -> event 0x{:X}\n",
+            port, static_cast<int>(op), sector, spec);
+-  eventSystem_.triggerEvent(0xF4000001, spec);
+-  eventSystem_.triggerEvent(0xF0000011, spec);
++  // Serialize the completion: libcard's result flags are global, and HP1
++  // issues two card probes back-to-back.  Delivering both here coalesces them
++  // and the first waiter consumes the only event, leaving the second card
++  // context stuck at "Comprobando TARJETA DE MEMORIA".
++  queueCardEvent(spec);
+   return 1;
+ }
+ 
+diff --git a/ps1Runtime/src/cdrom/cdrom_controller.cpp b/ps1Runtime/src/cdrom/cdrom_controller.cpp
+index fd827cb..73b7db1 100644
+--- a/ps1Runtime/src/cdrom/cdrom_controller.cpp
++++ b/ps1Runtime/src/cdrom/cdrom_controller.cpp
+@@ -309,6 +309,11 @@ void CdromController::tick(uint32_t cycles) {
+           // Determine data size based on mode
+           sectorSize_ = (mode_ & (1 << 5)) ? 2340 : 2048;
+ 
++          if (std::getenv("PS1_CD_DEBUG"))
++            fmt::print(stderr,
++                       "[CD-HW] INT1 lba={} size={} waitingAck={}\n",
++                       currentLba_, sectorSize_, waitingForAck_);
++
+           // Deliver INT1 and wait for acknowledgement before next sector
+           waitingForAck_ = true;
+           pushResponse(INT_DATA_READY, {buildStatusByte()});
+@@ -438,6 +443,11 @@ void CdromController::cmdSetLoc() {
+     seekTarget_ = msfToLba(setLocMinutes_, setLocSeconds_, setLocSector_);
+     if (seekTarget_ >= 150)
+       seekTarget_ -= 150; // Subtract 2-second pregap
++    readContinue_ = false; // un Setloc nuevo reinicia la posición
++    if (std::getenv("PS1_CD_DEBUG"))
++      fmt::print(stderr,
++                 "[CD-HW] Setloc raw={:02X}:{:02X}:{:02X} target={}\n",
++                 paramFifo_[0], paramFifo_[1], paramFifo_[2], seekTarget_);
+   }
+   pushResponse(INT_ACKNOWLEDGE, {buildStatusByte()});
+ }
+@@ -451,18 +461,34 @@ void CdromController::cmdPlay() {
+ 
+ void CdromController::cmdReadN() {
+   motorOn_ = true;
+-  // NOTE: do NOT clear waitingForAck_ here.  The callback-based approach
+-  // handles INT1 sequentially: triggerCdromEvent queues the callback,
+-  // drainPendingCallbacks runs it (DMA copies the sector), THEN clears the
+-  // gate.  If a new ReadN is issued from inside the callback (queue
+-  // processing), it happens BEFORE the gate is cleared, which is correct --
+-  // drainPendingCallbacks clears it afterwards, enabling the first sector
+-  // of the new read.
++  // A new ReadN starts a new transfer.  The previous transfer's ACK may have
++  // been consumed by the synchronous HLE path (CdReadSync returns as soon as
++  // cdRemaining hits 0, before the game-thread drain ACKs), leaving a stale
++  // gate that would suppress the first INT1 of this read.
++  waitingForAck_ = false;
++  sectorReady_ = false;
++  if (std::getenv("PS1_CD_DEBUG"))
++    fmt::print(stderr,
++               "[CD-HW] ReadN target={} state={} waitingAck={} mode=0x{:02X}\n",
++               seekTarget_, static_cast<int>(state_), waitingForAck_, mode_);
++  // The callback-based path still ACKs after dispatching the data callback;
++  // clearing the gate here only covers the case where CdReadSync returned
++  // before that drain ran.
+   pushResponse(INT_ACKNOWLEDGE, {buildStatusByte()});
+ 
+   // Transition to reading data state, tick() will handle INT1
+   state_ = CdromState::ReadingData;
+-  currentLba_ = seekTarget_;
++  if (forcedLba_ != 0xFFFFFFFF) {
++    currentLba_ = forcedLba_;
++    forcedLba_ = 0xFFFFFFFF;
++  } else if (!readContinue_) {
++    currentLba_ = seekTarget_;
++    // Experimento local: el primer ReadN nativo tras el PVD puede empezar
++    // directamente en el root dir (22) en vez del path table (18).
++    if (std::getenv("PS1_CD_SKIP_PT") && currentLba_ == 18)
++      currentLba_ = 22;
++  }
++  readContinue_ = true;
+   // Speed: bit7 of mode = double speed
+   cyclesPerSector_ = (mode_ & 0x80) ? (33868800 / 150) : (33868800 / 75);
+   // Small startup delay: prevents first sector from being delivered in the
+diff --git a/ps1Runtime/src/cdrom/virtual_fs.cpp b/ps1Runtime/src/cdrom/virtual_fs.cpp
+index 33cebed..30cf620 100644
+--- a/ps1Runtime/src/cdrom/virtual_fs.cpp
++++ b/ps1Runtime/src/cdrom/virtual_fs.cpp
+@@ -1,4 +1,8 @@
+ #include "runtime/cdrom/virtual_fs.h"
++#include <algorithm>
++#include <cctype>
++#include <cstdlib>
++#include <cstring>
+ #include <fmt/core.h>
+ 
+ namespace ps1::cdrom {
+@@ -63,6 +67,25 @@ bool VirtualFs::loadCue(const std::filesystem::path &cuePath) {
+ std::optional<Sector> VirtualFs::readSector(uint32_t lba) {
+   if (!binReader_)
+     return std::nullopt;
++
++  // Bring-up workaround: the STR/MDEC movie path is not complete.  Feed
++  // zero sectors over a requested LBA window so the player reaches the end
++  // of the movie instead of spinning on an unfinished frame.  This does not
++  // implement playback; it only removes the intro from the boot path.
++  static const uint32_t zeroLba = []() {
++    const char *e = std::getenv("HP1_MOVIE_ZERO_LBA");
++    return (e && *e) ? static_cast<uint32_t>(std::strtoul(e, nullptr, 0)) : 0u;
++  }();
++  static const uint32_t zeroSectors = []() {
++    const char *e = std::getenv("HP1_MOVIE_ZERO_SECTORS");
++    return (e && *e) ? static_cast<uint32_t>(std::strtoul(e, nullptr, 0)) : 800u;
++  }();
++  if (zeroLba != 0 && lba >= zeroLba && lba < zeroLba + zeroSectors) {
++    Sector zero{};
++    std::memset(zero.raw, 0, sizeof(zero.raw));
++    return zero;
++  }
++
+   return binReader_->readSector(lba);
+ }
+ 
+@@ -94,6 +117,106 @@ VirtualFs::readFile(const std::string &filepath) {
+   return data;
+ }
+ 
++std::optional<Iso9660DirEntry>
++VirtualFs::findFile(const std::string &filepath) {
++  if (!isoParser_)
++    return std::nullopt;
++  return isoParser_->findFile(filepath);
++}
++
++std::optional<std::vector<uint8_t>>
++VirtualFs::readArchiveMember(const std::string &name) {
++  if (!isoParser_ || !binReader_)
++    return std::nullopt;
++
++  auto upper = [](std::string s) {
++    for (char &c : s)
++      c = static_cast<char>(std::toupper(static_cast<unsigned char>(c)));
++    return s;
++  };
++
++  if (!archiveLoaded_) {
++    archiveLoaded_ = true;
++    auto dir = readFile("POTTER.DIR;1");
++    if (!dir)
++      dir = readFile("POTTER.DIR");
++    if (dir && dir->size() >= 4) {
++      const auto &d = *dir;
++      uint32_t count = static_cast<uint32_t>(d[0]) |
++                       (static_cast<uint32_t>(d[1]) << 8) |
++                       (static_cast<uint32_t>(d[2]) << 16) |
++                       (static_cast<uint32_t>(d[3]) << 24);
++      for (uint32_t i = 0; i < count && 4 + (i + 1) * 20 <= d.size(); ++i) {
++        const uint8_t *e = d.data() + 4 + i * 20;
++        uint32_t nlen = 0;
++        while (nlen < 12 && e[nlen] != 0)
++          ++nlen;
++        std::string n(reinterpret_cast<const char *>(e), nlen);
++        uint32_t size = static_cast<uint32_t>(e[12]) |
++                        (static_cast<uint32_t>(e[13]) << 8) |
++                        (static_cast<uint32_t>(e[14]) << 16) |
++                        (static_cast<uint32_t>(e[15]) << 24);
++        uint32_t offset = static_cast<uint32_t>(e[16]) |
++                          (static_cast<uint32_t>(e[17]) << 8) |
++                          (static_cast<uint32_t>(e[18]) << 16) |
++                          (static_cast<uint32_t>(e[19]) << 24);
++        archiveEntries_.push_back({n, size, offset});
++      }
++    }
++  }
++  if (archiveEntries_.empty())
++    return std::nullopt;
++
++  std::string want = name;
++  if (want.rfind("cdrom:", 0) == 0)
++    want.erase(0, 6);
++  const auto slash = want.find_last_of("\\/");
++  if (slash != std::string::npos)
++    want = want.substr(slash + 1);
++  const auto semi = want.find(';');
++  if (semi != std::string::npos)
++    want.resize(semi);
++  const std::string wantU = upper(want);
++
++  const ArchiveEntry *hit = nullptr;
++  for (const auto &e : archiveEntries_) {
++    if (upper(e.name) == wantU) {
++      hit = &e;
++      break;
++    }
++  }
++  if (!hit)
++    return std::nullopt;
++
++  auto dat = isoParser_->findFile("POTTER.DAT;1");
++  if (!dat)
++    dat = isoParser_->findFile("POTTER.DAT");
++  if (!dat)
++    return std::nullopt;
++
++  const uint64_t start =
++      static_cast<uint64_t>(dat->extent_lba) * 2048ull + hit->offset;
++  uint32_t lba = static_cast<uint32_t>(start / 2048ull);
++  uint32_t off = static_cast<uint32_t>(start % 2048ull);
++
++  std::vector<uint8_t> out;
++  out.reserve(hit->size);
++  while (out.size() < hit->size) {
++    auto sector = binReader_->readSector(lba);
++    if (!sector)
++      return std::nullopt;
++    auto payload = sector->getDataMode2Form1();
++    const uint32_t n = std::min<uint32_t>(
++        2048u - off, static_cast<uint32_t>(hit->size - out.size()));
++    out.insert(out.end(), payload.begin() + off, payload.begin() + off + n);
++    ++lba;
++    off = 0;
++  }
++  fmt::print("[CDROM] archive member '{}' -> {} bytes\n", hit->name,
++             hit->size);
++  return out;
++}
++
+ std::optional<std::string> VirtualFs::getBootPath() {
+   if (!exeExtractor_)
+     return std::nullopt;
+diff --git a/ps1Runtime/src/gpu/gpu.cpp b/ps1Runtime/src/gpu/gpu.cpp
+index 3b79370..54ebce9 100644
+--- a/ps1Runtime/src/gpu/gpu.cpp
++++ b/ps1Runtime/src/gpu/gpu.cpp
+@@ -434,6 +434,14 @@ void GPU::writeGP1(uint32_t val) {
+     displayAreaSet_ = true;
+     { static int cnt=0; if(cnt++<20) fmt::print(stderr,"[GPU] GP1(0x05) (sample, first 20): display area -> ({},{})\n",
+       displayVRAMXStart_, displayVRAMYStart_); }
++    if (std::getenv("HP1_TRACE_DISPLAY")) {
++      static uint32_t lastX = 0xFFFFFFFFu, lastY = 0xFFFFFFFFu;
++      if (displayVRAMXStart_ != lastX || displayVRAMYStart_ != lastY) {
++        lastX = displayVRAMXStart_;
++        lastY = displayVRAMYStart_;
++        fmt::print("[DISPLAY] area -> ({},{})\n", lastX, lastY);
++      }
++    }
+     ps1::metrics::count("gp1.display_area");
+     ps1::metrics::setState("display.x", static_cast<int64_t>(displayVRAMXStart_));
+     ps1::metrics::setState("display.y", static_cast<int64_t>(displayVRAMYStart_));
+diff --git a/ps1Runtime/src/input/input.cpp b/ps1Runtime/src/input/input.cpp
+index a99475e..08d55c3 100644
+--- a/ps1Runtime/src/input/input.cpp
++++ b/ps1Runtime/src/input/input.cpp
+@@ -1,5 +1,6 @@
+ #include "runtime/input/input.h"
+ #include "runtime/metrics.h"
++#include <cstdlib>
+ #include <fmt/format.h>
+ 
+ namespace ps1::input {
+@@ -354,6 +355,14 @@ void InputController::writeRegister(uint32_t addr, uint32_t val) {
+     joyData_ = val;
+     {
+       uint8_t response = processSioTransfer(val & 0xFF);
++      static const bool _tr = std::getenv("PS1_TRACE_SIO") != nullptr;
++      static int _n = 0;
++      if (_tr && _n < 120) {
++        fmt::print("[SIO] port={} cmd=0x{:02X} resp=0x{:02X} state={}\n",
++                   selectedPort_, val & 0xFF, response,
++                   static_cast<int>(sioState_));
++        ++_n;
++      }
+       joyData_ = response;
+       irqPending_ = true;
+     }
+@@ -374,6 +383,12 @@ uint32_t InputController::readRegister(uint32_t addr) const {
+ 
+ void InputController::writeRegister16(uint32_t addr, uint16_t val) {
+   uint32_t offset = addr - 0x1F801040;
++  static const bool _tr = std::getenv("PS1_TRACE_SIO") != nullptr;
++  static int _n = 0;
++  if (_tr && _n < 80) {
++    fmt::print("[SIO16] w off=0x{:02X} val=0x{:04X}\n", offset, val);
++    ++_n;
++  }
+   switch (offset) {
+   case 0x08:
+     joyMode_ = val;
+diff --git a/ps1Runtime/src/main_host.cpp b/ps1Runtime/src/main_host.cpp
+index a5925f0..7985f5f 100644
+--- a/ps1Runtime/src/main_host.cpp
++++ b/ps1Runtime/src/main_host.cpp
+@@ -52,6 +52,185 @@
+ #include <toml.hpp>
+ #include <vector>
+ 
++// PoC: tabla de POTTER.DIR para el workaround del file system del loader.
++std::vector<uint8_t> g_potterDir;
++std::vector<uint8_t> g_hp1LegalImg;
++// Last member opened by the overlay, as an absolute disc LBA range end.
++uint32_t g_hp1MemberEndLba = 0;
++// HLE overlay reader state (HP1_OVERLAY_READ_HLE).
++ps1::cdrom::VirtualFs *g_hp1Fs = nullptr;
++std::string g_hp1MemberName;
++std::vector<uint8_t> g_hp1MemberData;
++std::size_t g_hp1MemberPos = 0;
++ps1::Memory *g_hp1Memory = nullptr;
++ps1::bios::Bios *g_hp1Bios = nullptr;
++
++// PoC: copia el sector CDROM listo al anillo del juego.  Lo llama el read
++// callback del overlay (0x10950) en INT1, cuando el HLE copy de bios.cpp no
++// ha consumido el sector (cdRemaining == 0).
++extern "C" void hp1_cd_fill_ring(uint32_t table, uint32_t idx) {
++  if (!g_hp1Bios || !g_hp1Memory)
++    return;
++  auto *cdrom = g_hp1Bios->cdromController();
++  if (!cdrom)
++    return;
++  // Backpressure del anillo del overlay.  Si el anillo esta lleno
++  // ([0x78B34] != 0, el flag que pone el callback 0x10950) no consumimos el
++  // sector: queda en el controlador con waitingForAck_ activo y la unidad
++  // deja de entregar INT1 hasta que el lector vacie el anillo.  Sin esto el
++  // pump continuo lee el disco entero y el anillo se queda con la ranura 0.
++  if (!g_hp1MemberName.empty() && g_hp1Memory->read32(0x78B34) != 0) {
++    if (std::getenv("HP1_TRACE_FILL")) {
++      static long skipped = 0;
++      if ((++skipped & 0x3FF) == 0)
++        fmt::print("[FILL] skipped#{} lba={} full={} idx={}\n", skipped,
++                   cdrom->currentLba(), g_hp1Memory->read32(0x78B34),
++                   g_hp1Memory->read32(0x78B38));
++    }
++    return;
++  }
++  const uint32_t dest =
++      g_hp1Memory->read32(table + static_cast<uint32_t>(idx & 0xF) * 4);
++  if (dest < 0x10000 || dest >= 0x200000)
++    return;
++  static const bool memberGuard =
++      std::getenv("HP1_MEMBER_GUARD") != nullptr;
++  if (memberGuard && g_hp1MemberEndLba != 0 &&
++      cdrom->currentLba() > g_hp1MemberEndLba) {
++    // Experimental: the loader reads a contiguous block that crosses several
++    // directory members, so stopping at the first member's end stalls it.
++    // Kept behind HP1_MEMBER_GUARD for diagnosis only.
++    cdrom->stopReading();
++    return;
++  }
++  std::array<uint8_t, 2352> buf{};
++  const uint32_t got = cdrom->takeSectorPayload(buf.data(), buf.size());
++  if (got == 0)
++    return;
++  const uint32_t n = std::min<uint32_t>(2048, got);
++  for (uint32_t i = 0; i < n; ++i)
++    g_hp1Memory->write8(dest + i, buf[i]);
++  // Optional auto-ack: let the drive deliver the next sector on the
++  // following tick instead of waiting for the guest's acknowledge write.
++  // Kept behind a flag: it only helps when the stream length is enforced.
++  static const bool autoAck =
++      std::getenv("PS1_CD_AUTOACK") != nullptr;
++  if (autoAck) {
++    if (auto *cd = g_hp1Bios->cdromController())
++      cd->ackRead();
++  }
++  if (std::getenv("HP1_TRACE_FILL")) {
++    static long filled = 0;
++    if ((++filled & 0x3F) == 0)
++      fmt::print("[FILL] n={} lba={} idx={} member={}\n", filled,
++                 cdrom->currentLba(), idx & 0xF, g_hp1MemberName);
++  }
++  if (std::getenv("HP1_TRACE_RINGFILL"))
++    fmt::print("[RINGFILL] dest=0x{:08X} got={}\n", dest, got);
++}
++std::vector<uint8_t> g_potterTable;
++uint32_t g_potterCount = 0;
++
++extern "C" void hp1_preload_potter_dir() {
++  if (!g_hp1Memory || g_potterTable.empty())
++    return;
++  constexpr uint32_t kTable = 0x1F8000;
++  for (std::size_t i = 0; i < g_potterTable.size(); ++i)
++    g_hp1Memory->write8(kTable + i, g_potterTable[i]);
++  g_hp1Memory->write32(0x10D8B8, kTable);
++  g_hp1Memory->write32(0x10D8CC, g_potterCount);
++  // CdlFILE de POTTER.DIR (LBA 263) y POTTER.DAT (LBA 265).  Sin esto,
++  // FUN_001005c4 parte de un CdlLOC cero al saltarnos FUN_00100470.
++  auto writeCdlFile = [&](uint32_t addr, uint8_t m, uint8_t s, uint8_t f,
++                          uint32_t size, const char *name) {
++    g_hp1Memory->write8(addr + 0, m);
++    g_hp1Memory->write8(addr + 1, s);
++    g_hp1Memory->write8(addr + 2, f);
++    g_hp1Memory->write8(addr + 3, 0);
++    g_hp1Memory->write32(addr + 4, size);
++    for (int i = 0; i < 16; ++i)
++      g_hp1Memory->write8(addr + 8 + i,
++                          name && name[i] ? static_cast<uint8_t>(name[i]) : 0);
++  };
++  // MSF = LBA + 150: 263 -> 00:05:38, 265 -> 00:05:40 (BCD).
++  writeCdlFile(0x10D858, 0x00, 0x05, 0x38, 4044, "POTTER.DIR;1");
++  writeCdlFile(0x10D878, 0x00, 0x05, 0x40, 494090240u, "POTTER.DAT;1");
++  g_hp1Memory->write32(0x10D8A0, 263); // inicio de POTTER.DIR
++  g_hp1Memory->write32(0x10D8A8, 0);
++  g_hp1Memory->write32(0x10D89C, 0x800);
++  g_hp1Memory->write32(0x10D898, 0);
++  g_hp1Memory->write32(0x10D8C4, 1);
++  fmt::print("[PoC] POTTER.DIR table injected at main count={}\n",
++             g_potterCount);
++}
++
++// PoC: inyecta la tabla de POTTER.DIR en los globals del overlay EURO2.GAM.
++//
++// El init ISO del overlay lee el PVD y el path table, pero no el root dir, asi
++// que su tabla de ficheros (DAT_00078b3c) queda a 0 y open() falla.  Se replica
++// el workaround del loader con los offsets del overlay.
++extern "C" void hp1_note_open(const char *name) {
++  if (!name || g_potterTable.empty())
++    return;
++  const std::size_t n = std::strlen(name);
++  for (std::size_t i = 0; i + 20 <= g_potterTable.size(); i += 20) {
++    const char *entry = reinterpret_cast<const char *>(g_potterTable.data() + i);
++    if (std::strncmp(entry, name, 12) != 0)
++      continue;
++    if (n < 12 && entry[n] != '\0')
++      continue;
++    const uint8_t *e = g_potterTable.data() + i;
++    const uint32_t size = static_cast<uint32_t>(e[12]) |
++                          (static_cast<uint32_t>(e[13]) << 8) |
++                          (static_cast<uint32_t>(e[14]) << 16) |
++                          (static_cast<uint32_t>(e[15]) << 24);
++    const uint32_t off = static_cast<uint32_t>(e[16]) |
++                         (static_cast<uint32_t>(e[17]) << 8) |
++                         (static_cast<uint32_t>(e[18]) << 16) |
++                         (static_cast<uint32_t>(e[19]) << 24);
++    // POTTER.DAT starts at LBA 265.
++    g_hp1MemberEndLba = 265u + (off + size) / 2048u + 1u;
++    g_hp1MemberName.assign(entry, strnlen(entry, 12));
++    g_hp1MemberData.clear();
++    g_hp1MemberPos = 0;
++    return;
++  }
++}
++
++extern "C" void hp1_preload_overlay_dir() {
++  if (!g_hp1Memory || g_potterTable.empty())
++    return;
++  constexpr uint32_t kTable = 0x1F8000; // tras el anillo 0x1F0000..0x1F7FFF
++  for (std::size_t i = 0; i < g_potterTable.size(); ++i)
++    g_hp1Memory->write8(kTable + i, g_potterTable[i]);
++  g_hp1Memory->write32(0x78B28, kTable);   // DAT_00078b28: tabla
++  g_hp1Memory->write32(0x78B3C, g_potterCount); // DAT_00078b3c: count
++  // DAT_00078ae8: CdlFILE de POTTER.DAT (LBA 265 -> 00:05:40 BCD).
++  constexpr uint32_t kFile = 0x78AE8;
++  g_hp1Memory->write8(kFile + 0, 0x00);
++  g_hp1Memory->write8(kFile + 1, 0x05);
++  g_hp1Memory->write8(kFile + 2, 0x40);
++  g_hp1Memory->write8(kFile + 3, 0);
++  g_hp1Memory->write32(kFile + 4, 494090240u);
++  const char *name = "POTTER.DAT;1";
++  for (int i = 0; i < 16; ++i)
++    g_hp1Memory->write8(kFile + 8 + i,
++                        name[i] ? static_cast<uint8_t>(name[i]) : 0);
++  fmt::print("[PoC] overlay POTTER.DIR table injected count={}\n",
++             g_potterCount);
++}
++
++// PoC: busca un nombre de 12 bytes en la tabla inyectada (diagnostico).
++extern "C" int hp1_overlay_lookup(const char *name) {
++  if (!name || g_potterTable.empty())
++    return -1;
++  for (std::size_t i = 0; i + 20 <= g_potterTable.size(); i += 20) {
++    if (std::memcmp(g_potterTable.data() + i, name, 12) == 0)
++      return static_cast<int>(i / 20);
++  }
++  return -1;
++}
++
+ // SDL2 Audio Callback
+ static ps1::spu::SPU *g_spu = nullptr;
+ 
+@@ -531,7 +710,21 @@ int main(int argc, char *argv[]) {
+   ps1::DMA dma;
+   ps1::InterruptController irqCtrl;
+   ps1::Timers timers;
++  // El wrapper de VSync del juego (0x5B59C) usa Timer1 (0x1F801110) como
++  // marca de tiempo de frame.  Si el juego no lo configura, queda en modo 0
++  // (parado) y la puerta 0x26088 nunca completa un VSync: el bucle principal
++  // se atasca y el efecto/motor no se ejecutan.  Se arranca en modo hblank
++  // como en hardware (fuente de reloj = hblank, bit 8-9).
++  timers.writeRegister(0x1F801110, 0);
++  timers.writeRegister(0x1F801114, 0x0100);
+   ps1::input::InputController input;
++  // Sin memory card por defecto: el chequeo de tarjeta del juego bloquea el
++  // bucle principal (ver GOAL.md, 2026-11-22).  PS1_CARD=1 reactiva el HLE de
++  // tarjeta para depurarlo; el guardado real será un sistema de PC aparte.
++  if (std::getenv("PS1_CARD") == nullptr) {
++    input.getMemoryCard(0).setPresent(false);
++    input.getMemoryCard(1).setPresent(false);
++  }
+   ps1::mdec::MDEC mdec;
+   ps1::cdrom::CdromController cdromCtrl;
+   ps1::cdrom::VirtualFs fs;
+@@ -590,6 +783,7 @@ int main(int argc, char *argv[]) {
+ 
+   // Wire CDROM to VirtualFS
+   cdromCtrl.attachVirtualFs(&fs);
++  g_hp1Fs = &fs;
+ 
+   // Wire XA-ADPCM from CDROM -> SPU
+   cdromCtrl.setXaCallback([&spu](const int16_t *samples, uint32_t count) {
+@@ -605,6 +799,7 @@ int main(int argc, char *argv[]) {
+ 
+   // BIOS
+   ps1::bios::Bios bios(ctx, fs, memory);
++  g_hp1Bios = &bios;
+   ctx.bios = &bios;
+   bios.setGPU(&gpu);
+   bios.setInputController(&input);
+@@ -741,6 +936,86 @@ int main(int argc, char *argv[]) {
+   }
+   fmt::print("Loaded {} sections into PS1 memory.\n", loaded_sections);
+ 
++  // El LoadImage del loader (func_00102E44) recorta w/h contra
++  // [0x10C4FC]/[0x10C4FE].  El init de GPU del loader deja esos globales a
++  // cero en este runtime, así que una subida válida 512x240 se convierte en
++  // 0x0 y no llega a GP0.  Fijarlos al tamaño de pantalla PAL reproduce lo
++  // que el init del loader habría escrito antes de su primera subida.
++  memory.write16(0x0010C4FC, 512);
++  memory.write16(0x0010C4FE, 240);
++
++  // El loader está enlazado con la pila en 8 MB ([0x10C7B0] = 0x800000).
++  // __start hace sp = ([0x10C7B0] - 16) | 0x80000000, o sea 0x807FFFF0,
++  // fuera de los 2 MB de RAM del runtime.  Ahí viven el RECT de LoadImage y
++  // los frames de la pila, y las lecturas/escrituras dejan de ser fiables.
++  // Fijar el tope a 2 MB deja sp = 0x801FFFF0, dentro de RAM.
++  memory.write32(0x0010C7B0, 0x00200000);
++
++  // PoC local: precargar el overlay EURO2.GAM en RDRAM.  El `__start` del
++  // loader se parchea para saltar a 0x5B274 después de inicializar heap,
++  // GPU, CD y VSync.  La ruta final debe usar el Exec/carga real del loader.
++  {
++    auto legal = fs.readArchiveMember("LEGAL.IMG");
++    if (!legal) legal = fs.readFile("LEGAL.IMG;1");
++    if (!legal) legal = fs.readFile("LEGAL.IMG");
++    if (legal) {
++      g_hp1LegalImg = *legal;
++      fmt::print("[PoC] LEGAL.IMG cargado ({} bytes)\n",
++                 g_hp1LegalImg.size());
++    }
++    auto potterDir = fs.readFile("POTTER.DIR;1");
++    if (!potterDir) potterDir = fs.readFile("POTTER.DIR");
++    if (potterDir) {
++      g_potterDir = *potterDir;
++      fmt::print("[PoC] POTTER.DIR cargado ({} bytes)\n", g_potterDir.size());
++      if (g_potterDir.size() >= 4) {
++        const auto &d = g_potterDir;
++        const uint32_t count = static_cast<uint32_t>(d[0]) |
++                               (static_cast<uint32_t>(d[1]) << 8) |
++                               (static_cast<uint32_t>(d[2]) << 16) |
++                               (static_cast<uint32_t>(d[3]) << 24);
++        if (count > 0 && count <= 256 && d.size() >= 4 + count * 20) {
++          g_potterTable.assign(count * 20, 0);
++          for (uint32_t i = 0; i < count; ++i) {
++            const uint8_t *e = d.data() + 4 + i * 20;
++            // POTTER.DIR: name[12], size, offset.  FUN_001005c4 usa
++            // entry[+16] (offset) para calcular el LBA del miembro.
++            for (int j = 0; j < 20; ++j)
++              g_potterTable[i * 20 + j] = e[j];
++          }
++          g_hp1Memory = &memory;
++          g_potterCount = count;
++          fmt::print("[PoC] POTTER.DIR table buffer count={}\n", count);
++        }
++      }
++    }
++    auto overlay = fs.readFile("EURO2.GAM;1");
++    if (!overlay) overlay = fs.readFile("EURO2.GAM");
++    if (!overlay) overlay = fs.readFile("/EURO2.GAM;1");
++    if (overlay) {
++      const auto &d = *overlay;
++      auto rd32 = [&](size_t off) -> uint32_t {
++        if (off + 4 > d.size()) return 0;
++        return static_cast<uint32_t>(d[off]) |
++               (static_cast<uint32_t>(d[off + 1]) << 8) |
++               (static_cast<uint32_t>(d[off + 2]) << 16) |
++               (static_cast<uint32_t>(d[off + 3]) << 24);
++      };
++      if (d.size() >= 0x800 && std::memcmp(d.data(), "PS-X EXE", 8) == 0) {
++        uint32_t t_addr = rd32(0x18), t_size = rd32(0x1C);
++        uint32_t phys = ps1::Memory::toPhysical(t_addr);
++        if (0x800ull + t_size <= d.size() &&
++            static_cast<uint64_t>(phys) + t_size <= ps1::Memory::RAM_SIZE) {
++          std::memcpy(memory.ramPtr() + phys, d.data() + 0x800, t_size);
++          fmt::print("[PoC] overlay EURO2.GAM precargado en 0x{:08X} ({} bytes)\n",
++                     t_addr, t_size);
++        }
++      }
++    } else {
++      fmt::print(stderr, "[PoC] overlay EURO2.GAM no encontrado en el disco\n");
++    }
++  }
++
+   // Apply [memory_init] pre-initialization
+   // Some games need specific PS1 RAM locations pre-initialized before the
+   // game code runs (e.g., PsyQ BSS pointer tables that CdInit would normally
+@@ -894,11 +1169,15 @@ int main(int argc, char *argv[]) {
+         st.rcntTickAddr = readU32("rcnt_tick_addr");
+         st.rcntTicksPerVBlank = readU32("rcnt_ticks_per_vblank");
+         st.gpuEnvAddr = readU32("gpu_env_addr");
++        st.gpuInfoAddr = readU32("gpu_info_addr");
+         st.intrStackTop = readU32("intr_stack_top");
+         if (st.intrStackTop != 0)
+           fmt::print("[timing] interrupt stack top at 0x{:08X}\n", st.intrStackTop);
+         if (st.gpuEnvAddr != 0)
+           fmt::print("[timing] libgpu env block at 0x{:08X}\n", st.gpuEnvAddr);
++        if (st.gpuInfoAddr != 0)
++          fmt::print("[timing] libgpu info block at 0x{:08X}\n",
++                     st.gpuInfoAddr);
+         if (st.rcntTickAddr != 0 && st.rcntTicksPerVBlank != 0)
+           fmt::print("[timing] rcnt tick 0x{:08X} += {} per VBlank\n",
+                      st.rcntTickAddr, st.rcntTicksPerVBlank);
+@@ -1073,6 +1352,18 @@ int main(int argc, char *argv[]) {
+         return;
+       }
+     } else {
++      // Bring-up turbo: PS1_TURBO=N runs the VBlank/CPU pump at N times
++      // real time (N=1 or unset is the normal 60 Hz pacing).  Loading a
++      // level is dominated by per-sector CD latency, so real-time pacing
++      // makes a 6 MB WAD take minutes.  Keep N small (4-10): the game's
++      // frame loop and the host renderer must stay in the same ballpark.
++      static const int turbo = []() {
++        const char *e = std::getenv("PS1_TURBO");
++        if (!e || !*e)
++          return 1;
++        const int v = std::atoi(e);
++        return v > 0 ? v : 1;
++      }();
+       static auto next = steady_clock::now();
+       const auto now = steady_clock::now();
+       if (now < next)
+@@ -1080,14 +1371,26 @@ int main(int argc, char *argv[]) {
+       // ~60 Hz on a fixed schedule: stepping from `now` let every late poll
+       // push the next tick back, measured as 58.1 VBlanks/s.  A long stall
+       // resyncs rather than replaying a burst of ticks.
+-      next += microseconds(16667);
++      next += microseconds(16667 / turbo);
+       if (now - next > milliseconds(100))
+-        next = now + microseconds(16667);
++        next = now + microseconds(16667 / turbo);
+     }
+ 
+     // Hardware tick, paced by the wall clock rather than by presentation.
+     g_hwTicks.fetch_add(1, std::memory_order_relaxed);
+-    cdromCtrl.tick(CYCLES_PER_FRAME);
++    // CD throughput is per-sector latency-bound.  Ticking the controller more
++    // than once per VBlank multiplies the sectors delivered per frame without
++    // changing the game's frame pacing.  Pair with PS1_CD_PUMP_BUDGET so the
++    // resulting INT1s are drained in the same yield point.
++    static const int cdTicksPerFrame = []() {
++      const char *e = std::getenv("PS1_CD_TICKS_PER_FRAME");
++      if (!e || !*e)
++        return 1;
++      const int v = std::atoi(e);
++      return v > 0 ? (v < 16 ? v : 16) : 1;
++    }();
++    for (int _i = 0; _i < cdTicksPerFrame; ++_i)
++      cdromCtrl.tick(CYCLES_PER_FRAME);
+ 
+     uint32_t timerIrqs = 0;
+     for (uint32_t scanline = 0; scanline < SCANLINES_PER_FRAME; scanline++)
+@@ -1099,6 +1402,40 @@ int main(int argc, char *argv[]) {
+     if (timerIrqs & ps1::IRQ_TMR2)
+       irqCtrl.raiseInterrupt(ps1::IRQ_TMR2);
+     irqCtrl.raiseInterrupt(ps1::IRQ_VBLANK);
++    {
++      static const bool cardPoll = std::getenv("HP1_CARD_POLL") != nullptr;
++      static uint32_t cardPollTick = 0;
++      if (cardPoll && (++cardPollTick % 45) == 0)
++        bios.deliverCardEvent(0x0004);
++    }
++    // The GPU's interlace/field bit (GPUSTAT bit 31) flips every field on
++    // hardware.  The game's VSync wrapper waits for that transition and
++    // prints "VSync: timeout" forever if it never happens.
++    gpu.toggleField();
++    // The overlay statically links libetc, so its InterruptCallback table
++    // (line -> handler at 0x6EA60) lives in game RAM and never reaches
++    // psyq_state().  Mirror line 0 (VBlank) into the runtime slot the BIOS
++    // delivers; otherwise the game's frame counter handler 0x62C58 never
++    // runs and every VSync wait expires.
++    for (uint32_t line = 0; line < 8; ++line) {
++      const uint32_t cb = memory.read32(0x006EA60 + line * 4);
++      ps1::psyq::psyq_state().intrCallback[line] =
++          (cb != 0 && cb < 0x00200000u) ? cb : 0;
++    }
++    static const bool traceVb =
++        std::getenv("HP1_TRACE_VBLANK_COUNTER") != nullptr;
++    if (traceVb) {
++      static uint32_t lastPrint = 0;
++      const uint32_t vc =
++          ps1::psyq::psyq_state().vsyncCounter.load(std::memory_order_acquire);
++      if (vc - lastPrint >= 120) {
++        lastPrint = vc;
++        fmt::print(stderr,
++                   "[VBCOUNT] rt={} game=0x{:08X} intr0=0x{:08X}\n", vc,
++                   memory.read32(0x0070A38),
++                   ps1::psyq::psyq_state().intrCallback[0]);
++      }
++    }
+     // The CDROM event is raised by the interrupt callback from pushResponse;
+     // only the hardware line is asserted here.
+     if (cdromCtrl.hasInterrupt())
+@@ -1127,6 +1464,11 @@ int main(int argc, char *argv[]) {
+       if (vblankCounterMirror != 0) {
+         memory.write32(vblankCounterMirror, newCount);
+       }
++      // Base del wrapper de VSync (0x5B59C): si el guest no llega a
++      // 0x5B6C0, [0x6FCDC] se queda atras y VSync(0) entra siempre en el
++      // camino de timeout (1M iteraciones + printf por frame).  Se refresca
++      // en cada VBlank con el contador de frames del juego.
++      memory.write32(0x0006FCDC, memory.read32(0x00070A38));
+       if (autoStartVsync != 0) {
+         if (newCount == autoStartVsync) {
+           input.press(ps1::input::BTN_START, 0);
+@@ -1329,11 +1671,129 @@ int main(int argc, char *argv[]) {
+         fmt::print(stderr, "[poke] 0x{:08X}: 0x{:X} -> 0x{:X}\n", poke[0],
+                    poke[1], poke[2]);
+       }
++      static const bool debugScreenFill =
++          std::getenv("HP1_DEBUG_SCREEN_FILL") != nullptr;
++      if (debugScreenFill) {
++        gpu.writeGP0(0x020000FFu);                 // fill rect, blue
++        gpu.writeGP0(0x00000000u);                 // xy = (0,0)
++        gpu.writeGP0((64u << 16) | 64u);           // wh = 64x64
++      }
+       gpu.snapshotDisplayBuffer();
+       input.latchFrame();
+       bios.updatePadBuffers();
++
++      // Bring-up bridge: the game's own pad driver never writes its current
++      // pad word at 0x78DE4 (previous at 0x78D48).  Feed the host pad into
++      // those globals so the scripted input can reach the script/menu.  This
++      // mirrors PsyQ PadRead's byte swap; it is a PoC bridge, not the real
++      // SIO driver.
++      static const bool padBridge =
++          std::getenv("HP1_PAD_BRIDGE") != nullptr;
++      if (padBridge) {
++        // El driver del juego (0x131CC) lee su struct de puerto en 0x78D9C:
++        //   +6  botones activo-alto (1 = pulsado)
++        //   +47 flag "conectado" (lo pone el driver si PadGetState == 7)
++        // Luego escribe ~botones en [gp+6060] (0x78D48), que es la palabra
++        // activo-bajo que consume FUN_00013A20.
++        const uint16_t raw0 = input.buttonState(0); // activo-bajo
++        const uint16_t pressed0 = static_cast<uint16_t>(~raw0);
++        const uint16_t raw1 = input.buttonState(1);
++        const uint16_t pressed1 = static_cast<uint16_t>(~raw1);
++        // Struct del puerto 0 en 0x78CDC y puerto 1 en 0x78D10; +6 es la
++        // palabra de botones activo-alto que lee el driver.
++        memory.write16(0x0078CE2, pressed0);
++        memory.write16(0x0078D16, pressed1);
++        // Segundo buffer activo-alto que consumen los menus (0x24D38 y el
++        // frontend); sin el, solo Cross llega al juego.
++        static uint16_t prevPressed0 = 0, prevPressed1 = 0;
++        const uint16_t edge0 =
++            static_cast<uint16_t>(pressed0 & ~prevPressed0);
++        const uint16_t edge1 =
++            static_cast<uint16_t>(pressed1 & ~prevPressed1);
++        prevPressed0 = pressed0;
++        prevPressed1 = pressed1;
++        memory.write16(0x0078DF0, edge0);
++        memory.write16(0x0078DF2, edge1);
++        // Palabra activo-bajo que consume FUN_00013A20.  El driver del juego
++        // (0x131CC) la calcula, pero no corre en todos los menus (dialogo
++        // Si/No de la tarjeta, opciones); sin esto la cruceta no llega.
++        memory.write16(0x0078D48, static_cast<uint16_t>(~pressed0));
++        memory.write16(0x0078D4A, static_cast<uint16_t>(~pressed1));
++        static const bool padTrace =
++            std::getenv("HP1_TRACE_PAD_BRIDGE") != nullptr;
++        if (padTrace) {
++          static long _n = 0;
++          if ((++_n % 30) == 0)
++            fmt::print("[PADBRIDGE] raw=0x{:04X} pressed=0x{:04X} "
++                       "readback=0x{:04X} conn={}\n",
++                       raw0, pressed0, memory.read16(0x0078CE2),
++                       memory.read8(0x0078CDC + 47));
++        }
++      }
+     }
+   };
++  // Watchpoint del callback de efecto: quien escribe 0 en 0x78984.
++  if (std::getenv("HP1_WATCH_CB") || std::getenv("HP1_TRANSITION_FIX")) {
++    static const bool transitionFix =
++        std::getenv("HP1_TRANSITION_FIX") != nullptr;
++    memory.setWriteWatchpoint(0x00078984, [&memory, transitionFix](uint32_t v) {
++      static long _n = 0;
++      if (++_n <= 40)
++        fmt::print(stderr, "[CB-WATCH] vsync={} val=0x{:08X}\n",
++                   ps1::psyq::psyq_state().vsyncCounter.load(), v);
++      // 0x2A234 completa el efecto (0x28744: done=1 + borra el puntero)
++      // dentro del per-frame, antes de que el paso 0x25108 lo lea.  Aqui se
++      // aplica la transicion que el juego pierde por esa carrera.
++      if (transitionFix && v == 0) {
++        const uint32_t state = memory.read32(0x0007759C);
++        const uint32_t saved = memory.read32(0x000775A4);
++        const uint32_t done = memory.read32(0x00078188);
++        if (state == 6 && done != 0 && saved <= 14) {
++          memory.write32(0x0007759C, saved);
++          fmt::print(stderr,
++                     "[TRANSITION-FIX] efecto completo; estado 6 -> {} "
++                     "(vsync={})\n",
++                     saved, ps1::psyq::psyq_state().vsyncCounter.load());
++        }
++      }
++      // Quien deja el efecto vacio (puntero = 0 con done = 0).
++      if (v == 0 && memory.read32(0x00078188) == 0) {
++        static int _z = 0;
++        if (_z++ < 4) {
++          void *bt[12];
++          const int n = ::backtrace(bt, 12);
++          char **syms = ::backtrace_symbols(bt, n);
++          fmt::print(stderr, "[CB-EMPTY] vsync={}\n",
++                     ps1::psyq::psyq_state().vsyncCounter.load());
++          for (int i = 0; i < n && i < 8; ++i)
++            fmt::print(stderr, "[CB-EMPTY]   #{}\n", syms ? syms[i] : "?");
++          if (syms) free(syms);
++        }
++      }
++    });
++  }
++  // Watchpoint del estado principal: si algo escribe en 0x7759C un valor
++  // que no es un estado valido (0-14), capturar la pila host para localizar
++  // la funcion recompilada que lo hizo.
++  if (std::getenv("HP1_WATCH_STATE")) {
++    memory.setWriteWatchpoint(0x0007759C, [](uint32_t v) {
++      if (v <= 14)
++        return;
++      static bool once = false;
++      if (once)
++        return;
++      once = true;
++      fmt::print(stderr, "[STATE-WATCH] valor 0x{:08X} escrito en 0x7759C\n", v);
++      void *frames[32];
++      int depth = backtrace(frames, 32);
++      char **syms = backtrace_symbols(frames, depth);
++      for (int i = 0; i < depth; ++i)
++        fmt::print(stderr, "[STATE-WATCH]  #{} {}\n", i, syms ? syms[i] : "?");
++      free(syms);
++    });
++  }
++
++  bios.configureCdContinuous();
+   bios.setVBlankPump(vblankTick);
+ 
+   // Armed after the ELF loader's bulk copies, so only the running game trips it.
+@@ -1505,6 +1965,25 @@ int main(int argc, char *argv[]) {
+       }
+     }
+ 
++    // RAM dump at a chosen VBlank (`PS1_RAM_DUMP_FRAME` + `PS1_RAM_DUMP_PATH`).
++    // Bring-up aid: locating strings and tables the guest has built by then.
++    if (const char *ramFrame = std::getenv("PS1_RAM_DUMP_FRAME")) {
++      static bool ramDumpWritten = false;
++      const uint32_t vblanks =
++          ps1::psyq::psyq_state().vsyncCounter.load(std::memory_order_acquire);
++      if (!ramDumpWritten && vblanks >= std::strtoul(ramFrame, nullptr, 10)) {
++        const char *path = std::getenv("PS1_RAM_DUMP_PATH");
++        std::ofstream out(path ? path : "/tmp/ram_frame.bin", std::ios::binary);
++        if (out) {
++          out.write(reinterpret_cast<const char *>(memory.ramPtr()),
++                    ps1::Memory::RAM_SIZE);
++          ramDumpWritten = true;
++          fmt::print(stderr, "[RAM-DUMP] wrote {}\n",
++                     path ? path : "/tmp/ram_frame.bin");
++        }
++      }
++    }
++
+     // Primitive census over a VBlank window: `PS1_CENSUS=<from>:<to>`.
+     if (censusTo != 0) {
+       const uint32_t vblanks =
+@@ -1534,6 +2013,348 @@ int main(int argc, char *argv[]) {
+       }
+     }
+ 
++    static const bool stateGuard =
++        std::getenv("HP1_STATE_GUARD") != nullptr;
++    static uint32_t stateGuardFixes = 0;
++    // Guard del estado principal: el pool de primitivas del overlay
++    // (asignado desde la tabla de 0x78E38) desborda sobre 0x7759C y machaca
++    // el estado con datos de primitivas.  Con HP1_STATE_GUARD=1 se conserva
++    // el ultimo valor valido (0-14).  Es un workaround de PoC, no un fix.
++    if (stateGuard) {
++      static uint32_t lastValidState = 11;
++      const uint32_t st = memory.read32(0x0007759C);
++      if (st <= 14) {
++        lastValidState = st;
++      } else {
++        memory.write32(0x0007759C, lastValidState);
++        ++stateGuardFixes;
++        if (stateGuardFixes <= 5)
++          fmt::print(stderr,
++                     "[STATE-GUARD] estado corrupto 0x{:08X} -> restaurado {}\n",
++                     st, lastValidState);
++      }
++    }
++
++    // HP1_BOOT_LEVEL=<frame>: salta menus/tarjeta y entra al nivel forzando
++    // el estado 3 (carga) en el frame indicado.  La tupla de destino ya la
++    // dejo puesta el prologo.
++    static const uint32_t bootLevelAt = []() {
++      const char *e = std::getenv("HP1_BOOT_LEVEL");
++      return (e && *e) ? static_cast<uint32_t>(std::strtoul(e, nullptr, 0))
++                       : 0u;
++    }();
++    static bool bootedLevel = false;
++    const uint32_t bootState = memory.read32(0x0007759C);
++    if (bootLevelAt != 0 && !bootedLevel && frameCount >= bootLevelAt &&
++        (bootState == 5 || bootState == 6)) {
++      memory.write32(0x0007759C, 3);
++      bootedLevel = true;
++      fmt::print(stderr, "[BOOT-LEVEL] estado {} -> 3 en frame {}\n", bootState,
++                 frameCount);
++    }
++
++    // Diagnostico de la transicion atascada: el paso del estado 6 (0x25108)
++    // solo aplica el estado guardado si el callback de efecto (0x78984) sigue
++    // vivo, pero el actualizador del efecto (0x2A234 -> 0x28744) lo borra en
++    // la misma iteracion del bucle principal (0x10710 corre antes que la
++    // tabla de paso 0x6AF3C).  Con HP1_FORCE_TRANSITION=1 se aplica una sola
++    // vez para comprobar si el estado 3 (carga de nivel) continua la ruta.
++    // Plan D: sin tarjeta, el juego muestra el aviso "Ninguna TARJETA..."
++    // y su menú Sí/No no es interactivo en esta HLE.  Se reutiliza la ruta
++    // ya validada de HP1_FORCE_TRANSITION: aplica el estado guardado cuando
++    // el efecto de transición termina, cargando el nivel.  Activo por
++    // defecto, también con PS1_CARD=1 (si la tarjeta no responde, el juego
++    // vuelve a caer en este aviso).  Opt-out: HP1_NO_SKIP_CARD=1.
++    static const bool skipCard =
++        std::getenv("HP1_SKIP_CARD") != nullptr ||
++        std::getenv("HP1_NO_SKIP_CARD") == nullptr;
++    // Diagnóstico: al saltar el aviso, forzar el estado destino del fundido.
++    // 0 = usar el estado guardado tal cual.  Si es != 0, además se limpia
++    // 0x78A94 (destino pendiente del aviso) para que el paso del estado 3 no
++    // vuelva al menú.
++    static const uint32_t skipCardNext = []() {
++      const char *e = std::getenv("HP1_SKIP_CARD_NEXT");
++      if (e == nullptr || *e == '\0')
++        return 0u;
++      return static_cast<uint32_t>(std::strtoul(e, nullptr, 0));
++    }();
++    // Diagnóstico: fijar el descriptor de partida nueva (T1L1M000) al saltar
++    // el aviso.  El menú lo sobrescribe y el estado 3 acaba cargando
++    // T1I0M000/LOAD4; por eso queda opt-in hasta replicar el handler real.
++    static const bool newGameDesc =
++        std::getenv("HP1_NEW_GAME_DESC") != nullptr;
++    // Intercepta el aviso de tarjeta en el mismo write del estado 6, antes
++    // de que se ejecute su entrada/fundido.  Lo redirige a 3 (carga de nivel)
++    // con destino 4, de modo que no se llega a dibujar el letrero.
++    static bool skipCardWriteInstalled = false;
++    if (skipCard && !skipCardWriteInstalled) {
++      skipCardWriteInstalled = true;
++      memory.setWriteWatchpoint(0x0007759C, [&memory](uint32_t v) {
++        if (v != 6)
++          return;
++        const uint32_t saved = memory.read32(0x000775A4);
++        // Solo interceptar transiciones reales (menú -> nivel, etc.).  Un
++        // saved=0 corresponde a estados 6 tempranos (arranque/prólogo) y debe
++        // seguir su curso normal.
++        if (saved == 0 || saved == 6 || saved > 14)
++          return;
++        const uint32_t target = (saved == 3) ? 4u : saved;
++        if (newGameDesc && saved == 3) {
++          // Inicio de partida PAL: nivel 1, mapa 0, entrada 3.  Es el
++          // descriptor que usa DuckStation para el tutorial de Flipendo
++          // (T1L1M000).  Sin esto, el estado 3 carga el descriptor que dejó
++          // el demo/attract (T1L1M008, sala de los caracoles).
++          memory.write8(0x000823D9, 0x01);
++          memory.write8(0x000823DA, 0x01);
++          memory.write8(0x000823DB, 0x00);
++          memory.write16(0x000823DC, 0x0007);
++          fmt::print(stderr,
++                     "[NEW-GAME-DESC] descriptor 0x823D9 = 01 01 00 07\n");
++        }
++        memory.write32(0x000775A4, target);
++        memory.write32(0x00078A94, 0);
++        memory.write32(0x0007759C, 3);
++        fmt::print(stderr,
++                   "[SKIP-CARD-WRITE] estado 6 interceptado; -> 3 "
++                   "(target={})\n",
++                   target);
++      });
++    }
++    static const bool forceTransition =
++        std::getenv("HP1_FORCE_TRANSITION") != nullptr;
++    static const uint32_t forceTransitionAt = []() {
++      const char *e = std::getenv("HP1_FORCE_TRANSITION");
++      if (e == nullptr || *e == '\0')
++        return 0u;
++      const unsigned long v = std::strtoul(e, nullptr, 0);
++      return v > 1 ? static_cast<uint32_t>(v) : 0u;
++    }();
++    static bool forcedTransition = false;
++    // El contador de VSync del loader (0x70A38) no lo actualiza el HLE; la
++    // espera 0x5B714 se queda en timeout y bloquea la pantalla de carga.
++    // Se incrementa una vez por VBlank del host.
++    memory.write32(0x00070A38, memory.read32(0x00070A38) + 1);
++    const uint32_t stateNow = memory.read32(0x0007759C);
++    const uint32_t savedNow = memory.read32(0x000775A4);
++    const uint32_t effectCb = memory.read32(0x00078984);
++    const uint32_t effectDone = memory.read32(0x00078188);
++
++    // El menú sobrescribe el descriptor después del write de estado 6.  Se
++    // fuerza cada frame mientras la partida nueva está pendiente (saved=3) y
++    // durante la entrada al estado 3, para que 0x17754 cargue T1L1M000 y no
++    // el nivel del menú/demo (T1I0M000/T1L1M008).
++    if (newGameDesc && skipCard &&
++        (savedNow == 3 || (stateNow == 3 && savedNow == 4))) {
++      memory.write8(0x000823D9, 0x01);
++      memory.write8(0x000823DA, 0x01);
++      memory.write8(0x000823DB, 0x00);
++      memory.write16(0x000823DC, 0x0007);
++      static bool descForcedLogged = false;
++      if (!descForcedLogged) {
++        descForcedLogged = true;
++        fmt::print(stderr, "[NEW-GAME-DESC] forzado por frame (saved={}, "
++                           "state={})\n",
++                   savedNow, stateNow);
++      }
++    }
++
++    if (forceTransition && !forcedTransition &&
++        frameCount >= forceTransitionAt) {
++      if (stateNow == 6 && effectCb == 0 && effectDone != 0 &&
++          savedNow <= 14) {
++        memory.write32(0x0007759C, savedNow);
++        forcedTransition = true;
++        fmt::print(stderr,
++                   "[FORCE-TRANSITION] estado 6 -> {} (guardado) en frame {}\n",
++                   savedNow, frameCount);
++      }
++    }
++    // Plan D: cada vez que aparece el aviso de "sin tarjeta" (estado 6 con
++    // el efecto terminado), aplicamos el estado guardado.  Es repetible para
++    // que también cubra el aviso al pulsar "Empezar partida" tras volver al
++    // menú, no solo el del prólogo.
++    if (skipCard && stateNow == 6 && effectCb == 0 && effectDone != 0 &&
++        savedNow != 6 && savedNow <= 14) {
++      // Plan D: si venimos del menú (saved=3), el destino es el nivel (4).
++      // HP1_SKIP_CARD_NEXT permite forzar otro destino en diagnóstico.
++      uint32_t skipTarget = skipCardNext;
++      if (skipTarget == 0 && savedNow == 3)
++        skipTarget = 4;
++      if (skipTarget != 0) {
++        if (newGameDesc && savedNow == 3) {
++          memory.write8(0x000823D9, 0x01);
++          memory.write8(0x000823DA, 0x01);
++          memory.write8(0x000823DB, 0x00);
++          memory.write16(0x000823DC, 0x0007);
++        }
++        memory.write32(0x000775A4, skipTarget);
++        memory.write32(0x00078A94, 0);
++      }
++      memory.write32(0x0007759C, savedNow);
++      fmt::print(stderr,
++                 "[SKIP-CARD] aviso sin tarjeta en frame {}; estado 6 -> {}"
++                 " (next={}, 0x78A94={})\n",
++                 frameCount, savedNow, skipTarget,
++                 memory.read32(0x00078A94));
++    }
++
++    // Diagnóstico: el efecto del estado 3 también pierde su finalización
++    // (0x28744 borra el callback antes de que el paso 0x24794 vea done).
++    // Su rama de carga caduca a los 50 frames y vuelve al menú.  Con
++    // HP1_SKIP_CARD_NEXT=N se aplica N cuando el efecto del nivel termina.
++    static bool state3EffectSeen = false;
++    if (stateNow != 3)
++      state3EffectSeen = false;
++    else if (effectCb != 0)
++      state3EffectSeen = true;
++    if (skipCardNext != 0 && stateNow == 3 && state3EffectSeen &&
++        effectCb == 0 && effectDone != 0) {
++      memory.write32(0x0007759C, skipCardNext);
++      memory.write32(0x000775A4, skipCardNext);
++      fmt::print(stderr,
++                 "[SKIP-CARD-NEXT] efecto terminado en estado 3; 3 -> {} "
++                 "en frame {}\n",
++                 skipCardNext, frameCount);
++    }
++
++    // El paso del estado 4 (0x24A10) vuelve al menú en cuanto termina
++    // cualquier efecto activo.  El fundido de entrada del nivel sigue vivo al
++    // entrar en 4 y se interpreta como salida.  Por defecto se limpia el
++    // efecto mientras el estado sea 4; opt-out: HP1_NO_HOLD_STATE4=1.
++    static const bool holdState4 =
++        std::getenv("HP1_NO_HOLD_STATE4") == nullptr;
++    if (holdState4 && stateNow == 4) {
++      memory.write32(0x00078984, 0);
++      memory.write32(0x00078188, 0);
++    }
++
++    // Diagnóstico: el paso del estado 3 caduca a los ~100 frames si la carga
++    // sigue en curso.  Mantener el contador 0x775B8 a cero evita el retorno
++    // al menú y deja que la animación/carga termine por su propio código.
++    static const bool state3Hold =
++        std::getenv("HP1_STATE3_HOLD") != nullptr;
++    if (state3Hold && stateNow == 3)
++      memory.write32(0x000775B8, 0);
++
++    // El paso del estado 3 caduca a los ~100 frames y vuelve al menú.  Si el
++    // nivel ya se está cargando (saved=4), se puede entrar en 4 a los 60
++    // frames, antes del timeout.  Desactivado por defecto: interrumpe la
++    // carga real y deja la pantalla de carga congelada; solo diagnóstico con
++    // HP1_LEVEL_DIRECT=1.
++    static const bool levelDirect =
++        std::getenv("HP1_LEVEL_DIRECT") != nullptr;
++    static const uint32_t levelDirectAt = []() {
++      const char *e = std::getenv("HP1_LEVEL_DIRECT_AT");
++      if (e == nullptr || *e == '\0')
++        return 60u;
++      return static_cast<uint32_t>(std::strtoul(e, nullptr, 0));
++    }();
++    static uint32_t state3EntryFrame = 0;
++    static uint32_t prevMainState = 0;
++    if (stateNow == 3 && prevMainState != 3)
++      state3EntryFrame = frameCount;
++    if (levelDirect && skipCard && stateNow == 3 && savedNow == 4 &&
++        frameCount - state3EntryFrame >= levelDirectAt) {
++      memory.write32(0x0007759C, 4);
++      fmt::print(stderr,
++                 "[LEVEL-DIRECT] estado 3 -> 4 en frame {} ({} frames en 3)\n",
++                 frameCount, frameCount - state3EntryFrame);
++    }
++    prevMainState = stateNow;
++
++    // Latch de finalizacion de efecto (HP1_TRANSITION_LATCH=<frames_min>):
++    // el fundido de entrada al prologo y el de salida usan el mismo mecanismo,
++    // asi que solo se aplica la transicion cuando el efecto termina despues de
++    // <frames_min> frames dentro del estado 6 (el de entrada ocurre en los
++    // primeros).  Es un workaround: el juego pierde la finalizacion porque
++    // 0x28744 borra el callback antes de que 0x25108 lo vea.
++    static const char *latchEnv = std::getenv("HP1_TRANSITION_LATCH");
++    static const uint32_t latchMinFrames = []() {
++      const char *e = std::getenv("HP1_TRANSITION_LATCH");
++      if (e == nullptr || *e == '\0')
++        return 0u;
++      const unsigned long v = std::strtoul(e, nullptr, 0);
++      return static_cast<uint32_t>(v > 1 ? v : 600);
++    }();
++    static uint32_t framesInState6 = 0;
++    static bool latchedTransition = false;
++    if (stateNow == 6) {
++      ++framesInState6;
++    } else {
++      framesInState6 = 0;
++    }
++    if (latchEnv != nullptr && !latchedTransition && stateNow == 6 &&
++        effectCb == 0 && effectDone != 0 &&
++        framesInState6 >= latchMinFrames && savedNow <= 14) {
++      memory.write32(0x0007759C, savedNow);
++      latchedTransition = true;
++      fmt::print(stderr,
++                 "[TRANSITION-LATCH] efecto terminado en frame {} tras {} "
++                 "frames en estado 6; estado 6 -> {}\n",
++                 frameCount, framesInState6, savedNow);
++    }
++
++    // HP1: cambios de estado (barato: solo imprime al cambiar).
++    if (std::getenv("HP1_TRACE_STATE_CHANGE")) {
++      static uint32_t lastMain = 0xFFFFFFFFu;
++      static uint32_t lastSaved = 0xFFFFFFFFu;
++      const uint32_t mainNow = memory.read32(0x0007759C);
++      const uint32_t savedNow2 = memory.read32(0x000775A4);
++      if (mainNow != lastMain || savedNow2 != lastSaved) {
++        fmt::print(stderr,
++                   "[STATE-CHANGE] f={} main {} -> {} saved {} -> {}\n",
++                   frameCount, lastMain, mainNow, lastSaved, savedNow2);
++        lastMain = mainNow;
++        lastSaved = savedNow2;
++      }
++    }
++
++    // HP1: estado principal (RESEARCH.md del proyecto de referencia).
++    // 0x775DC = estado activo, 0x775E4 = estado guardado, 0x7B5E8/0x7B5DC/
++    // 0x7D338/0x7C800 = tupla de localizacion del ultimo WAD cargado.
++    if (std::getenv("HP1_TRACE_STATE") && frameCount % 60 == 0) {
++      fmt::print(stderr,
++                 "[STATE] f={} main={} saved={} w775A0=0x{:08X} "
++                 "w775AC=0x{:08X} w78E90={} w78E8C={} f99={} f9A={} "
++                 "f9B={} f9C={} otIdx={} pools={:08X},{:08X},{:08X},{:08X}\n",
++                 frameCount, memory.read32(0x0007759C),
++                 memory.read32(0x000775A4), memory.read32(0x000775A0),
++                 memory.read32(0x000775AC), memory.read32(0x00078E90),
++                 memory.read32(0x00078E8C), memory.read8(0x00078E99),
++                 memory.read8(0x00078E9A), memory.read8(0x00078E9B),
++                 memory.read8(0x00078E9C), memory.read32(0x00077830),
++                 memory.read32(0x00078E38), memory.read32(0x00078E3C),
++                 memory.read32(0x00078E40), memory.read32(0x00078E44));
++    }
++    // Traza del efecto de transicion (diagnostico): quien lo mantiene vivo.
++    if (std::getenv("HP1_TRACE_EFFECT") && frameCount % 60 == 0) {
++      const uint32_t p0 = memory.read32(0x0006FCD0);
++      const uint32_t p1 = memory.read32(0x0006FCD4);
++      const uint32_t v0 = (p0 < 0x200000u) ? memory.read32(p0) : 0u;
++      const uint32_t v1 = (p1 < 0x200000u) ? memory.read32(p1) : 0u;
++      fmt::print(stderr,
++                 "[EFFECT] f={} state={} saved={} cb=0x{:08X} done={} "
++                 "progress=0x{:08X} step=0x{:08X} screen={} cardFlag={} "
++                 "p0=0x{:08X}->0x{:08X} p1=0x{:08X}->0x{:08X} "
++                 "base=0x{:08X} vblank=0x{:08X}\n",
++                 frameCount, memory.read32(0x0007759C),
++                 memory.read32(0x000775A4), memory.read32(0x00078984),
++                 memory.read32(0x00078188), memory.read32(0x0007818C),
++                 memory.read32(0x00078190), memory.read32(0x0007C7A8),
++                 memory.read8(0x0007842C), p0, v0, p1, v1,
++                 memory.read32(0x0006FCDC), memory.read32(0x00070A38));
++      fmt::print(stderr, "[EFFECT]   io: gpu=0x{:08X} t1=0x{:08X} t1mode=0x{:08X}\n",
++                 memory.read32(0x1F801814), memory.read32(0x1F801110),
++                 memory.read32(0x1F801114));
++    }
++    if (std::getenv("HP1_TRACE_EFFECT_IO") && frameCount >= 1400 &&
++        frameCount < 1460) {
++      fmt::print(stderr, "[IO] f={} gpu=0x{:08X} gpu2=0x{:08X} t1=0x{:08X} m=0x{:08X} direct=0x{:04X}\n",
++                 frameCount, memory.read32(0x1F801814),
++                 memory.read32(0x1F801814),
++                 memory.read32(0x1F801110), memory.read32(0x1F801114),
++                 timers.readRegister(0x1F801110));
++    }
+     // Status every 5 seconds
+     if (frameCount % 300 == 0) {
+       fmt::print("[Frame {}] I_STAT=0x{:04X} I_MASK=0x{:04X}\n", frameCount,
+diff --git a/ps1Runtime/src/psyq/psyq_hle.cpp b/ps1Runtime/src/psyq/psyq_hle.cpp
+index 5e0e95d..2145405 100644
+--- a/ps1Runtime/src/psyq/psyq_hle.cpp
++++ b/ps1Runtime/src/psyq/psyq_hle.cpp
+@@ -1,3 +1,4 @@
++#include "runtime/cdrom/virtual_fs.h"
+ #include "runtime/psyq/psyq_hle.h"
+ #include "runtime/bios/bios.h"
+ #include "runtime/emuptr.h"
+@@ -5,9 +6,18 @@
+ #include "runtime/metrics.h"
+ #include "runtime/psyq/psyq_libgpu.h"
+ #include "runtime/psyq/psyq_state.h"
++#include <algorithm>
+ #include <chrono>
++#include <cstdlib>
+ #include <fmt/format.h>
+ #include <thread>
++#include <vector>
++
++extern std::vector<uint8_t> g_hp1LegalImg;
++extern std::string g_hp1MemberName;
++extern std::vector<uint8_t> g_hp1MemberData;
++extern std::size_t g_hp1MemberPos;
++extern ps1::cdrom::VirtualFs *g_hp1Fs;
+ 
+ namespace ps1::psyq {
+ 
+@@ -86,6 +96,108 @@ void hle_VSync(recomp_context *ctx) {
+   ctx->r[V0] = counter.load(std::memory_order_acquire);
+ }
+ 
++// Loader reader (func_001007E0) HLE.
++//
++// The loader's custom CD ring receives the INT1 callbacks (the callback
++// advances d8b4/d8c8), but the data destination d898 stays zero, so
++// LEGAL.IMG never reaches the 0x129890 buffer.  LEGAL.IMG is a plain ISO
++// file: copy it directly to the caller's buffer and mark the ring as
++// complete so the loader continues to LoadImage.
++void hle_hp1_loader_read(recomp_context *ctx) {
++  uint32_t dest = static_cast<uint32_t>(ctx->r[A0]);
++  uint32_t size = static_cast<uint32_t>(ctx->r[A1]);
++  if (dest < 0x00010000u || dest >= 0x00200000u)
++    dest = 0x00129890u;
++
++  const uint32_t n = static_cast<uint32_t>(
++      std::min<size_t>(size, g_hp1LegalImg.size()));
++  for (uint32_t i = 0; i < n; ++i)
++    ctx->mem->write8(dest + i, g_hp1LegalImg[i]);
++
++  const uint32_t gp = static_cast<uint32_t>(ctx->r[28]);
++  if (gp >= 0x00100000u && gp < 0x00110000u) {
++    ctx->mem->write32(gp + 720, 1); // d8b4
++    ctx->mem->write32(gp + 740, 1); // d8c8
++    ctx->mem->write32(gp + 736, 1); // d8c4: full/stop
++    ctx->mem->write32(gp + 692, n); // d898: available bytes
++  }
++
++  ctx->r[V0] = 0;
++  static const bool trace =
++      std::getenv("HP1_TRACE_LOADERREAD") != nullptr;
++  if (trace)
++    fmt::print("[LOADERREAD] dest=0x{:08X} size={} copied={}\n", dest, size,
++               n);
++}
++
++// HP1 overlay reader (0x10CDC) HLE.
++//
++// The recompiled reader consumes the CD ring one sector at a time.  Serving
++// the member directly from POTTER.DAT removes the drive/ring round-trip; the
++// open wrapper records the member name via hp1_note_open.
++extern "C" void hp1_overlay_read_fast(recomp_context *ctx) {
++  const uint32_t dst = static_cast<uint32_t>(ctx->r[A0]);
++  uint32_t size = static_cast<uint32_t>(ctx->r[A1]);
++  static const bool trace = std::getenv("HP1_TRACE_OVERLAYREAD") != nullptr;
++  if (trace)
++    fmt::print("[OVREAD-IN] member={} dst=0x{:08X} size={} pos={}/{}\n",
++               g_hp1MemberName, dst, size, g_hp1MemberPos,
++               g_hp1MemberData.size());
++  if (size == 0) { ctx->r[V0] = 0; return; }
++  // Un tamano absurdo significa que el llamante leyo una cabecera corrupta;
++  // recortarlo evita un bucle de ceros de gigabytes y deja la traza visible.
++  if (size > (64u << 20)) {
++    fmt::print(stderr,
++               "[OVREAD] size absurdo {} en member={} dst=0x{:08X}; recortado\n",
++               size, g_hp1MemberName, dst);
++    size = 64u << 20;
++  }
++
++  if (g_hp1MemberData.empty() && g_hp1Fs && !g_hp1MemberName.empty()) {
++    if (auto d = g_hp1Fs->readArchiveMember(g_hp1MemberName))
++      g_hp1MemberData = *d;
++  }
++
++  const std::size_t avail =
++      g_hp1MemberPos < g_hp1MemberData.size()
++          ? g_hp1MemberData.size() - g_hp1MemberPos
++          : 0;
++  const uint32_t n =
++      static_cast<uint32_t>(std::min<std::size_t>(size, avail));
++  for (uint32_t i = 0; i < n; ++i)
++    ctx->mem->write8(dst + i, g_hp1MemberData[g_hp1MemberPos + i]);
++  for (uint32_t i = n; i < size; ++i)
++    ctx->mem->write8(dst + i, 0);
++  g_hp1MemberPos += n;
++
++  static long traceCount = 0;
++  ++traceCount;
++  if (trace && (traceCount <= 20 || (traceCount % 200) == 0))
++    fmt::print("[OVREAD] #{} member='{}' dst=0x{:08X} size={} copied={} pos={}/{}\n",
++               traceCount, g_hp1MemberName, dst, size, n, g_hp1MemberPos,
++               g_hp1MemberData.size());
++  ctx->r[V0] = 0;
++}
++
++// Indice del miembro actualmente abierto en la tabla POTTER.DIR del host.
++// Permite al recomp continuar cuando la búsqueda DIR del juego falla por
++// diferencias de formato, en vez de caer en el halt 0x1108C.
++extern "C" int hp1_overlay_lookup(const char*);
++extern "C" int hp1_overlay_lookup_current() {
++  return hp1_overlay_lookup(g_hp1MemberName.c_str());
++}
++
++// HP1 libpad state bridge.
++//
++// The game's PadGetState/PadState implementation (overlay 0x5D3CC/0x5D2CC)
++// drives a timer/SIO state machine that this runtime does not run.  Both
++// functions therefore return 0 ("disconnected") and the frontend shows its
++// "controller not found" screen forever.  The host pad is always present
++// here, so report the terminal "stable" state (7) and let main_host inject
++// the button word into the driver's port struct.
++void hle_hp1_pad_state(recomp_context *ctx) { ctx->r2 = 7; }
++void hle_hp1_pad_state2(recomp_context *ctx) { ctx->r2 = 7; }
++
+ // DrawSync
+ //
+ // PsyQ DrawSync(mode):
+@@ -126,6 +238,20 @@ void hle_DrawSync(recomp_context *ctx) {
+ // gpu_env_addr`); zero leaves this a no-op, which is the pre-existing
+ // behaviour for games that have not been mapped.
+ void hle_ResetGraph(recomp_context *ctx) {
++  // PsyQ libgpu's standard `info` block: byte 0 is the GPU version, +2 is
++  // `info.w`, +4 is `info.h` (sys.c:107-108, `D_800B89A8`/`D_800B89BC`).
++  // `LoadImage` clamps against w/h, so leaving them zero turns every upload
++  // into a 0x0 no-op.  Games configure the block through `gpu_info_addr`
++  // because it lives in their own BSS.
++  const uint32_t info = ps1::psyq::psyq_state().gpuInfoAddr;
++  if (info != 0 && ctx->mem != nullptr) {
++    constexpr uint16_t kInfoW = 1024; // 1 MB VRAM, retail GPU (version 0/3)
++    constexpr uint16_t kInfoH = 512;
++    ctx->mem->write8(info + 0, 0); // info.version = retail
++    ctx->mem->write16(info + 2, kInfoW);
++    ctx->mem->write16(info + 4, kInfoH);
++  }
++
+   const uint32_t env = ps1::psyq::psyq_state().gpuEnvAddr;
+   if (env == 0 || ctx->mem == nullptr)
+     return;
+@@ -223,6 +349,13 @@ void hle_DrawOTag(recomp_context *ctx) {
+     return;
+   }
+   ps1::metrics::count("draw_otag.calls");
++  static const bool drawTrace = std::getenv("HP1_TRACE_DRAWOT") != nullptr;
++  if (drawTrace) {
++    static long _n = 0;
++    if (++_n <= 20)
++      fmt::print("[DRAWOT] #{} ot=0x{:08X} ra=0x{:08X}\n", _n, ctx->r[A0],
++                 ctx->r[31]);
++  }
+   // `PS1_OT_DUMP=<n>`: on the nth call, histogram what the ordering table
+   // actually contains.  Missing on-screen content is either absent from the
+   // table (the builder never emitted it) or present but dropped by the walk,
+@@ -243,6 +376,16 @@ void hle_DrawOTag(recomp_context *ctx) {
+     uint32_t wordCount = (hdr >> 24) & 0xFF;
+     ps1::metrics::count("draw_otag.nodes");
+     ps1::metrics::count("draw_otag.words", wordCount);
++    static const bool e1Trace = std::getenv("HP1_TRACE_E1") != nullptr;
++    if (e1Trace && wordCount >= 1) {
++      const uint32_t first = ctx->mem->read32(ptr + 4);
++      if ((first >> 24) == 0xE1u) {
++        static long _n = 0;
++        if (++_n <= 20)
++          fmt::print("[E1] mode=0x{:08X} page=({},{})\n", first,
++                     (first & 0xFu) * 64u, ((first >> 4) & 1u) * 256u);
++      }
++    }
+     if (otDump) {
+       if (wordCount == 0)
+         ++otEmpty;
+diff --git a/ps1Runtime/src/psyq/psyq_libapi.cpp b/ps1Runtime/src/psyq/psyq_libapi.cpp
+index 6605f9a..470a947 100644
+--- a/ps1Runtime/src/psyq/psyq_libapi.cpp
++++ b/ps1Runtime/src/psyq/psyq_libapi.cpp
+@@ -3,6 +3,9 @@
+ #include "runtime/psyq/psyq_registry.h"
+ 
+ #include <cstdint>
++#include <cstdlib>
++#include <fmt/format.h>
++#include <string>
+ 
+ namespace ps1::psyq {
+ 
+@@ -59,6 +62,18 @@ void hle_libapi_ReturnFromException(recomp_context *ctx) {
+ // for our purposes can be a NOP: nothing in the recompiled environment runs
+ // the IRQ chain.  We still call SysEnqIntRP so the BIOS_LOG line fires.
+ void hle_libapi_HookEntryInt(recomp_context *ctx) {
++  static const bool trace = std::getenv("HP1_TRACE_HOOKENTRY") != nullptr;
++  if (trace) {
++    const uint32_t a0 = ctx->r[A0];
++    fmt::print("[HOOKENTRY] a0=0x{:08X} a1=0x{:08X} ra=0x{:08X}", a0,
++               ctx->r[A1], ctx->r[31]);
++    if (a0 < 0x00200000u) {
++      fmt::print(" w:");
++      for (int i = 0; i < 6; ++i)
++        fmt::print(" {:08X}", ctx->mem->read32(a0 + i * 4));
++    }
++    fmt::print("\n");
++  }
+   dispatchC(ctx, 0x01);
+   ctx->r[V0] = 0;
+ }
+diff --git a/ps1Runtime/src/psyq/psyq_libc.cpp b/ps1Runtime/src/psyq/psyq_libc.cpp
+index 2689fc5..13ee364 100644
+--- a/ps1Runtime/src/psyq/psyq_libc.cpp
++++ b/ps1Runtime/src/psyq/psyq_libc.cpp
+@@ -79,15 +79,20 @@ size_t formatVa(recomp_context *ctx, const std::string &fmt,
+     ++i;
+     if (i >= fmt.size()) break;
+ 
+-    // Skip flags/width/precision/length so leftover specifier is the bare
+-    // conversion character.  Mirrors the bios.cpp scanner so we accept the
+-    // same inputs other PsyQ code paths already accept.
++    // Flags: solo el '0' de relleno afecta al resultado; el resto se ignora.
++    bool zeroPad = false;
+     while (i < fmt.size() &&
+            (fmt[i] == '-' || fmt[i] == '+' || fmt[i] == ' ' ||
+-            fmt[i] == '0' || fmt[i] == '#'))
++            fmt[i] == '0' || fmt[i] == '#')) {
++      if (fmt[i] == '0')
++        zeroPad = true;
+       ++i;
+-    while (i < fmt.size() && std::isdigit(static_cast<unsigned char>(fmt[i])))
++    }
++    int width = 0;
++    while (i < fmt.size() && std::isdigit(static_cast<unsigned char>(fmt[i]))) {
++      width = width * 10 + (fmt[i] - '0');
+       ++i;
++    }
+     if (i < fmt.size() && fmt[i] == '.') {
+       ++i;
+       while (i < fmt.size() &&
+@@ -117,26 +122,42 @@ size_t formatVa(recomp_context *ctx, const std::string &fmt,
+       break;
+     }
+     case 'd':
+-    case 'i':
+-      std::snprintf(tmp, sizeof(tmp), "%d",
+-                    static_cast<int32_t>(fetchArg(ctx, argStartReg, argIdx++)));
++    case 'i': {
++      const int32_t v = static_cast<int32_t>(fetchArg(ctx, argStartReg, argIdx++));
++      if (width > 0)
++        std::snprintf(tmp, sizeof(tmp), zeroPad ? "%0*d" : "%*d", width, v);
++      else
++        std::snprintf(tmp, sizeof(tmp), "%d", v);
+       out.append(tmp);
+       break;
+-    case 'u':
+-      std::snprintf(tmp, sizeof(tmp), "%u",
+-                    fetchArg(ctx, argStartReg, argIdx++));
++    }
++    case 'u': {
++      const uint32_t v = fetchArg(ctx, argStartReg, argIdx++);
++      if (width > 0)
++        std::snprintf(tmp, sizeof(tmp), zeroPad ? "%0*u" : "%*u", width, v);
++      else
++        std::snprintf(tmp, sizeof(tmp), "%u", v);
+       out.append(tmp);
+       break;
+-    case 'x':
+-      std::snprintf(tmp, sizeof(tmp), "%x",
+-                    fetchArg(ctx, argStartReg, argIdx++));
++    }
++    case 'x': {
++      const uint32_t v = fetchArg(ctx, argStartReg, argIdx++);
++      if (width > 0)
++        std::snprintf(tmp, sizeof(tmp), zeroPad ? "%0*x" : "%*x", width, v);
++      else
++        std::snprintf(tmp, sizeof(tmp), "%x", v);
+       out.append(tmp);
+       break;
+-    case 'X':
+-      std::snprintf(tmp, sizeof(tmp), "%X",
+-                    fetchArg(ctx, argStartReg, argIdx++));
++    }
++    case 'X': {
++      const uint32_t v = fetchArg(ctx, argStartReg, argIdx++);
++      if (width > 0)
++        std::snprintf(tmp, sizeof(tmp), zeroPad ? "%0*X" : "%*X", width, v);
++      else
++        std::snprintf(tmp, sizeof(tmp), "%X", v);
+       out.append(tmp);
+       break;
++    }
+     case 'p':
+       std::snprintf(tmp, sizeof(tmp), "0x%08x",
+                     fetchArg(ctx, argStartReg, argIdx++));
+diff --git a/ps1Runtime/src/psyq/psyq_libcd.cpp b/ps1Runtime/src/psyq/psyq_libcd.cpp
+index aeac3f8..de26551 100644
+--- a/ps1Runtime/src/psyq/psyq_libcd.cpp
++++ b/ps1Runtime/src/psyq/psyq_libcd.cpp
+@@ -9,12 +9,55 @@
+ #include <array>
+ #include <chrono>
+ #include <cstdint>
++#include <cstdio>
++#include <cstdlib>
+ #include <thread>
++#include <vector>
++
++extern std::vector<uint8_t> g_potterDir;
+ 
+ namespace ps1::psyq {
+ 
+ namespace {
+ 
++// Debug opt-in para el bring-up del CD (PS1_CD_DEBUG=1).
++bool cdDebug() {
++  static const bool enabled = std::getenv("PS1_CD_DEBUG") != nullptr;
++  return enabled;
++}
++
++// Workaround del PoC: el parser ISO del loader no rellena su tabla de
++// ficheros (GP+724/GP+744).  Copiamos las entradas de POTTER.DIR a RAM y
++// apuntamos la tabla del loader a ellas.  Es un shim local, no la ruta final.
++bool preloadPotterDir(recomp_context *ctx) {
++  if (!ctx || !ctx->mem || ::g_potterDir.size() < 24)
++    return false;
++  constexpr uint32_t kGp = 0x10D5E4;
++  if (ctx->mem->read32(kGp + 744) != 0)
++    return false;
++  const auto &d = ::g_potterDir;
++  const uint32_t count = static_cast<uint32_t>(d[0]) |
++                         (static_cast<uint32_t>(d[1]) << 8) |
++                         (static_cast<uint32_t>(d[2]) << 16) |
++                         (static_cast<uint32_t>(d[3]) << 24);
++  if (count == 0 || count > 256 || d.size() < 4 + count * 20)
++    return false;
++  constexpr uint32_t kTable = 0x1F8000; // tras los 16 buffers del anillo
++  // POTTER.DIR: name[12], size, offset.  FUN_001005c4 usa entry[+16]
++  // (offset) para calcular el LBA del miembro; no se intercambian campos.
++  for (uint32_t i = 0; i < count; ++i) {
++    const uint8_t *e = d.data() + 4 + i * 20;
++    for (int j = 0; j < 20; ++j)
++      ctx->mem->write8(kTable + i * 20 + j, e[j]);
++  }
++  ctx->mem->write32(kGp + 724, kTable);
++  ctx->mem->write32(kGp + 744, count);
++  std::fprintf(stderr,
++               "[PoC] POTTER.DIR table preloaded count=%u @0x%08X\n", count,
++               kTable);
++  return true;
++}
++
+ // PsyQ libcd command bytes (subset relevant for boot path)
+ // Mirrors `enum CdlCommand` from PsyQ <libcd.h>.
+ constexpr uint8_t CDL_NOP       = 0x01;
+@@ -98,7 +141,7 @@ void issueCommand(cdrom::CdromController *cdrom, uint8_t com) {
+ 
+ } // namespace
+ 
+-// CdInit
++// CdInit (público) y CD_init (interno)
+ //
+ // HLE replacement for the native PsyQ CdInit.  We deliberately bypass the
+ // retry loop / B0:42 verification that "Init failed" comes from -- the
+@@ -106,11 +149,14 @@ void issueCommand(cdrom::CdromController *cdrom, uint8_t com) {
+ // synchronously, so the state machine ends in cdSyncByte=2 and CdInit
+ // always succeeds.
+ //
+-void hle_libcd_CdInit(recomp_context *ctx) {
++// Convención de retorno (importante): el `CdInit` público devuelve 1 en
++// éxito y 0 en fallo; la función interna `CD_init` que usa la libcd del
++// overlay devuelve 0 en éxito y !=0 en fallo.  Mezclarlas hace que el
++// wrapper nativo `CdInit` (0x5C0AC en EURO2.GAM) imprima "Init failed".
++static bool cdInitCommon(recomp_context *ctx) {
+   auto *bios = ctx->bios;
+   if (!bios) {
+-    ctx->r[V0] = 0;
+-    return;
++    return false;
+   }
+ 
+   if (auto *cdrom = bios->cdromController()) {
+@@ -135,7 +181,15 @@ void hle_libcd_CdInit(recomp_context *ctx) {
+   state.cdDestPtr   = 0;
+   state.cdWordCount = 0;
+ 
+-  ctx->r[V0] = 1; // success
++  return true;
++}
++
++void hle_libcd_CdInit(recomp_context *ctx) {
++  ctx->r[V0] = cdInitCommon(ctx) ? 1 : 0; // público: 1 = éxito
++}
++
++void hle_libcd_CD_init(recomp_context *ctx) {
++  ctx->r[V0] = cdInitCommon(ctx) ? 0 : 1; // interno: 0 = éxito
+ }
+ 
+ // CdRead(sectors, *buf, mode)
+@@ -156,6 +210,7 @@ void hle_libcd_CdInit(recomp_context *ctx) {
+ // removes the scheduling dependence entirely.
+ //
+ void hle_libcd_CdRead(recomp_context *ctx) {
++  preloadPotterDir(ctx);
+   auto *bios = ctx->bios;
+   if (!bios) { ctx->r[V0] = 0; return; }
+ 
+@@ -181,6 +236,13 @@ void hle_libcd_CdRead(recomp_context *ctx) {
+     state.cdRemaining = static_cast<uint32_t>(sectors);
+   state.cdDestPtr   = bufPtr;
+   state.cdWordCount = wordCount;
++  state.cdRingGp    = 0;
++  state.cdRingTable = 0;
++  if (cdDebug()) {
++    std::fprintf(stderr,
++                 "[CD-READ] RA=0x%08X sectors=%d buf=0x%08X mode=0x%02X rem=%u\n",
++                 ctx->r[31], sectors, bufPtr, mode, state.cdRemaining);
++  }
+ 
+   if (sectors > 0) {
+     if (auto *cdrom = bios->cdromController()) {
+@@ -190,7 +252,11 @@ void hle_libcd_CdRead(recomp_context *ctx) {
+       cdrom->writeRegister(CDR_PORT1, CDL_SETMODE);
+ 
+       // CdlReadN -- current Setloc target, no parameters.
++      cdrom->setReadContinue(false);
+       issueCommand(cdrom, CDL_READN);
++      // Esta lectura la mide el HLE con `cdRemaining`: el pump del BIOS debe
++      // parar la unidad al llegar a 0 en vez de seguir alimentandola.
++      cdrom->setHleMetered(true);
+ 
+       // Synchronous completion (see header comment).  Pump the controller
+       // from this thread: each tick delivers at most one sector INT1, the
+@@ -202,23 +268,23 @@ void hle_libcd_CdRead(recomp_context *ctx) {
+       // budget (instead of a wall-clock deadline) keeps the no-disc /
+       // drive-error case cheap: after a few fruitless ticks we fall back
+       // to the plain async behaviour with the read left armed.
+-      if (state.cdDataCb == 0) {
+-        int stall = 0;
+-        while (state.cdRemaining > 0 && stall < 8) {
+-          uint32_t before = state.cdRemaining;
+-          bios->drainCdromEventQueue();
+-          if (state.cdRemaining == before)
+-            cdrom->tick(cdrom->getCyclesPerSector());
+-          if (state.cdRemaining < before) {
+-            stall = 0;
+-            // Sector consumed by the HLE copy: ACK so tick() can deliver
+-            // the next one (drainPendingCallbacks would otherwise only do
+-            // this at the next drain point).
+-            cdrom->ackInterrupt(0x1F);
+-            cdrom->clearWaitingForAck();
+-          } else {
+-            ++stall;
+-          }
++      // Completar siempre de forma síncrona: el INT1 copia el sector y el
++      // callback del juego (si existe) se despacha aparte.
++      int stall = 0;
++      while (state.cdRemaining > 0 && stall < 8) {
++        uint32_t before = state.cdRemaining;
++        bios->drainCdromEventQueue();
++        if (state.cdRemaining == before)
++          cdrom->tick(cdrom->getCyclesPerSector());
++        if (state.cdRemaining < before) {
++          stall = 0;
++          // Sector consumed by the HLE copy: ACK so tick() can deliver
++          // the next one (drainPendingCallbacks would otherwise only do
++          // this at the next drain point).
++          cdrom->ackInterrupt(0x1F);
++          cdrom->clearWaitingForAck();
++        } else {
++          ++stall;
+         }
+       }
+     }
+@@ -368,6 +434,11 @@ void hle_libcd_CdReadSync(recomp_context *ctx) {
+   uint32_t resultPtr = ctx->r[A1];
+   auto &state = psyq_state();
+ 
++  if (cdDebug()) {
++    std::fprintf(stderr, "[CD-SYNC] enter mode=%u rem=%u\n", mode,
++                 state.cdRemaining);
++  }
++
+   if (mode == 0) {
+     CdWaitDeadline deadline;
+     while (state.cdRemaining > 0) {
+@@ -375,6 +446,9 @@ void hle_libcd_CdReadSync(recomp_context *ctx) {
+         if (resultPtr != 0)
+           for (int i = 0; i < 8; ++i)
+             ctx->mem->write8(resultPtr + i, 0);
++        if (cdDebug())
++          std::fprintf(stderr, "[CD-SYNC] timeout rem=%u\n",
++                       state.cdRemaining);
+         ctx->r[V0] = static_cast<uint32_t>(-1);
+         return;
+       }
+@@ -391,6 +465,9 @@ void hle_libcd_CdReadSync(recomp_context *ctx) {
+     for (int i = 1; i < 8; ++i)
+       ctx->mem->write8(resultPtr + i, 0);
+   }
++  if (cdDebug()) {
++    std::fprintf(stderr, "[CD-SYNC] done rem=%u\n", state.cdRemaining);
++  }
+   ctx->r[V0] = state.cdRemaining;
+ }
+ 
+@@ -402,6 +479,7 @@ void hle_libcd_CdReadSync(recomp_context *ctx) {
+ // synchronous as far as the game thread is concerned.
+ //
+ void hle_libcd_CdControl(recomp_context *ctx) {
++  preloadPotterDir(ctx);
+   uint8_t  com       = static_cast<uint8_t>(ctx->r[A0]);
+   uint32_t paramPtr  = ctx->r[A1];
+   uint32_t resultPtr = ctx->r[A2];
+@@ -412,6 +490,73 @@ void hle_libcd_CdControl(recomp_context *ctx) {
+     return;
+   }
+ 
++  if (cdDebug() && com == CDL_READN) {
++    const uint32_t gp = ctx->r[28];
++    const uint32_t table = ctx->r[18];
++    std::fprintf(stderr,
++                 "[CD-CTRL] ReadN RA=0x%08X gp=0x%08X r18=0x%08X idx720=%u "
++                 "full736=%u idx740=%u avail692=%u size696=%u lba700=%u "
++                 "tbl724=0x%08X count744=%u\n",
++                 ctx->r[31], gp, table, ctx->mem->read32(gp + 720),
++                 ctx->mem->read32(gp + 736), ctx->mem->read32(gp + 740),
++                 ctx->mem->read32(gp + 692), ctx->mem->read32(gp + 696),
++                 ctx->mem->read32(gp + 700), ctx->mem->read32(gp + 724),
++                 ctx->mem->read32(gp + 744));
++    for (int i = 0; i < 4; ++i) {
++      std::fprintf(stderr, "[CD-CTRL]   table[%d]=0x%08X\n", i,
++                   ctx->mem->read32(table + i * 4));
++    }
++  }
++
++  if (com == CDL_READN && std::getenv("PS1_CD_NATIVE_RING")) {
++    // Driver nativo de HP1 (experimento): el loader guarda el indice del anillo
++    // en gp+740 y la tabla de buffers en r18.  Solo se usa con el flag.
++    const uint32_t gp = ctx->r[28];
++    const uint32_t table = ctx->r[18];
++    const uint32_t idx = ctx->mem->read32(gp + 740) & 0xF;
++    const uint32_t dest = ctx->mem->read32(table + idx * 4);
++    if (dest >= 0x10000 && dest < 0x200000) {
++      auto &state = psyq_state();
++      const bool firstNative = (state.cdRingGp == 0);
++      uint32_t bytes = ctx->r[16];
++      uint32_t sectors = (bytes > 0) ? ((bytes + 2047u) / 2048u) : 16u;
++      if (sectors > 0x1000u)
++        sectors = 0x1000u;
++      state.cdDestPtr = dest;
++      state.cdRemaining = sectors;
++      state.cdWordCount = 512;
++      state.cdRingGp = gp;
++      state.cdRingTable = table;
++      cdrom->setReadContinue(!firstNative);
++    }
++  }
++
++  if (com == CDL_READN && paramPtr != 0) {
++    // FUN_001007e0 construye el CdlLOC del sector actual con CdIntToPos y lo
++    // pasa como segundo argumento de CdControlB(0x06).  El BIOS lo usa como
++    // destino de la lectura; sin esto se lee desde el LBA actual (0).
++    auto bcd = [](uint8_t v) {
++      return static_cast<int>((v >> 4) * 10 + (v & 0x0F));
++    };
++    const int mm = bcd(ctx->mem->read8(paramPtr + 0));
++    const int ss = bcd(ctx->mem->read8(paramPtr + 1));
++    const int ff = bcd(ctx->mem->read8(paramPtr + 2));
++    const int lba = (mm * 60 + ss) * 75 + ff - 150;
++    if (lba >= 0 && lba < 0x40000) {
++      cdrom->setForcedLba(static_cast<uint32_t>(lba));
++      if (cdDebug()) {
++        std::fprintf(stderr, "[CD-CTRL] CdlLOC %02d:%02d:%02d -> lba=%d\n",
++                     mm, ss, ff, lba);
++      }
++    }
++  }
++
++  // CdlPause/CdlStop cierran cualquier lectura medida por el HLE.  El
++  // siguiente CdlReadN (p. ej. el del lector del overlay) es streaming puro
++  // y lo gobierna el juego con su propio ring.
++  if (com == CDL_PAUSE || com == 0x08)
++    cdrom->setHleMetered(false);
++
+   pushParams(ctx, cdrom, paramPtr, paramCountForCmd(com));
+   issueCommand(cdrom, com);
+   drainResponse(ctx, cdrom, resultPtr);
+@@ -448,19 +593,37 @@ void hle_libcd_CdControlF(recomp_context *ctx) {
+ // (XA streamer) falls through; the data callback on INT1 is the real path.
+ //
+ void hle_libcd_CdGetSector(recomp_context *ctx) {
++  const uint32_t madr = ctx->r[A0];
++  const uint32_t words = ctx->r[A1];
++  if (std::getenv("PS1_CD_DEBUG")) {
++    std::fprintf(stderr, "[CD-GETSECTOR] madr=0x%08X words=%u\n", madr, words);
++  }
++  auto *cdrom = cdromOf(ctx);
++  if (!cdrom || madr == 0 || words == 0) {
++    ctx->r[V0] = 0;
++    return;
++  }
++  // CD_getsector del BIOS copia el sector actual al buffer del juego (por DMA
++  // en hardware).  takeSectorPayload consume el sector listo.
++  std::array<uint8_t, ps1::cdrom::SECTOR_SIZE_RAW> buf{};
++  const uint32_t got = cdrom->takeSectorPayload(buf.data(), buf.size());
++  if (got == 0) {
++    ctx->r[V0] = 0;
++    return;
++  }
++  const uint32_t bytes = std::min<uint32_t>(words * 4u, got);
++  for (uint32_t i = 0; i < bytes; ++i)
++    ctx->mem->write8(madr + i, buf[i]);
+   ctx->r[V0] = 0;
+ }
+ 
+ namespace {
+ 
+ // Shared body for the three callback setters: read prev, store new, return prev
+-// in v0.  All three currently update psyq_state().cdDataCb because bios.cpp
+-// dispatches a single data callback for INT1 / INT4 (the difference between
+-// Read and Ready is mostly which interrupts the game expects, and our INT
+-// routing folds them).
+-void setDataCallback(recomp_context *ctx) {
++// in v0.  La libcd de Psy-Q usa slots distintos para Read (INT1), Ready (INT4)
++// y Data; fusionarlos hacía que el callback del anillo de HP1 se perdiera.
++void setCallback(recomp_context *ctx, uint32_t &slot) {
+   uint32_t fn = ctx->r[A0];
+-  auto &slot = psyq_state().cdDataCb;
+   uint32_t prev = slot;
+   slot = fn;
+   ctx->r[V0] = prev;
+@@ -468,9 +631,15 @@ void setDataCallback(recomp_context *ctx) {
+ 
+ } // namespace
+ 
+-void hle_libcd_CdReadCallback(recomp_context *ctx)  { setDataCallback(ctx); }
+-void hle_libcd_CdReadyCallback(recomp_context *ctx) { setDataCallback(ctx); }
+-void hle_libcd_CdDataCallback(recomp_context *ctx)  { setDataCallback(ctx); }
++void hle_libcd_CdReadCallback(recomp_context *ctx) {
++  setCallback(ctx, psyq_state().cdReadCb);
++}
++void hle_libcd_CdReadyCallback(recomp_context *ctx) {
++  setCallback(ctx, psyq_state().cdReadyCb);
++}
++void hle_libcd_CdDataCallback(recomp_context *ctx) {
++  setCallback(ctx, psyq_state().cdDataCb);
++}
+ 
+ // CdMix(*vol)
+ //
+@@ -518,6 +687,16 @@ void psyq_register_libcd() {
+   psyq_register("libcd_CdControl",       &hle_libcd_CdControl);
+   psyq_register("libcd_CdControlF",      &hle_libcd_CdControlF);
+   psyq_register("libcd_CdGetSector",     &hle_libcd_CdGetSector);
++  // Alias usados por la libcd de HP1 (PSY-Q 4.x).  Mantener el mismo estado
++  // HLE que CdControl/CdSync evita mezclar globals nativos con psyq_state.
++  psyq_register("libcd_CD_sync",        &hle_libcd_CdSync);
++  psyq_register("libcd_CD_cw",          &hle_libcd_CdControl);
++  psyq_register("libcd_CD_getsector",   &hle_libcd_CdGetSector);
++  psyq_register("libcd_CdControlB",     &hle_libcd_CdControl);
++  psyq_register("libcd_CD_init",        &hle_libcd_CD_init);
++  psyq_register("libcd_CD_ready",       &hle_libcd_CdReady);
++  psyq_register("libcd_CD_flush", [](recomp_context *ctx) { ctx->r[V0] = 0; });
++  psyq_register("libcd_CD_initvol", [](recomp_context *ctx) { ctx->r[V0] = 0; });
+   psyq_register("libcd_CdReadCallback",  &hle_libcd_CdReadCallback);
+   psyq_register("libcd_CdReadyCallback", &hle_libcd_CdReadyCallback);
+   psyq_register("libcd_CdDataCallback",  &hle_libcd_CdDataCallback);
+diff --git a/ps1Runtime/src/psyq/psyq_libgpu.cpp b/ps1Runtime/src/psyq/psyq_libgpu.cpp
+index 4b2f84a..7d786d6 100644
+--- a/ps1Runtime/src/psyq/psyq_libgpu.cpp
++++ b/ps1Runtime/src/psyq/psyq_libgpu.cpp
+@@ -139,6 +139,9 @@ void hle_libgpu_SetSprt16(recomp_context *ctx) {
+ // SetDispMask(mask): GP1(0x03, mask).  mask=1 enable, mask=0 disable.
+ void hle_libgpu_SetDispMask(recomp_context *ctx) {
+   uint32_t mask = ctx->r[A0] & 0x1u;
++  static const bool trace = std::getenv("HP1_TRACE_DISPMASK") != nullptr;
++  if (trace)
++    fmt::print("[DISPMASK] arg={} ra=0x{:08X}\n", mask, ctx->r[31]);
+   // GP1(0x03): bit 0 = display disable (1 = OFF, 0 = ON).
+   // PsyQ SetDispMask(1) = enable, so we invert here.
+   writeGP1(0x03000000u | (mask ? 0u : 1u));
+@@ -182,6 +185,14 @@ void hle_libgpu_SetDispMask(recomp_context *ctx) {
+ void hle_libgpu_LoadImage(recomp_context *ctx) {
+   PsyqRect r = readRect(ctx, ctx->r[A0]);
+   uint32_t src = ctx->r[A1];
++  static const bool trace = std::getenv("HP1_TRACE_LOADIMAGE") != nullptr;
++  if (trace) {
++    fmt::print("[LOADIMAGE] vsync={} rect=({},{},{},{}) src=0x{:08X} data:",
++               psyq_state().vsyncCounter.load(), r.x, r.y, r.w, r.h, src);
++    for (int i = 0; i < 8; ++i)
++      fmt::print(" {:08X}", ctx->mem->read32(src + i * 4));
++    fmt::print("\n");
++  }
+   ctx->r[V0] = 0;
+   if (r.w <= 0 || r.h <= 0) return;
+ 
+@@ -261,6 +272,17 @@ void hle_libgpu_VSyncCallback(recomp_context *ctx) {
+   uint32_t prev = slot;
+   slot = ctx->r[A0];
+   ctx->r[V0] = prev;
++  static const bool trace = std::getenv("HP1_TRACE_VSYNC_CB") != nullptr;
++  if (trace) {
++    fmt::print("[VSYNC-CB] fn=0x{:08X} prev=0x{:08X} ra=0x{:08X}\n",
++               ctx->r[A0], prev, ctx->r[31]);
++    if (ctx->mem != nullptr && ctx->r[A0] < 0x00200000u) {
++      fmt::print("[VSYNC-CB]   words:");
++      for (int i = 0; i < 8; ++i)
++        fmt::print(" {:08X}", ctx->mem->read32(ctx->r[A0] + i * 4));
++      fmt::print("\n");
++    }
++  }
+   // One slot, and PsyQ games register more than one per-frame hook through
+   // it.  Counting the distinct handlers registered says whether anything is
+   // being displaced -- the sound driver's tick is installed this way.
+diff --git a/ps1Runtime/src/psyq/psyq_pad.cpp b/ps1Runtime/src/psyq/psyq_pad.cpp
+index 1bc520b..c9befed 100644
+--- a/ps1Runtime/src/psyq/psyq_pad.cpp
++++ b/ps1Runtime/src/psyq/psyq_pad.cpp
+@@ -6,6 +6,7 @@
+ #include "runtime/psyq/psyq_registry.h"
+ 
+ #include <cstdint>
++#include <cstdlib>
+ 
+ namespace ps1::psyq {
+ 
+@@ -68,6 +69,8 @@ void writePadBuffer(recomp_context *ctx, input::InputController *input,
+ void hle_libetc_PadInit(recomp_context *ctx) {
+   g_state.active = true;
+   ctx->r[V0] = 0;
++  if (std::getenv("HP1_TRACE_PAD"))
++    fmt::print("[PAD] PadInit\n");
+ }
+ 
+ //  PadStartCom() -- re-enable pad SIO traffic.  Real libetc unmasks IRQ7
+@@ -101,6 +104,9 @@ void hle_libetc_PadInitDirect(recomp_context *ctx) {
+   writePadBuffer(ctx, input, g_state.buf2Addr, 1);
+ 
+   ctx->r[V0] = 0;
++  if (std::getenv("HP1_TRACE_PAD"))
++    fmt::print("[PAD] PadInitDirect buf1=0x{:08X} buf2=0x{:08X}\n",
++               g_state.buf1Addr, g_state.buf2Addr);
+ }
+ 
+ //  PadGetState(port) -- boil the 6-state PsyQ link machine down to the two
+@@ -164,6 +170,13 @@ void hle_libetc_PadRead(recomp_context *ctx) {
+   // though a direction were stuck down.
+   ctx->r[V0] = ~((static_cast<uint32_t>(port2) << 16) |
+                  static_cast<uint32_t>(port1));
++  static const bool trace = std::getenv("HP1_TRACE_PAD") != nullptr;
++  if (trace) {
++    static long _n = 0;
++    if ((++_n % 60) == 0)
++      fmt::print("[PAD] PadRead #{} -> 0x{:08X} (p1=0x{:04X} p2=0x{:04X})\n",
++                 _n, ctx->r[V0], port1, port2);
++  }
+ }
+ 
+ // Test-only state hooks
+diff --git a/ps1Runtime/src/psyq/psyq_registry.cpp b/ps1Runtime/src/psyq/psyq_registry.cpp
+index e17ae8d..5a44aa2 100644
+--- a/ps1Runtime/src/psyq/psyq_registry.cpp
++++ b/ps1Runtime/src/psyq/psyq_registry.cpp
+@@ -105,6 +105,9 @@ void psyq_registry_init_defaults() {
+   g_defaults_initialized = true;
+ 
+   psyq_register("libetc_VSync",       &ps1::psyq::hle_VSync);
++  psyq_register("hp1_pad_state",      &ps1::psyq::hle_hp1_pad_state);
++  psyq_register("hp1_pad_state2",     &ps1::psyq::hle_hp1_pad_state2);
++  psyq_register("hp1_loader_read",    &ps1::psyq::hle_hp1_loader_read);
+   psyq_register("libgpu_DrawSync",    &ps1::psyq::hle_DrawSync);
+   psyq_register("libgpu_ResetGraph",  &ps1::psyq::hle_ResetGraph);
+   psyq_register("libgpu_ClearOTag",   &ps1::psyq::hle_ClearOTag);
+diff --git a/ps1Runtime/src/psyq/psyq_state.cpp b/ps1Runtime/src/psyq/psyq_state.cpp
+index 6485518..a3caf63 100644
+--- a/ps1Runtime/src/psyq/psyq_state.cpp
++++ b/ps1Runtime/src/psyq/psyq_state.cpp
+@@ -10,7 +10,11 @@ void PsyqState::reset() {
+   cdRemaining = 0;
+   cdDestPtr   = 0;
+   cdWordCount = 0;
++  cdRingGp    = 0;
++  cdRingTable = 0;
+   cdDataCb    = 0;
++  cdReadCb    = 0;
++  cdReadyCb   = 0;
+   cdNotifyCb  = 0;
+   gpuSwapCb   = 0;
+   drawSyncCb  = 0;
+diff --git a/ps1Runtime/src/spu/spu.cpp b/ps1Runtime/src/spu/spu.cpp
+index 6c50a83..9c752bd 100644
+--- a/ps1Runtime/src/spu/spu.cpp
++++ b/ps1Runtime/src/spu/spu.cpp
+@@ -2,6 +2,7 @@
+ #include <algorithm>
+ #include <cmath>
+ #include <cstring>
++#include <chrono>
+ #include "runtime/metrics.h"
+ #include <fmt/format.h>
+ #include <string>
+@@ -195,6 +196,8 @@ void SPU::writeRegister(uint32_t addr, uint16_t val) {
+   // IRQ address
+   case 0x1A4:
+     irqAddr_ = val;
++    if (std::getenv("PS1_SPU_DEBUG"))
++      fmt::print(stderr, "[SPU] irqAddr=0x{:04X}\n", val);
+     break;
+ 
+   // Transfer address
+@@ -210,6 +213,8 @@ void SPU::writeRegister(uint32_t addr, uint16_t val) {
+   // SPU Control
+   case 0x1AA:
+     spuCtrl_ = val;
++    if (std::getenv("PS1_SPU_DEBUG"))
++      fmt::print(stderr, "[SPU] ctrl=0x{:04X}\n", val);
+     // Immediately update SPUSTAT to mirror control bits 0-5.
+     // On real hardware this happens within a few CPU cycles.
+     // Without this, PsyQ SpuInit busy-waits on SPUSTAT forever
+@@ -379,6 +384,12 @@ void SPU::keyOnVoice(uint32_t idx) {
+   v.pitchMod = (idx > 0) && ((pitchModOn_ >> idx) & 1);
+ 
+   endxFlags_ &= ~(1 << idx);
++  if (std::getenv("PS1_SPU_DEBUG"))
++    fmt::print(stderr, "[SPU] keyOn voice={} start=0x{:04X} pitch=0x{:04X} "
++                       "volL=0x{:04X} volR=0x{:04X}\n",
++               idx, v.startAddr, v.pitch,
++               static_cast<uint16_t>(v.volumeLeft),
++               static_cast<uint16_t>(v.volumeRight));
+ }
+ 
+ void SPU::keyOffVoice(uint32_t idx) {
+@@ -467,8 +478,15 @@ void SPU::advanceAdpcmBlock(Voice &v) {
+ 
+   // Check IRQ
+   uint32_t irqByteAddr = static_cast<uint32_t>(irqAddr_) * 8;
++  if (std::getenv("PS1_SPU_DEBUG") && v.currentAddr >= 0x11000u &&
++      v.currentAddr <= 0x11600u)
++    fmt::print(stderr,
++               "[SPU] near-irq addr=0x{:04X} irqAddr=0x{:04X} ctrl=0x{:04X}\n",
++               v.currentAddr, irqAddr_, spuCtrl_);
+   if ((spuCtrl_ & (1 << 6)) && v.currentAddr == irqByteAddr) {
+     irqPending_ = true;
++    if (std::getenv("PS1_SPU_DEBUG"))
++      fmt::print(stderr, "[SPU] IRQ fired addr=0x{:04X}\n", irqByteAddr);
+   }
+ 
+   // Process flags
+@@ -737,6 +755,19 @@ void SPU::processVoice(uint32_t voiceIdx, int32_t &outL, int32_t &outR,
+ 
+ void SPU::generateSamples(int16_t *outputBuffer, uint32_t numSamples) {
+   std::lock_guard<std::mutex> lock(mutex_);
++  if (std::getenv("PS1_SPU_DEBUG")) {
++    static auto last = std::chrono::steady_clock::now();
++    const auto now = std::chrono::steady_clock::now();
++    if (now - last > std::chrono::seconds(1)) {
++      last = now;
++      fmt::print(stderr,
++                 "[SPU] mix n={} v0.addr=0x{:04X} v0.rep=0x{:04X} "
++                 "v0.phase={} v0.vol={}\n",
++                 numSamples, voices_[0].currentAddr, voices_[0].repeatAddr,
++                 static_cast<int>(voices_[0].adsrPhase),
++                 voices_[0].adsrVolume);
++    }
++  }
+ 
+   // Process key on/off latches.
+   //
+diff --git a/third_party/toml11 b/third_party/toml11
+--- a/third_party/toml11
++++ b/third_party/toml11
+@@ -1 +1 @@
+-Subproject commit b32a2fff0d27e1f7522f26a125101500ddb47156
++Subproject commit b32a2fff0d27e1f7522f26a125101500ddb47156-dirty

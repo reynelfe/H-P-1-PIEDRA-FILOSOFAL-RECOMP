@@ -1,0 +1,11559 @@
+skips = []
+
+[[hle_functions]]
+subsystem = "VSync"
+hle = true
+stub_type = "stub"
+library = "libetc"
+name = "libetc_VSyncCallback"
+address = "0x00058530"
+
+[[hle_functions]]
+subsystem = "Graphics"
+hle = true
+stub_type = "stub"
+library = "libgpu"
+name = "libgpu_ResetGraph"
+address = "0x00058B18"
+
+[[hle_functions]]
+subsystem = "Other"
+hle = false
+stub_type = "recompile"
+library = "libgpu"
+name = "libgpu_SetGraphDebug"
+address = "0x00058C8C"
+
+[[hle_functions]]
+subsystem = "Graphics"
+hle = true
+stub_type = "stub"
+library = "libgpu"
+name = "libgpu_SetDispMask"
+address = "0x00058CE8"
+
+[[hle_functions]]
+subsystem = "Other"
+hle = true
+stub_type = "recompile"
+library = "libgpu"
+name = "libgpu_ClearImage"
+address = "0x00058F04"
+
+[[hle_functions]]
+subsystem = "Other"
+hle = false
+stub_type = "recompile"
+library = "libgpu"
+name = "libgpu_ClearImage2"
+address = "0x00058F94"
+
+[[hle_functions]]
+subsystem = "Graphics"
+hle = true
+stub_type = "stub"
+library = "libgpu"
+name = "libgpu_MoveImage"
+address = "0x0005908C"
+
+[[hle_functions]]
+subsystem = "Graphics"
+hle = false
+stub_type = "stub"
+library = "libgpu"
+name = "libgpu_ClearOTagR"
+address = "0x00059144"
+
+[[hle_functions]]
+subsystem = "Graphics"
+hle = true
+stub_type = "stub"
+library = "libgpu"
+name = "libgpu_DrawPrim"
+address = "0x000591F0"
+
+[[hle_functions]]
+subsystem = "Graphics"
+hle = true
+stub_type = "stub"
+library = "libgpu"
+name = "libgpu_DrawOTag"
+address = "0x0005924C"
+
+[[hle_functions]]
+subsystem = "Graphics"
+hle = true
+stub_type = "stub"
+library = "libgpu"
+name = "libgpu_PutDrawEnv"
+address = "0x000592BC"
+
+[[hle_functions]]
+subsystem = "Graphics"
+hle = true
+stub_type = "stub"
+library = "libgpu"
+name = "libgpu_PutDispEnv"
+address = "0x0005937C"
+
+[[hle_functions]]
+subsystem = "Other"
+hle = false
+stub_type = "recompile"
+library = "libgpu"
+name = "libgpu_SetDrawArea"
+address = "0x00059874"
+
+[[hle_functions]]
+subsystem = "Other"
+hle = false
+stub_type = "recompile"
+library = "libgpu"
+name = "libgpu_SetDrawOffset"
+address = "0x000598F4"
+
+[[hle_functions]]
+subsystem = "Other"
+hle = false
+stub_type = "recompile"
+library = "libgpu"
+name = "libgpu__param"
+address = "0x0005A810"
+
+[[hle_functions]]
+subsystem = "Other"
+hle = true
+stub_type = "recompile"
+library = "libgpu"
+name = "libgpu__addque"
+address = "0x0005A840"
+
+[[hle_functions]]
+subsystem = "Other"
+hle = false
+stub_type = "recompile"
+library = "libgpu"
+name = "libgpu_set_alarm"
+address = "0x0005AFEC"
+
+[[hle_functions]]
+subsystem = "Graphics"
+hle = false
+stub_type = "stub"
+library = "libgpu"
+name = "libgpu_SetDefDrawEnv"
+address = "0x0005B4DC"
+
+[[hle_functions]]
+subsystem = "CD-ROM"
+hle = true
+stub_type = "recompile"
+library = "libcd"
+name = "libcd_CdDataCallback"
+address = "0x0005C05C"
+
+[[hle_functions]]
+subsystem = "Other"
+hle = false
+stub_type = "recompile"
+library = "libcd"
+name = "libcd__cmp"
+address = "0x0005C4D4"
+
+[[hle_functions]]
+subsystem = "CD-ROM"
+hle = false
+stub_type = "passthrough"
+library = "libcd"
+name = "libcd_CdPosToInt"
+address = "0x0005CB6C"
+
+[[hle_functions]]
+subsystem = "CD-ROM"
+hle = false
+stub_type = "passthrough"
+library = "libcd"
+name = "libcd_CdIntToPos"
+address = "0x0005CBEC"
+
+[[hle_functions]]
+subsystem = "CD-ROM"
+hle = true
+stub_type = "stub"
+library = "libcd"
+name = "libcd_CdControl"
+address = "0x0005CCFC"
+
+[[hle_functions]]
+subsystem = "CD-ROM"
+hle = true
+stub_type = "recompile"
+library = "libcd"
+name = "libcd_CdControlF"
+address = "0x0005CE38"
+
+[[hle_functions]]
+subsystem = "CD-ROM"
+hle = false
+stub_type = "stub"
+library = "libcd"
+name = "libcd_CdControlB"
+address = "0x0005CF6C"
+
+[[hle_functions]]
+subsystem = "Other"
+hle = false
+stub_type = "recompile"
+library = "libgpu"
+name = "libgpu_SetDrawMode"
+address = "0x0005D0DC"
+
+[[hle_functions]]
+subsystem = "Other"
+hle = true
+stub_type = "recompile"
+library = "libetc"
+name = "libetc_GetVideoMode"
+address = "0x0005D1A0"
+
+[[hle_functions]]
+subsystem = "Graphics"
+hle = false
+stub_type = "stub"
+library = "libgpu"
+name = "libgpu_GetClut"
+address = "0x0005D1BC"
+
+[[hle_functions]]
+subsystem = "Graphics"
+hle = false
+stub_type = "stub"
+library = "libgpu"
+name = "libgpu_SetDefDispEnv"
+address = "0x0005D1DC"
+
+[[hle_functions]]
+subsystem = "Math"
+hle = false
+stub_type = "passthrough"
+library = "libgte"
+name = "libgte_ratan2"
+address = "0x0005D6D8"
+
+[[hle_functions]]
+subsystem = "Math"
+hle = false
+stub_type = "passthrough"
+library = "libgte"
+name = "libgte_SquareRoot12"
+address = "0x0005D9F8"
+
+[[hle_functions]]
+subsystem = "GTE"
+hle = false
+stub_type = "stub"
+library = "libgte"
+name = "libgte_InitGeom"
+address = "0x0005DAC0"
+
+[[hle_functions]]
+subsystem = "GTE"
+hle = false
+stub_type = "stub"
+library = "libgte"
+name = "libgte_ApplyMatrixLV"
+address = "0x0005DB48"
+
+[[hle_functions]]
+subsystem = "GTE"
+hle = false
+stub_type = "recompile"
+library = "libgte"
+name = "libgte_RotMatrix_gte"
+address = "0x0005DCA8"
+
+[[hle_functions]]
+subsystem = "GTE"
+hle = false
+stub_type = "stub"
+library = "libgte"
+name = "libgte_TransMatrix"
+address = "0x0005DEB8"
+
+[[hle_functions]]
+subsystem = "GTE"
+hle = false
+stub_type = "recompile"
+library = "libgte"
+name = "libgte_RotMatrixZYX"
+address = "0x0005DEE8"
+
+[[hle_functions]]
+subsystem = "GTE"
+hle = false
+stub_type = "recompile"
+library = "libgte"
+name = "libgte_MulMatrix2"
+address = "0x0005E178"
+
+[[hle_functions]]
+subsystem = "Math"
+hle = false
+stub_type = "passthrough"
+library = "libgte"
+name = "libgte_SquareRoot0"
+address = "0x0005E288"
+
+[[hle_functions]]
+subsystem = "GTE"
+hle = false
+stub_type = "stub"
+library = "libgte"
+name = "libgte_NormalClip"
+address = "0x0005E318"
+
+[[hle_functions]]
+subsystem = "GTE"
+hle = false
+stub_type = "stub"
+library = "libgte"
+name = "libgte_RotTransPers"
+address = "0x0005E348"
+
+[[hle_functions]]
+subsystem = "Graphics"
+hle = false
+stub_type = "stub"
+library = "libgpu"
+name = "libgpu_GetTPage"
+address = "0x0005F9BC"
+
+[[hle_functions]]
+subsystem = "GTE"
+hle = false
+stub_type = "stub"
+library = "libgte"
+name = "libgte_RotTrans"
+address = "0x0005F9FC"
+
+[[hle_functions]]
+subsystem = "GTE"
+hle = false
+stub_type = "stub"
+library = "libgte"
+name = "libgte_SetBackColor"
+address = "0x0005FA2C"
+
+[[hle_functions]]
+subsystem = "Other"
+hle = false
+stub_type = "recompile"
+library = "libapi"
+name = "libapi_SetSp"
+address = "0x0005FA4C"
+
+[[hle_functions]]
+subsystem = "Other"
+hle = false
+stub_type = "recompile"
+library = "libgte"
+name = "libgte_Square12"
+address = "0x0005FA5C"
+
+[[hle_functions]]
+subsystem = "Other"
+hle = false
+stub_type = "recompile"
+library = "libgpu"
+name = "libgpu_SetDrawLoad"
+address = "0x0005FA8C"
+
+[[hle_functions]]
+subsystem = "Other"
+hle = false
+stub_type = "recompile"
+library = "libgpu"
+name = "libgpu_SetDrawMove"
+address = "0x0005FAFC"
+
+[[hle_functions]]
+subsystem = "Other"
+hle = false
+stub_type = "recompile"
+library = "libgte"
+name = "libgte_ReadGeomScreen"
+address = "0x0005FB5C"
+
+[[hle_functions]]
+subsystem = "Math"
+hle = false
+stub_type = "passthrough"
+library = "libgte"
+name = "libgte_rcos"
+address = "0x0005FB7C"
+
+[[hle_functions]]
+subsystem = "Math"
+hle = false
+stub_type = "passthrough"
+library = "libgte"
+name = "libgte_rsin"
+address = "0x0005FC1C"
+
+[[hle_functions]]
+subsystem = "Other"
+hle = false
+stub_type = "recompile"
+library = "libgte"
+name = "libgte_sin_1"
+address = "0x0005FC58"
+
+[[hle_functions]]
+subsystem = "Other"
+hle = false
+stub_type = "recompile"
+library = "libgte"
+name = "libgte_Square0"
+address = "0x0005FCFC"
+
+[[hle_functions]]
+subsystem = "Controller"
+hle = false
+stub_type = "recompile"
+library = "libetc"
+name = "libetc_PadStop"
+address = "0x00062904"
+
+[[hle_functions]]
+subsystem = "Other"
+hle = false
+stub_type = "recompile"
+library = "libcd"
+name = "libcd_StSetStream"
+address = "0x00062930"
+
+[[hle_functions]]
+subsystem = "Other"
+hle = false
+stub_type = "recompile"
+library = "libcd"
+name = "libcd_StSetRing"
+address = "0x00062A00"
+
+[[hle_functions]]
+subsystem = "Other"
+hle = false
+stub_type = "recompile"
+library = "libcd"
+name = "libcd_StGetNext"
+address = "0x00062A30"
+
+[[hle_functions]]
+subsystem = "Other"
+hle = false
+stub_type = "recompile"
+library = "libcd"
+name = "libcd_StFreeRing"
+address = "0x00062B30"
+
+[[hle_functions]]
+subsystem = "Other"
+hle = true
+stub_type = "recompile"
+library = "libapi"
+name = "libapi_HookEntryInt"
+address = "0x00062BF0"
+
+[[hle_functions]]
+subsystem = "VSync"
+hle = false
+stub_type = "recompile"
+library = "libetc"
+name = "libetc_startIntrVSync"
+address = "0x00062C00"
+
+[[hle_functions]]
+subsystem = "VSync"
+hle = false
+stub_type = "recompile"
+library = "libetc"
+name = "libetc_setIntrVSync"
+address = "0x00062CC4"
+
+[[hle_functions]]
+subsystem = "Other"
+hle = true
+stub_type = "recompile"
+library = "libapi"
+name = "libapi__96_remove"
+address = "0x00062FC8"
+
+[[hle_functions]]
+subsystem = "Other"
+hle = true
+stub_type = "recompile"
+library = "libapi"
+name = "libapi_ExitCriticalSection"
+address = "0x00062FE0"
+
+[[hle_functions]]
+subsystem = "Other"
+hle = true
+stub_type = "recompile"
+library = "libapi"
+name = "libapi_ReturnFromException"
+address = "0x00062FF0"
+
+[[hle_functions]]
+subsystem = "VSync"
+hle = true
+stub_type = "stub"
+library = "libapi"
+name = "libapi_ChangeClearPAD"
+address = "0x00063000"
+
+[[hle_functions]]
+subsystem = "Other"
+hle = true
+stub_type = "recompile"
+library = "libapi"
+name = "libapi_ChangeClearRCnt"
+address = "0x00063010"
+
+[[hle_functions]]
+subsystem = "Other"
+hle = true
+stub_type = "recompile"
+library = "libapi"
+name = "libapi_EnterCriticalSection"
+address = "0x00063020"
+
+[[hle_functions]]
+subsystem = "Other"
+hle = false
+stub_type = "recompile"
+library = "libapi"
+name = "libapi_ResetEntryInt"
+address = "0x00063030"
+
+[[hle_functions]]
+subsystem = "Graphics"
+hle = true
+stub_type = "recompile"
+library = "libapi"
+name = "libapi_GPU_cw"
+address = "0x00063040"
+
+[[hle_functions]]
+subsystem = "Other"
+hle = false
+stub_type = "recompile"
+library = "libcd"
+name = "libcd_CD_sync"
+address = "0x000635B4"
+
+[[hle_functions]]
+subsystem = "Other"
+hle = false
+stub_type = "recompile"
+library = "libcd"
+name = "libcd_CD_ready"
+address = "0x00063834"
+
+[[hle_functions]]
+subsystem = "Other"
+hle = false
+stub_type = "recompile"
+library = "libcd"
+name = "libcd_CD_cw"
+address = "0x00063AFC"
+
+[[hle_functions]]
+subsystem = "Other"
+hle = false
+stub_type = "recompile"
+library = "libcd"
+name = "libcd_CD_flush"
+address = "0x00063F08"
+
+[[hle_functions]]
+subsystem = "Other"
+hle = false
+stub_type = "recompile"
+library = "libcd"
+name = "libcd_CD_initvol"
+address = "0x00063FDC"
+
+[[hle_functions]]
+subsystem = "Other"
+hle = false
+stub_type = "recompile"
+library = "libcd"
+name = "libcd_CD_init"
+address = "0x000640CC"
+
+[[hle_functions]]
+subsystem = "Other"
+hle = true
+stub_type = "recompile"
+library = "libcd"
+name = "libcd_CD_datasync"
+address = "0x000642AC"
+
+[[hle_functions]]
+subsystem = "Memory"
+hle = true
+stub_type = "passthrough"
+library = "libapi"
+name = "libapi_InitHeap"
+address = "0x000644FC"
+
+[[hle_functions]]
+subsystem = "Other"
+hle = false
+stub_type = "recompile"
+library = "libcd"
+name = "libcd_CD_getsector"
+address = "0x00066488"
+
+[[hle_functions]]
+subsystem = "Other"
+hle = true
+stub_type = "recompile"
+library = "libapi"
+name = "libapi_DeliverEvent"
+address = "0x00066588"
+
+[[hle_functions]]
+subsystem = "CD-ROM"
+hle = true
+stub_type = "stub"
+library = "libcd"
+name = "libcd_CdRead"
+address = "0x00066B08"
+
+[[hle_functions]]
+subsystem = "CD-ROM"
+hle = true
+stub_type = "stub"
+library = "libcd"
+name = "libcd_CdReadSync"
+address = "0x00066CA4"
+
+[[hle_functions]]
+subsystem = "Other"
+hle = false
+stub_type = "recompile"
+library = "libapi"
+name = "libapi_SysDeqIntRP"
+address = "0x00067948"
+
+[[hle_functions]]
+subsystem = "Other"
+hle = false
+stub_type = "recompile"
+library = "libapi"
+name = "libapi_SysEnqIntRP"
+address = "0x00067958"
+
+[[hle_functions]]
+subsystem = "Other"
+hle = false
+stub_type = "recompile"
+library = "libgte"
+name = "libgte__patch_gte"
+address = "0x00067968"
+
+[[hle_functions]]
+subsystem = "Other"
+hle = true
+stub_type = "recompile"
+library = "libapi"
+name = "libapi_open"
+address = "0x00068164"
+
+[[hle_functions]]
+subsystem = "Other"
+hle = true
+stub_type = "recompile"
+library = "libapi"
+name = "libapi_close"
+address = "0x00068174"
+
+[[hle_functions]]
+subsystem = "Other"
+hle = false
+stub_type = "recompile"
+library = "libapi"
+name = "libapi_lseek"
+address = "0x00068184"
+
+[[hle_functions]]
+subsystem = "Other"
+hle = true
+stub_type = "recompile"
+library = "libapi"
+name = "libapi_read"
+address = "0x00068194"
+
+[[hle_functions]]
+subsystem = "Other"
+hle = true
+stub_type = "recompile"
+library = "libapi"
+name = "libapi_write"
+address = "0x000681A4"
+
+[[hle_functions]]
+subsystem = "Other"
+hle = true
+stub_type = "recompile"
+library = "libapi"
+name = "libapi_nextfile"
+address = "0x00068454"
+
+[[hle_functions]]
+subsystem = "Other"
+hle = true
+stub_type = "recompile"
+library = "libapi"
+name = "libapi__bu_init"
+address = "0x00068FCC"
+
+[[hle_functions]]
+subsystem = "CD-ROM"
+hle = true
+stub_type = "recompile"
+library = "libcd"
+name = "libcd_CdDataCallback"
+address = "0x0006A0D4"
+
+[[hle_functions]]
+subsystem = "CD-ROM"
+hle = true
+stub_type = "recompile"
+library = "libcd"
+name = "libcd_CdDataCallback"
+address = "0x0006A3C4"
+
+[[hle_functions]]
+subsystem = "Other"
+hle = true
+stub_type = "recompile"
+library = "libapi"
+name = "libapi_CloseEvent"
+address = "0x0006A3F4"
+
+[[hle_functions]]
+subsystem = "Other"
+hle = true
+stub_type = "recompile"
+library = "libapi"
+name = "libapi_DisableEvent"
+address = "0x0006A404"
+
+[[hle_functions]]
+subsystem = "Other"
+hle = false
+stub_type = "recompile"
+library = "libcd"
+name = "libcd_init_ring_status"
+address = "0x0006A634"
+
+[[hle_functions]]
+subsystem = "Other"
+hle = false
+stub_type = "recompile"
+library = "libcd"
+name = "libcd_data_ready_callback"
+address = "0x0006A674"
+
+[[hle_functions]]
+subsystem = "Other"
+hle = true
+stub_type = "recompile"
+library = "libcd"
+name = "libcd_StSetMask"
+address = "0x0006A700"
+
+[[hle_functions]]
+subsystem = "Other"
+hle = false
+stub_type = "recompile"
+library = "libcd"
+name = "libcd_StClearRing"
+address = "0x0006A720"
+
+[[hle_functions]]
+subsystem = "Other"
+hle = true
+stub_type = "recompile"
+library = "libapi"
+name = "libapi_OpenEvent"
+address = "0x0006A7D0"
+
+[[hle_functions]]
+subsystem = "Other"
+hle = true
+stub_type = "recompile"
+library = "libapi"
+name = "libapi_EnableEvent"
+address = "0x0006A7E0"
+
+[[hle_functions]]
+subsystem = "Other"
+hle = false
+stub_type = "recompile"
+library = "libapi"
+name = "libapi_FlushCache"
+address = "0x0006A800"
+
+[[hle_functions]]
+subsystem = "Other"
+hle = true
+stub_type = "recompile"
+library = "libapi"
+name = "libapi_TestEvent"
+address = "0x0006A810"
+
+[[hle_functions]]
+subsystem = "Other"
+hle = false
+stub_type = "recompile"
+library = "libapi"
+name = "libapi_WaitEvent"
+address = "0x0006AAC0"
+
+[[stubs]]
+subsystem = "VSync"
+library = "libetc"
+address = "0x00058530"
+name = "VSyncCallback"
+
+[[stubs]]
+subsystem = "Graphics"
+library = "libgpu"
+address = "0x00058B18"
+name = "ResetGraph"
+
+[[stubs]]
+subsystem = "Graphics"
+library = "libgpu"
+address = "0x00058CE8"
+name = "SetDispMask"
+
+[[stubs]]
+subsystem = "Graphics"
+library = "libgpu"
+address = "0x0005908C"
+name = "MoveImage"
+
+[[stubs]]
+subsystem = "Graphics"
+library = "libgpu"
+address = "0x000591F0"
+name = "DrawPrim"
+
+[[stubs]]
+subsystem = "Graphics"
+library = "libgpu"
+address = "0x0005924C"
+name = "DrawOTag"
+
+[[stubs]]
+subsystem = "Graphics"
+library = "libgpu"
+address = "0x000592BC"
+name = "PutDrawEnv"
+
+[[stubs]]
+subsystem = "Graphics"
+library = "libgpu"
+address = "0x0005937C"
+name = "PutDispEnv"
+
+[[stubs]]
+subsystem = "CD-ROM"
+library = "libcd"
+address = "0x0005CCFC"
+name = "CdControl"
+
+[[stubs]]
+subsystem = "VSync"
+library = "libapi"
+address = "0x00063000"
+name = "ChangeClearPAD"
+
+[[stubs]]
+subsystem = "CD-ROM"
+library = "libcd"
+address = "0x00066B08"
+name = "CdRead"
+
+[[stubs]]
+subsystem = "CD-ROM"
+library = "libcd"
+address = "0x00066CA4"
+name = "CdReadSync"
+
+[[functions]]
+leaf = false
+size = 616
+source = "jal_target"
+address = "0x00010000"
+name = "func_00010000"
+
+[[functions]]
+leaf = false
+size = 392
+source = "jal_target"
+address = "0x00010268"
+name = "func_00010268"
+
+[[functions]]
+leaf = false
+size = 264
+source = "jal_target"
+address = "0x000103F0"
+name = "func_000103F0"
+
+[[functions]]
+leaf = false
+size = 268
+source = "jal_target"
+address = "0x000104F8"
+name = "func_000104F8"
+
+[[functions]]
+leaf = false
+size = 200
+source = "jal_target"
+address = "0x00010604"
+name = "func_00010604"
+
+[[functions]]
+leaf = false
+size = 68
+source = "jal_target"
+address = "0x000106CC"
+name = "func_000106CC"
+
+[[functions]]
+leaf = false
+size = 64
+source = "jal_target"
+address = "0x00010710"
+name = "func_00010710"
+
+[[functions]]
+leaf = true
+size = 48
+source = "jal_target"
+address = "0x00010750"
+name = "func_00010750"
+
+[[functions]]
+leaf = true
+size = 20
+source = "jal_target"
+address = "0x00010780"
+name = "func_00010780"
+
+[[functions]]
+leaf = true
+size = 12
+source = "jal_target"
+address = "0x00010794"
+name = "func_00010794"
+
+[[functions]]
+leaf = true
+size = 52
+source = "jal_target"
+address = "0x000107A0"
+name = "func_000107A0"
+
+[[functions]]
+leaf = false
+size = 48
+source = "jal_target"
+address = "0x000107D4"
+name = "func_000107D4"
+
+[[functions]]
+leaf = false
+size = 40
+source = "jal_target"
+address = "0x00010804"
+name = "func_00010804"
+
+[[functions]]
+leaf = false
+size = 40
+source = "jal_target"
+address = "0x0001082C"
+name = "func_0001082C"
+
+[[functions]]
+leaf = false
+size = 88
+source = "jal_target"
+address = "0x00010854"
+name = "func_00010854"
+
+[[functions]]
+leaf = false
+size = 164
+source = "prologue"
+address = "0x000108AC"
+name = "func_000108AC"
+
+[[functions]]
+leaf = true
+size = 84
+source = "linear_sweep"
+address = "0x00010950"
+name = "func_00010950"
+
+[[functions]]
+leaf = false
+size = 340
+source = "jal_target"
+address = "0x000109A4"
+name = "func_000109A4"
+
+[[functions]]
+leaf = false
+size = 436
+source = "jal_target"
+address = "0x00010AF8"
+name = "func_00010AF8"
+
+[[functions]]
+leaf = false
+size = 48
+source = "jal_target"
+address = "0x00010CAC"
+name = "func_00010CAC"
+
+[[functions]]
+leaf = false
+size = 552
+source = "jal_target"
+address = "0x00010CDC"
+name = "func_00010CDC"
+
+[[functions]]
+leaf = true
+size = 20
+source = "jal_target"
+address = "0x00010F04"
+name = "func_00010F04"
+
+[[functions]]
+leaf = false
+size = 372
+source = "jal_target"
+address = "0x00010F18"
+name = "func_00010F18"
+
+[[functions]]
+leaf = true
+size = 8
+source = "jal_target"
+address = "0x0001108C"
+name = "func_0001108C"
+
+[[functions]]
+leaf = false
+size = 228
+source = "jal_target"
+address = "0x00011094"
+name = "func_00011094"
+
+[[functions]]
+leaf = true
+size = 84
+source = "jal_target"
+address = "0x00011178"
+name = "func_00011178"
+
+[[functions]]
+leaf = false
+size = 64
+source = "jal_target"
+address = "0x000111CC"
+name = "func_000111CC"
+
+[[functions]]
+leaf = true
+size = 36
+source = "jal_target"
+address = "0x0001120C"
+name = "func_0001120C"
+
+[[functions]]
+leaf = false
+size = 732
+source = "jal_target"
+address = "0x00011230"
+name = "func_00011230"
+
+[[functions]]
+leaf = false
+size = 292
+source = "jal_target"
+address = "0x0001150C"
+name = "func_0001150C"
+
+[[functions]]
+leaf = false
+size = 208
+source = "jal_target"
+address = "0x00011630"
+name = "func_00011630"
+
+[[functions]]
+leaf = false
+size = 260
+source = "jal_target"
+address = "0x00011700"
+name = "func_00011700"
+
+[[functions]]
+leaf = false
+size = 56
+source = "jal_target"
+address = "0x00011804"
+name = "func_00011804"
+
+[[functions]]
+leaf = false
+size = 1032
+source = "jal_target"
+address = "0x0001183C"
+name = "func_0001183C"
+
+[[functions]]
+leaf = false
+size = 264
+source = "jal_target"
+address = "0x00011C44"
+name = "func_00011C44"
+
+[[functions]]
+leaf = false
+size = 784
+source = "jal_target"
+address = "0x00011D4C"
+name = "func_00011D4C"
+
+[[functions]]
+leaf = false
+size = 824
+source = "jal_target"
+address = "0x0001205C"
+name = "func_0001205C"
+
+[[functions]]
+leaf = false
+size = 268
+source = "jal_target"
+address = "0x00012394"
+name = "func_00012394"
+
+[[functions]]
+leaf = false
+size = 448
+source = "jal_target"
+address = "0x000124A0"
+name = "func_000124A0"
+
+[[functions]]
+leaf = false
+size = 1108
+source = "jal_target"
+address = "0x00012660"
+name = "func_00012660"
+
+[[functions]]
+leaf = false
+size = 412
+source = "jal_target"
+address = "0x00012AB4"
+name = "func_00012AB4"
+
+[[functions]]
+leaf = false
+size = 292
+source = "jal_target"
+address = "0x00012C50"
+name = "func_00012C50"
+
+[[functions]]
+leaf = true
+size = 40
+source = "jal_target"
+address = "0x00012D74"
+name = "func_00012D74"
+
+[[functions]]
+leaf = false
+size = 168
+source = "jal_target"
+address = "0x00012D9C"
+name = "func_00012D9C"
+
+[[functions]]
+leaf = true
+size = 740
+source = "jal_target"
+address = "0x00012E44"
+name = "func_00012E44"
+
+[[functions]]
+leaf = false
+size = 164
+source = "jal_target"
+address = "0x00013128"
+name = "func_00013128"
+
+[[functions]]
+leaf = false
+size = 2132
+source = "jal_target"
+address = "0x000131CC"
+name = "func_000131CC"
+
+[[functions]]
+leaf = true
+size = 68
+source = "jal_target"
+address = "0x00013A20"
+name = "func_00013A20"
+
+[[functions]]
+leaf = true
+size = 84
+source = "jal_target"
+address = "0x00013A64"
+name = "func_00013A64"
+
+[[functions]]
+leaf = true
+size = 36
+source = "jal_target"
+address = "0x00013AB8"
+name = "func_00013AB8"
+
+[[functions]]
+leaf = false
+size = 116
+source = "jal_target"
+address = "0x00013ADC"
+name = "func_00013ADC"
+
+[[functions]]
+leaf = false
+size = 204
+source = "jal_target"
+address = "0x00013B50"
+name = "func_00013B50"
+
+[[functions]]
+leaf = false
+size = 116
+source = "jal_target"
+address = "0x00013C1C"
+name = "func_00013C1C"
+
+[[functions]]
+leaf = false
+size = 380
+source = "jal_target"
+address = "0x00013C90"
+name = "func_00013C90"
+
+[[functions]]
+leaf = true
+size = 740
+source = "jal_target"
+address = "0x00013E0C"
+name = "func_00013E0C"
+
+[[functions]]
+leaf = false
+size = 212
+source = "jal_target"
+address = "0x000140F0"
+name = "func_000140F0"
+
+[[functions]]
+leaf = false
+size = 68
+source = "jal_target"
+address = "0x000141C4"
+name = "func_000141C4"
+
+[[functions]]
+leaf = false
+size = 188
+source = "jal_target"
+address = "0x00014208"
+name = "func_00014208"
+
+[[functions]]
+leaf = false
+size = 184
+source = "jal_target"
+address = "0x000142C4"
+name = "func_000142C4"
+
+[[functions]]
+leaf = false
+size = 132
+source = "jal_target"
+address = "0x0001437C"
+name = "func_0001437C"
+
+[[functions]]
+leaf = false
+size = 80
+source = "jal_target"
+address = "0x00014400"
+name = "func_00014400"
+
+[[functions]]
+leaf = false
+size = 80
+source = "jal_target"
+address = "0x00014450"
+name = "func_00014450"
+
+[[functions]]
+leaf = false
+size = 164
+source = "jal_target"
+address = "0x000144A0"
+name = "func_000144A0"
+
+[[functions]]
+leaf = false
+size = 176
+source = "jal_target"
+address = "0x00014544"
+name = "func_00014544"
+
+[[functions]]
+leaf = true
+size = 148
+source = "jal_target"
+address = "0x000145F4"
+name = "func_000145F4"
+
+[[functions]]
+leaf = false
+size = 524
+source = "jal_target"
+address = "0x00014688"
+name = "func_00014688"
+
+[[functions]]
+leaf = false
+size = 892
+source = "jal_target"
+address = "0x00014894"
+name = "func_00014894"
+
+[[functions]]
+leaf = false
+size = 152
+source = "jal_target"
+address = "0x00014C10"
+name = "func_00014C10"
+
+[[functions]]
+leaf = false
+size = 1132
+source = "jal_target"
+address = "0x00014CA8"
+name = "func_00014CA8"
+
+[[functions]]
+leaf = true
+size = 1252
+source = "jal_target"
+address = "0x00015114"
+name = "func_00015114"
+
+[[functions]]
+leaf = false
+size = 1732
+source = "jal_target"
+address = "0x000155F8"
+name = "func_000155F8"
+
+[[functions]]
+leaf = false
+size = 44
+source = "jal_target"
+address = "0x00015CBC"
+name = "func_00015CBC"
+
+[[functions]]
+leaf = true
+size = 260
+source = "jal_target"
+address = "0x00015CE8"
+name = "func_00015CE8"
+
+[[functions]]
+leaf = false
+size = 744
+source = "jal_target"
+address = "0x00015DEC"
+name = "func_00015DEC"
+
+[[functions]]
+leaf = true
+size = 384
+source = "jal_target"
+address = "0x000160D4"
+name = "func_000160D4"
+
+[[functions]]
+leaf = false
+size = 688
+source = "jal_target"
+address = "0x00016254"
+name = "func_00016254"
+
+[[functions]]
+leaf = false
+size = 48
+source = "jal_target"
+address = "0x00016504"
+name = "func_00016504"
+
+[[functions]]
+leaf = true
+size = 84
+source = "jal_target"
+address = "0x00016534"
+name = "func_00016534"
+
+[[functions]]
+leaf = false
+size = 744
+source = "jal_target"
+address = "0x00016588"
+name = "func_00016588"
+
+[[functions]]
+leaf = true
+size = 268
+source = "jal_target"
+address = "0x00016870"
+name = "func_00016870"
+
+[[functions]]
+leaf = true
+size = 40
+source = "jal_target"
+address = "0x0001697C"
+name = "func_0001697C"
+
+[[functions]]
+leaf = false
+size = 672
+source = "jal_target"
+address = "0x000169A4"
+name = "func_000169A4"
+
+[[functions]]
+leaf = true
+size = 276
+source = "jal_target"
+address = "0x00016C44"
+name = "func_00016C44"
+
+[[functions]]
+leaf = true
+size = 240
+source = "jal_target"
+address = "0x00016D58"
+name = "func_00016D58"
+
+[[functions]]
+leaf = true
+size = 64
+source = "jal_target"
+address = "0x00016E48"
+name = "func_00016E48"
+
+[[functions]]
+leaf = true
+size = 172
+source = "jal_target"
+address = "0x00016E88"
+name = "func_00016E88"
+
+[[functions]]
+leaf = true
+size = 20
+source = "jal_target"
+address = "0x00016F34"
+name = "func_00016F34"
+
+[[functions]]
+leaf = true
+size = 268
+source = "jal_target"
+address = "0x00016F48"
+name = "func_00016F48"
+
+[[functions]]
+leaf = true
+size = 24
+source = "jal_target"
+address = "0x00017054"
+name = "func_00017054"
+
+[[functions]]
+leaf = true
+size = 124
+source = "jal_target"
+address = "0x0001706C"
+name = "func_0001706C"
+
+[[functions]]
+leaf = true
+size = 56
+source = "linear_sweep"
+address = "0x000170E8"
+name = "func_000170E8"
+
+[[functions]]
+leaf = true
+size = 20
+source = "linear_sweep"
+address = "0x00017120"
+name = "func_00017120"
+
+[[functions]]
+leaf = true
+size = 104
+source = "linear_sweep"
+address = "0x00017134"
+name = "func_00017134"
+
+[[functions]]
+leaf = true
+size = 28
+source = "linear_sweep"
+address = "0x0001719C"
+name = "func_0001719C"
+
+[[functions]]
+leaf = false
+size = 64
+source = "jal_target"
+address = "0x000171B8"
+name = "func_000171B8"
+
+[[functions]]
+leaf = false
+size = 228
+source = "jal_target"
+address = "0x000171F8"
+name = "func_000171F8"
+
+[[functions]]
+leaf = false
+size = 240
+source = "jal_target"
+address = "0x000172DC"
+name = "func_000172DC"
+
+[[functions]]
+leaf = false
+size = 164
+source = "jal_target"
+address = "0x000173CC"
+name = "func_000173CC"
+
+[[functions]]
+leaf = false
+size = 372
+source = "jal_target"
+address = "0x00017470"
+name = "func_00017470"
+
+[[functions]]
+leaf = true
+size = 104
+source = "jal_target"
+address = "0x000175E4"
+name = "func_000175E4"
+
+[[functions]]
+leaf = false
+size = 264
+source = "jal_target"
+address = "0x0001764C"
+name = "func_0001764C"
+
+[[functions]]
+leaf = false
+size = 7364
+source = "jal_target"
+address = "0x00017754"
+name = "func_00017754"
+
+[[functions]]
+leaf = false
+size = 344
+source = "jal_target"
+address = "0x00019418"
+name = "func_00019418"
+
+[[functions]]
+leaf = true
+size = 44
+source = "jal_target"
+address = "0x00019570"
+name = "func_00019570"
+
+[[functions]]
+leaf = true
+size = 48
+source = "jal_target"
+address = "0x0001959C"
+name = "func_0001959C"
+
+[[functions]]
+leaf = false
+size = 284
+source = "jal_target"
+address = "0x000195CC"
+name = "func_000195CC"
+
+[[functions]]
+leaf = true
+size = 32
+source = "jal_target"
+address = "0x000196E8"
+name = "func_000196E8"
+
+[[functions]]
+leaf = false
+size = 124
+source = "jal_target"
+address = "0x00019708"
+name = "func_00019708"
+
+[[functions]]
+leaf = false
+size = 660
+source = "jal_target"
+address = "0x00019784"
+name = "func_00019784"
+
+[[functions]]
+leaf = false
+size = 672
+source = "jal_target"
+address = "0x00019A18"
+name = "func_00019A18"
+
+[[functions]]
+leaf = false
+size = 228
+source = "jal_target"
+address = "0x00019CB8"
+name = "func_00019CB8"
+
+[[functions]]
+leaf = false
+size = 256
+source = "jal_target"
+address = "0x00019D9C"
+name = "func_00019D9C"
+
+[[functions]]
+leaf = false
+size = 52
+source = "jal_target"
+address = "0x00019E9C"
+name = "func_00019E9C"
+
+[[functions]]
+leaf = false
+size = 56
+source = "jal_target"
+address = "0x00019ED0"
+name = "func_00019ED0"
+
+[[functions]]
+leaf = false
+size = 64
+source = "jal_target"
+address = "0x00019F08"
+name = "func_00019F08"
+
+[[functions]]
+leaf = false
+size = 256
+source = "jal_target"
+address = "0x00019F48"
+name = "func_00019F48"
+
+[[functions]]
+leaf = false
+size = 44
+source = "jal_target"
+address = "0x0001A048"
+name = "func_0001A048"
+
+[[functions]]
+leaf = false
+size = 164
+source = "jal_target"
+address = "0x0001A074"
+name = "func_0001A074"
+
+[[functions]]
+leaf = false
+size = 1680
+source = "jal_target"
+address = "0x0001A118"
+name = "func_0001A118"
+
+[[functions]]
+leaf = false
+size = 1724
+source = "jal_target"
+address = "0x0001A7A8"
+name = "func_0001A7A8"
+
+[[functions]]
+leaf = true
+size = 1856
+source = "jal_target"
+address = "0x0001AE64"
+name = "func_0001AE64"
+
+[[functions]]
+leaf = false
+size = 1820
+source = "jal_target"
+address = "0x0001B5A4"
+name = "func_0001B5A4"
+
+[[functions]]
+leaf = true
+size = 124
+source = "jal_target"
+address = "0x0001BCC0"
+name = "func_0001BCC0"
+
+[[functions]]
+leaf = false
+size = 4460
+source = "jal_target"
+address = "0x0001BD3C"
+name = "func_0001BD3C"
+
+[[functions]]
+leaf = false
+size = 4340
+source = "jal_target"
+address = "0x0001CEA8"
+name = "func_0001CEA8"
+
+[[functions]]
+leaf = false
+size = 176
+source = "jal_target"
+address = "0x0001DF9C"
+name = "func_0001DF9C"
+
+[[functions]]
+leaf = false
+size = 40
+source = "jal_target"
+address = "0x0001E04C"
+name = "func_0001E04C"
+
+[[functions]]
+leaf = true
+size = 68
+source = "jal_target"
+address = "0x0001E074"
+name = "func_0001E074"
+
+[[functions]]
+leaf = true
+size = 44
+source = "jal_target"
+address = "0x0001E0B8"
+name = "func_0001E0B8"
+
+[[functions]]
+leaf = true
+size = 540
+source = "jal_target"
+address = "0x0001E0E4"
+name = "func_0001E0E4"
+
+[[functions]]
+leaf = true
+size = 108
+source = "jal_target"
+address = "0x0001E300"
+name = "func_0001E300"
+
+[[functions]]
+leaf = false
+size = 4932
+source = "jal_target"
+address = "0x0001E36C"
+name = "func_0001E36C"
+
+[[functions]]
+leaf = false
+size = 10548
+source = "jal_target"
+address = "0x0001F6B0"
+name = "func_0001F6B0"
+
+[[functions]]
+leaf = false
+size = 76
+source = "jal_target"
+address = "0x00021FE4"
+name = "func_00021FE4"
+
+[[functions]]
+leaf = true
+size = 188
+source = "jal_target"
+address = "0x00022030"
+name = "func_00022030"
+
+[[functions]]
+leaf = true
+size = 372
+source = "jal_target"
+address = "0x000220EC"
+name = "func_000220EC"
+
+[[functions]]
+leaf = false
+size = 2184
+source = "jal_target"
+address = "0x00022260"
+name = "func_00022260"
+
+[[functions]]
+leaf = false
+size = 68
+source = "jal_target"
+address = "0x00022AE8"
+name = "func_00022AE8"
+
+[[functions]]
+leaf = true
+size = 260
+source = "jal_target"
+address = "0x00022B2C"
+name = "func_00022B2C"
+
+[[functions]]
+leaf = false
+size = 1136
+source = "jal_target"
+address = "0x00022C30"
+name = "func_00022C30"
+
+[[functions]]
+leaf = false
+size = 164
+source = "jal_target"
+address = "0x000230A0"
+name = "func_000230A0"
+
+[[functions]]
+leaf = true
+size = 140
+source = "jal_target"
+address = "0x00023144"
+name = "func_00023144"
+
+[[functions]]
+leaf = false
+size = 640
+source = "jal_target"
+address = "0x000231D0"
+name = "func_000231D0"
+
+[[functions]]
+leaf = false
+size = 3136
+source = "jal_target"
+address = "0x00023450"
+name = "func_00023450"
+
+[[functions]]
+leaf = false
+size = 72
+source = "jal_target"
+address = "0x00024090"
+name = "func_00024090"
+
+[[functions]]
+leaf = true
+size = 240
+source = "jal_target"
+address = "0x000240D8"
+name = "func_000240D8"
+
+[[functions]]
+leaf = true
+size = 8
+source = "linear_sweep"
+address = "0x000241C8"
+name = "func_000241C8"
+
+[[functions]]
+leaf = false
+size = 540
+source = "linear_sweep"
+address = "0x000241D0"
+name = "func_000241D0"
+
+[[functions]]
+leaf = true
+size = 48
+source = "linear_sweep"
+address = "0x000243EC"
+name = "func_000243EC"
+
+[[functions]]
+leaf = false
+size = 888
+source = "linear_sweep"
+address = "0x0002441C"
+name = "func_0002441C"
+
+[[functions]]
+leaf = false
+size = 636
+source = "linear_sweep"
+address = "0x00024794"
+name = "func_00024794"
+
+[[functions]]
+leaf = false
+size = 240
+source = "linear_sweep"
+address = "0x00024A10"
+name = "func_00024A10"
+
+[[functions]]
+leaf = false
+size = 424
+source = "linear_sweep"
+address = "0x00024B00"
+name = "func_00024B00"
+
+[[functions]]
+leaf = false
+size = 144
+source = "jal_target"
+address = "0x00024CA8"
+name = "func_00024CA8"
+
+[[functions]]
+leaf = false
+size = 976
+source = "jal_target"
+address = "0x00024D38"
+name = "func_00024D38"
+
+[[functions]]
+leaf = false
+size = 96
+source = "linear_sweep"
+address = "0x00025108"
+name = "func_00025108"
+
+[[functions]]
+leaf = true
+size = 8
+source = "linear_sweep"
+address = "0x00025168"
+name = "func_00025168"
+
+[[functions]]
+leaf = false
+size = 896
+source = "linear_sweep"
+address = "0x00025170"
+name = "func_00025170"
+
+[[functions]]
+leaf = true
+size = 20
+source = "linear_sweep"
+address = "0x000254F0"
+name = "func_000254F0"
+
+[[functions]]
+leaf = true
+size = 8
+source = "linear_sweep"
+address = "0x00025504"
+name = "func_00025504"
+
+[[functions]]
+leaf = false
+size = 580
+source = "linear_sweep"
+address = "0x0002550C"
+name = "func_0002550C"
+
+[[functions]]
+leaf = false
+size = 1272
+source = "prologue"
+address = "0x00025750"
+name = "func_00025750"
+
+[[functions]]
+leaf = false
+size = 212
+source = "prologue"
+address = "0x00025C48"
+name = "func_00025C48"
+
+[[functions]]
+leaf = false
+size = 492
+source = "jal_target"
+address = "0x00025D1C"
+name = "func_00025D1C"
+
+[[functions]]
+leaf = true
+size = 108
+source = "jal_target"
+address = "0x00025F08"
+name = "func_00025F08"
+
+[[functions]]
+leaf = true
+size = 68
+source = "jal_target"
+address = "0x00025F74"
+name = "func_00025F74"
+
+[[functions]]
+leaf = true
+size = 84
+source = "jal_target"
+address = "0x00025FB8"
+name = "func_00025FB8"
+
+[[functions]]
+leaf = true
+size = 64
+source = "jal_target"
+address = "0x0002600C"
+name = "func_0002600C"
+
+[[functions]]
+leaf = false
+size = 60
+source = "jal_target"
+address = "0x0002604C"
+name = "func_0002604C"
+
+[[functions]]
+leaf = true
+size = 156
+source = "jal_target"
+address = "0x00026088"
+name = "func_00026088"
+
+[[functions]]
+leaf = false
+size = 432
+source = "jal_target"
+address = "0x00026124"
+name = "func_00026124"
+
+[[functions]]
+leaf = true
+size = 8
+source = "linear_sweep"
+address = "0x000262D4"
+name = "func_000262D4"
+
+[[functions]]
+leaf = false
+size = 192
+source = "prologue"
+address = "0x000262DC"
+name = "func_000262DC"
+
+[[functions]]
+leaf = false
+size = 192
+source = "prologue"
+address = "0x0002639C"
+name = "func_0002639C"
+
+[[functions]]
+leaf = false
+size = 156
+source = "jal_target"
+address = "0x0002645C"
+name = "func_0002645C"
+
+[[functions]]
+leaf = false
+size = 576
+source = "jal_target"
+address = "0x000264F8"
+name = "func_000264F8"
+
+[[functions]]
+leaf = false
+size = 48
+source = "jal_target"
+address = "0x00026738"
+name = "func_00026738"
+
+[[functions]]
+leaf = false
+size = 88
+source = "prologue"
+address = "0x00026768"
+name = "func_00026768"
+
+[[functions]]
+leaf = false
+size = 168
+source = "jal_target"
+address = "0x000267C0"
+name = "func_000267C0"
+
+[[functions]]
+leaf = false
+size = 128
+source = "prologue"
+address = "0x00026868"
+name = "func_00026868"
+
+[[functions]]
+leaf = false
+size = 216
+source = "prologue"
+address = "0x000268E8"
+name = "func_000268E8"
+
+[[functions]]
+leaf = true
+size = 8
+source = "linear_sweep"
+address = "0x000269C0"
+name = "func_000269C0"
+
+[[functions]]
+leaf = false
+size = 232
+source = "prologue"
+address = "0x000269C8"
+name = "func_000269C8"
+
+[[functions]]
+leaf = true
+size = 16
+source = "linear_sweep"
+address = "0x00026AB0"
+name = "func_00026AB0"
+
+[[functions]]
+leaf = true
+size = 8
+source = "linear_sweep"
+address = "0x00026AC0"
+name = "func_00026AC0"
+
+[[functions]]
+leaf = false
+size = 332
+source = "prologue"
+address = "0x00026AC8"
+name = "func_00026AC8"
+
+[[functions]]
+leaf = false
+size = 144
+source = "prologue"
+address = "0x00026C14"
+name = "func_00026C14"
+
+[[functions]]
+leaf = true
+size = 8
+source = "linear_sweep"
+address = "0x00026CA4"
+name = "func_00026CA4"
+
+[[functions]]
+leaf = false
+size = 420
+source = "prologue"
+address = "0x00026CAC"
+name = "func_00026CAC"
+
+[[functions]]
+leaf = true
+size = 8
+source = "linear_sweep"
+address = "0x00026E50"
+name = "func_00026E50"
+
+[[functions]]
+leaf = false
+size = 468
+source = "linear_sweep"
+address = "0x00026E58"
+name = "func_00026E58"
+
+[[functions]]
+leaf = false
+size = 1828
+source = "jal_target"
+address = "0x0002702C"
+name = "func_0002702C"
+
+[[functions]]
+leaf = false
+size = 48
+source = "prologue"
+address = "0x00027750"
+name = "func_00027750"
+
+[[functions]]
+leaf = false
+size = 48
+source = "prologue"
+address = "0x00027780"
+name = "func_00027780"
+
+[[functions]]
+leaf = false
+size = 540
+source = "prologue"
+address = "0x000277B0"
+name = "func_000277B0"
+
+[[functions]]
+leaf = true
+size = 8
+source = "linear_sweep"
+address = "0x000279CC"
+name = "func_000279CC"
+
+[[functions]]
+leaf = false
+size = 32
+source = "prologue"
+address = "0x000279D4"
+name = "func_000279D4"
+
+[[functions]]
+leaf = true
+size = 8
+source = "linear_sweep"
+address = "0x000279F4"
+name = "func_000279F4"
+
+[[functions]]
+leaf = true
+size = 8
+source = "linear_sweep"
+address = "0x000279FC"
+name = "func_000279FC"
+
+[[functions]]
+leaf = false
+size = 2348
+source = "linear_sweep"
+address = "0x00027A04"
+name = "func_00027A04"
+
+[[functions]]
+leaf = false
+size = 32
+source = "prologue"
+address = "0x00028330"
+name = "func_00028330"
+
+[[functions]]
+leaf = false
+size = 60
+source = "jal_target"
+address = "0x00028350"
+name = "func_00028350"
+
+[[functions]]
+leaf = false
+size = 364
+source = "jal_target"
+address = "0x0002838C"
+name = "func_0002838C"
+
+[[functions]]
+leaf = false
+size = 576
+source = "jal_target"
+address = "0x000284F8"
+name = "func_000284F8"
+
+[[functions]]
+leaf = true
+size = 12
+source = "jal_target"
+address = "0x00028738"
+name = "func_00028738"
+
+[[functions]]
+leaf = true
+size = 32
+source = "jal_target"
+address = "0x00028744"
+name = "func_00028744"
+
+[[functions]]
+leaf = true
+size = 24
+source = "jal_target"
+address = "0x00028764"
+name = "func_00028764"
+
+[[functions]]
+leaf = false
+size = 36
+source = "prologue"
+address = "0x0002877C"
+name = "func_0002877C"
+
+[[functions]]
+leaf = false
+size = 104
+source = "prologue"
+address = "0x000287A0"
+name = "func_000287A0"
+
+[[functions]]
+leaf = false
+size = 104
+source = "prologue"
+address = "0x00028808"
+name = "func_00028808"
+
+[[functions]]
+leaf = false
+size = 68
+source = "prologue"
+address = "0x00028870"
+name = "func_00028870"
+
+[[functions]]
+leaf = false
+size = 1004
+source = "prologue"
+address = "0x000288B4"
+name = "func_000288B4"
+
+[[functions]]
+leaf = false
+size = 1004
+source = "prologue"
+address = "0x00028CA0"
+name = "func_00028CA0"
+
+[[functions]]
+leaf = false
+size = 980
+source = "prologue"
+address = "0x0002908C"
+name = "func_0002908C"
+
+[[functions]]
+leaf = false
+size = 1668
+source = "jal_target"
+address = "0x00029460"
+name = "func_00029460"
+
+[[functions]]
+leaf = false
+size = 1504
+source = "jal_target"
+address = "0x00029AE4"
+name = "func_00029AE4"
+
+[[functions]]
+leaf = false
+size = 104
+source = "prologue"
+address = "0x0002A0C4"
+name = "func_0002A0C4"
+
+[[functions]]
+leaf = false
+size = 80
+source = "prologue"
+address = "0x0002A12C"
+name = "func_0002A12C"
+
+[[functions]]
+leaf = false
+size = 104
+source = "prologue"
+address = "0x0002A17C"
+name = "func_0002A17C"
+
+[[functions]]
+leaf = false
+size = 80
+source = "prologue"
+address = "0x0002A1E4"
+name = "func_0002A1E4"
+
+[[functions]]
+leaf = false
+size = 80
+source = "prologue"
+address = "0x0002A234"
+name = "func_0002A234"
+
+[[functions]]
+leaf = false
+size = 72
+source = "jal_target"
+address = "0x0002A284"
+name = "func_0002A284"
+
+[[functions]]
+leaf = false
+size = 624
+source = "jal_target"
+address = "0x0002A2CC"
+name = "func_0002A2CC"
+
+[[functions]]
+leaf = true
+size = 36
+source = "jal_target"
+address = "0x0002A53C"
+name = "func_0002A53C"
+
+[[functions]]
+leaf = true
+size = 16
+source = "jal_target"
+address = "0x0002A560"
+name = "func_0002A560"
+
+[[functions]]
+leaf = true
+size = 40
+source = "jal_target"
+address = "0x0002A570"
+name = "func_0002A570"
+
+[[functions]]
+leaf = false
+size = 772
+source = "jal_target"
+address = "0x0002A598"
+name = "func_0002A598"
+
+[[functions]]
+leaf = true
+size = 236
+source = "jal_target"
+address = "0x0002A89C"
+name = "func_0002A89C"
+
+[[functions]]
+leaf = true
+size = 32
+source = "jal_target"
+address = "0x0002A988"
+name = "func_0002A988"
+
+[[functions]]
+leaf = true
+size = 12
+source = "jal_target"
+address = "0x0002A9A8"
+name = "func_0002A9A8"
+
+[[functions]]
+leaf = true
+size = 24
+source = "jal_target"
+address = "0x0002A9B4"
+name = "func_0002A9B4"
+
+[[functions]]
+leaf = true
+size = 12
+source = "jal_target"
+address = "0x0002A9CC"
+name = "func_0002A9CC"
+
+[[functions]]
+leaf = true
+size = 28
+source = "jal_target"
+address = "0x0002A9D8"
+name = "func_0002A9D8"
+
+[[functions]]
+leaf = true
+size = 12
+source = "jal_target"
+address = "0x0002A9F4"
+name = "func_0002A9F4"
+
+[[functions]]
+leaf = true
+size = 1608
+source = "jal_target"
+address = "0x0002AA00"
+name = "func_0002AA00"
+
+[[functions]]
+leaf = false
+size = 200
+source = "jal_target"
+address = "0x0002B048"
+name = "func_0002B048"
+
+[[functions]]
+leaf = false
+size = 256
+source = "jal_target"
+address = "0x0002B110"
+name = "func_0002B110"
+
+[[functions]]
+leaf = true
+size = 76
+source = "jal_target"
+address = "0x0002B210"
+name = "func_0002B210"
+
+[[functions]]
+leaf = true
+size = 252
+source = "jal_target"
+address = "0x0002B25C"
+name = "func_0002B25C"
+
+[[functions]]
+leaf = false
+size = 308
+source = "jal_target"
+address = "0x0002B358"
+name = "func_0002B358"
+
+[[functions]]
+leaf = false
+size = 80
+source = "jal_target"
+address = "0x0002B48C"
+name = "func_0002B48C"
+
+[[functions]]
+leaf = true
+size = 72
+source = "jal_target"
+address = "0x0002B4DC"
+name = "func_0002B4DC"
+
+[[functions]]
+leaf = false
+size = 204
+source = "jal_target"
+address = "0x0002B524"
+name = "func_0002B524"
+
+[[functions]]
+leaf = false
+size = 172
+source = "jal_target"
+address = "0x0002B5F0"
+name = "func_0002B5F0"
+
+[[functions]]
+leaf = false
+size = 7148
+source = "jal_target"
+address = "0x0002B69C"
+name = "func_0002B69C"
+
+[[functions]]
+leaf = true
+size = 140
+source = "jal_target"
+address = "0x0002D288"
+name = "func_0002D288"
+
+[[functions]]
+leaf = true
+size = 148
+source = "jal_target"
+address = "0x0002D314"
+name = "func_0002D314"
+
+[[functions]]
+leaf = false
+size = 328
+source = "jal_target"
+address = "0x0002D3A8"
+name = "func_0002D3A8"
+
+[[functions]]
+leaf = false
+size = 100
+source = "jal_target"
+address = "0x0002D4F0"
+name = "func_0002D4F0"
+
+[[functions]]
+leaf = false
+size = 124
+source = "jal_target"
+address = "0x0002D554"
+name = "func_0002D554"
+
+[[functions]]
+leaf = false
+size = 284
+source = "jal_target"
+address = "0x0002D5D0"
+name = "func_0002D5D0"
+
+[[functions]]
+leaf = false
+size = 368
+source = "jal_target"
+address = "0x0002D6EC"
+name = "func_0002D6EC"
+
+[[functions]]
+leaf = false
+size = 540
+source = "jal_target"
+address = "0x0002D85C"
+name = "func_0002D85C"
+
+[[functions]]
+leaf = false
+size = 160
+source = "jal_target"
+address = "0x0002DA78"
+name = "func_0002DA78"
+
+[[functions]]
+leaf = false
+size = 124
+source = "jal_target"
+address = "0x0002DB18"
+name = "func_0002DB18"
+
+[[functions]]
+leaf = true
+size = 40
+source = "jal_target"
+address = "0x0002DB94"
+name = "func_0002DB94"
+
+[[functions]]
+leaf = true
+size = 40
+source = "jal_target"
+address = "0x0002DBBC"
+name = "func_0002DBBC"
+
+[[functions]]
+leaf = false
+size = 1200
+source = "jal_target"
+address = "0x0002DBE4"
+name = "func_0002DBE4"
+
+[[functions]]
+leaf = false
+size = 116
+source = "jal_target"
+address = "0x0002E094"
+name = "func_0002E094"
+
+[[functions]]
+leaf = false
+size = 92
+source = "jal_target"
+address = "0x0002E108"
+name = "func_0002E108"
+
+[[functions]]
+leaf = false
+size = 416
+source = "jal_target"
+address = "0x0002E164"
+name = "func_0002E164"
+
+[[functions]]
+leaf = false
+size = 544
+source = "jal_target"
+address = "0x0002E304"
+name = "func_0002E304"
+
+[[functions]]
+leaf = false
+size = 6768
+source = "jal_target"
+address = "0x0002E524"
+name = "func_0002E524"
+
+[[functions]]
+leaf = false
+size = 160
+source = "jal_target"
+address = "0x0002FF94"
+name = "func_0002FF94"
+
+[[functions]]
+leaf = false
+size = 180
+source = "jal_target"
+address = "0x00030034"
+name = "func_00030034"
+
+[[functions]]
+leaf = true
+size = 460
+source = "jal_target"
+address = "0x000300E8"
+name = "func_000300E8"
+
+[[functions]]
+leaf = false
+size = 228
+source = "jal_target"
+address = "0x000302B4"
+name = "func_000302B4"
+
+[[functions]]
+leaf = false
+size = 260
+source = "jal_target"
+address = "0x00030398"
+name = "func_00030398"
+
+[[functions]]
+leaf = false
+size = 284
+source = "jal_target"
+address = "0x0003049C"
+name = "func_0003049C"
+
+[[functions]]
+leaf = false
+size = 1032
+source = "prologue"
+address = "0x000305B8"
+name = "func_000305B8"
+
+[[functions]]
+leaf = true
+size = 104
+source = "prologue"
+address = "0x000309C0"
+name = "func_000309C0"
+
+[[functions]]
+leaf = true
+size = 72
+source = "symbol"
+address = "0x00030A28"
+name = "func_added_00030A28"
+
+[[functions]]
+leaf = false
+size = 28
+source = "symbol"
+address = "0x00030A70"
+name = "func_added_00030A70"
+
+[[functions]]
+leaf = true
+size = 16
+source = "symbol"
+address = "0x00030A8C"
+name = "func_added_00030A8C"
+
+[[functions]]
+leaf = false
+size = 172
+source = "jal_target"
+address = "0x00030A9C"
+name = "func_00030A9C"
+
+[[functions]]
+leaf = true
+size = 72
+source = "jal_target"
+address = "0x00030B48"
+name = "func_00030B48"
+
+[[functions]]
+leaf = false
+size = 64
+source = "jal_target"
+address = "0x00030B90"
+name = "func_00030B90"
+
+[[functions]]
+leaf = true
+size = 28
+source = "jal_target"
+address = "0x00030BD0"
+name = "func_00030BD0"
+
+[[functions]]
+leaf = false
+size = 44
+source = "jal_target"
+address = "0x00030BEC"
+name = "func_00030BEC"
+
+[[functions]]
+leaf = true
+size = 32
+source = "jal_target"
+address = "0x00030C18"
+name = "func_00030C18"
+
+[[functions]]
+leaf = true
+size = 32
+source = "jal_target"
+address = "0x00030C38"
+name = "func_00030C38"
+
+[[functions]]
+leaf = false
+size = 104
+source = "jal_target"
+address = "0x00030C58"
+name = "func_00030C58"
+
+[[functions]]
+leaf = false
+size = 1164
+source = "linear_sweep"
+address = "0x00030CC0"
+name = "func_00030CC0"
+
+[[functions]]
+leaf = false
+size = 220
+source = "linear_sweep"
+address = "0x0003114C"
+name = "func_0003114C"
+
+[[functions]]
+leaf = false
+size = 120
+source = "jal_target"
+address = "0x00031228"
+name = "func_00031228"
+
+[[functions]]
+leaf = false
+size = 1564
+source = "jal_target"
+address = "0x000312A0"
+name = "func_000312A0"
+
+[[functions]]
+leaf = false
+size = 7692
+source = "jal_target"
+address = "0x000318BC"
+name = "func_000318BC"
+
+[[functions]]
+leaf = false
+size = 284
+source = "jal_target"
+address = "0x000336C8"
+name = "func_000336C8"
+
+[[functions]]
+leaf = false
+size = 100
+source = "jal_target"
+address = "0x000337E4"
+name = "func_000337E4"
+
+[[functions]]
+leaf = false
+size = 204
+source = "jal_target"
+address = "0x00033848"
+name = "func_00033848"
+
+[[functions]]
+leaf = false
+size = 88
+source = "jal_target"
+address = "0x00033914"
+name = "func_00033914"
+
+[[functions]]
+leaf = true
+size = 124
+source = "jal_target"
+address = "0x0003396C"
+name = "func_0003396C"
+
+[[functions]]
+leaf = true
+size = 20
+source = "jal_target"
+address = "0x000339E8"
+name = "func_000339E8"
+
+[[functions]]
+leaf = true
+size = 232
+source = "jal_target"
+address = "0x000339FC"
+name = "func_000339FC"
+
+[[functions]]
+leaf = false
+size = 204
+source = "jal_target"
+address = "0x00033AE4"
+name = "func_00033AE4"
+
+[[functions]]
+leaf = false
+size = 136
+source = "jal_target"
+address = "0x00033BB0"
+name = "func_00033BB0"
+
+[[functions]]
+leaf = false
+size = 340
+source = "jal_target"
+address = "0x00033C38"
+name = "func_00033C38"
+
+[[functions]]
+leaf = false
+size = 176
+source = "jal_target"
+address = "0x00033D8C"
+name = "func_00033D8C"
+
+[[functions]]
+leaf = false
+size = 416
+source = "jal_target"
+address = "0x00033E3C"
+name = "func_00033E3C"
+
+[[functions]]
+leaf = false
+size = 80
+source = "jal_target"
+address = "0x00033FDC"
+name = "func_00033FDC"
+
+[[functions]]
+leaf = false
+size = 84
+source = "jal_target"
+address = "0x0003402C"
+name = "func_0003402C"
+
+[[functions]]
+leaf = false
+size = 272
+source = "jal_target"
+address = "0x00034080"
+name = "func_00034080"
+
+[[functions]]
+leaf = false
+size = 152
+source = "jal_target"
+address = "0x00034190"
+name = "func_00034190"
+
+[[functions]]
+leaf = true
+size = 40
+source = "jal_target"
+address = "0x00034228"
+name = "func_00034228"
+
+[[functions]]
+leaf = true
+size = 32
+source = "jal_target"
+address = "0x00034250"
+name = "func_00034250"
+
+[[functions]]
+leaf = false
+size = 452
+source = "jal_target"
+address = "0x00034270"
+name = "func_00034270"
+
+[[functions]]
+leaf = true
+size = 32
+source = "jal_target"
+address = "0x00034434"
+name = "func_00034434"
+
+[[functions]]
+leaf = false
+size = 92
+source = "jal_target"
+address = "0x00034454"
+name = "func_00034454"
+
+[[functions]]
+leaf = false
+size = 124
+source = "jal_target"
+address = "0x000344B0"
+name = "func_000344B0"
+
+[[functions]]
+leaf = false
+size = 324
+source = "jal_target"
+address = "0x0003452C"
+name = "func_0003452C"
+
+[[functions]]
+leaf = true
+size = 68
+source = "jal_target"
+address = "0x00034670"
+name = "func_00034670"
+
+[[functions]]
+leaf = false
+size = 1652
+source = "jal_target"
+address = "0x000346B4"
+name = "func_000346B4"
+
+[[functions]]
+leaf = true
+size = 188
+source = "jal_target"
+address = "0x00034D28"
+name = "func_00034D28"
+
+[[functions]]
+leaf = true
+size = 132
+source = "jal_target"
+address = "0x00034DE4"
+name = "func_00034DE4"
+
+[[functions]]
+leaf = true
+size = 76
+source = "jal_target"
+address = "0x00034E68"
+name = "func_00034E68"
+
+[[functions]]
+leaf = true
+size = 684
+source = "jal_target"
+address = "0x00034EB4"
+name = "func_00034EB4"
+
+[[functions]]
+leaf = false
+size = 496
+source = "jal_target"
+address = "0x00035160"
+name = "func_00035160"
+
+[[functions]]
+leaf = false
+size = 1392
+source = "jal_target"
+address = "0x00035350"
+name = "func_00035350"
+
+[[functions]]
+leaf = false
+size = 1044
+source = "jal_target"
+address = "0x000358C0"
+name = "func_000358C0"
+
+[[functions]]
+leaf = false
+size = 728
+source = "jal_target"
+address = "0x00035CD4"
+name = "func_00035CD4"
+
+[[functions]]
+leaf = false
+size = 1344
+source = "jal_target"
+address = "0x00035FAC"
+name = "func_00035FAC"
+
+[[functions]]
+leaf = false
+size = 868
+source = "jal_target"
+address = "0x000364EC"
+name = "func_000364EC"
+
+[[functions]]
+leaf = false
+size = 420
+source = "jal_target"
+address = "0x00036850"
+name = "func_00036850"
+
+[[functions]]
+leaf = false
+size = 112
+source = "jal_target"
+address = "0x000369F4"
+name = "func_000369F4"
+
+[[functions]]
+leaf = false
+size = 48
+source = "jal_target"
+address = "0x00036A64"
+name = "func_00036A64"
+
+[[functions]]
+leaf = true
+size = 64
+source = "jal_target"
+address = "0x00036A94"
+name = "func_00036A94"
+
+[[functions]]
+leaf = false
+size = 140
+source = "jal_target"
+address = "0x00036AD4"
+name = "func_00036AD4"
+
+[[functions]]
+leaf = false
+size = 384
+source = "jal_target"
+address = "0x00036B60"
+name = "func_00036B60"
+
+[[functions]]
+leaf = false
+size = 488
+source = "jal_target"
+address = "0x00036CE0"
+name = "func_00036CE0"
+
+[[functions]]
+leaf = false
+size = 224
+source = "jal_target"
+address = "0x00036EC8"
+name = "func_00036EC8"
+
+[[functions]]
+leaf = false
+size = 644
+source = "jal_target"
+address = "0x00036FA8"
+name = "func_00036FA8"
+
+[[functions]]
+leaf = false
+size = 40
+source = "prologue"
+address = "0x0003722C"
+name = "func_0003722C"
+
+[[functions]]
+leaf = false
+size = 40
+source = "prologue"
+address = "0x00037254"
+name = "func_00037254"
+
+[[functions]]
+leaf = false
+size = 40
+source = "prologue"
+address = "0x0003727C"
+name = "func_0003727C"
+
+[[functions]]
+leaf = false
+size = 40
+source = "prologue"
+address = "0x000372A4"
+name = "func_000372A4"
+
+[[functions]]
+leaf = false
+size = 40
+source = "prologue"
+address = "0x000372CC"
+name = "func_000372CC"
+
+[[functions]]
+leaf = false
+size = 40
+source = "prologue"
+address = "0x000372F4"
+name = "func_000372F4"
+
+[[functions]]
+leaf = false
+size = 40
+source = "prologue"
+address = "0x0003731C"
+name = "func_0003731C"
+
+[[functions]]
+leaf = false
+size = 40
+source = "prologue"
+address = "0x00037344"
+name = "func_00037344"
+
+[[functions]]
+leaf = false
+size = 40
+source = "prologue"
+address = "0x0003736C"
+name = "func_0003736C"
+
+[[functions]]
+leaf = false
+size = 40
+source = "prologue"
+address = "0x00037394"
+name = "func_00037394"
+
+[[functions]]
+leaf = false
+size = 40
+source = "prologue"
+address = "0x000373BC"
+name = "func_000373BC"
+
+[[functions]]
+leaf = false
+size = 40
+source = "prologue"
+address = "0x000373E4"
+name = "func_000373E4"
+
+[[functions]]
+leaf = false
+size = 40
+source = "prologue"
+address = "0x0003740C"
+name = "func_0003740C"
+
+[[functions]]
+leaf = false
+size = 40
+source = "prologue"
+address = "0x00037434"
+name = "func_00037434"
+
+[[functions]]
+leaf = false
+size = 40
+source = "prologue"
+address = "0x0003745C"
+name = "func_0003745C"
+
+[[functions]]
+leaf = false
+size = 40
+source = "prologue"
+address = "0x00037484"
+name = "func_00037484"
+
+[[functions]]
+leaf = false
+size = 40
+source = "prologue"
+address = "0x000374AC"
+name = "func_000374AC"
+
+[[functions]]
+leaf = true
+size = 8
+source = "linear_sweep"
+address = "0x000374D4"
+name = "func_000374D4"
+
+[[functions]]
+leaf = true
+size = 8
+source = "linear_sweep"
+address = "0x000374DC"
+name = "func_000374DC"
+
+[[functions]]
+leaf = true
+size = 284
+source = "jal_target"
+address = "0x000374E4"
+name = "func_000374E4"
+
+[[functions]]
+leaf = false
+size = 192
+source = "prologue"
+address = "0x00037600"
+name = "func_00037600"
+
+[[functions]]
+leaf = false
+size = 312
+source = "prologue"
+address = "0x000376C0"
+name = "func_000376C0"
+
+[[functions]]
+leaf = true
+size = 8
+source = "linear_sweep"
+address = "0x000377F8"
+name = "func_000377F8"
+
+[[functions]]
+leaf = true
+size = 92
+source = "linear_sweep"
+address = "0x00037800"
+name = "func_00037800"
+
+[[functions]]
+leaf = true
+size = 28
+source = "linear_sweep"
+address = "0x0003785C"
+name = "func_0003785C"
+
+[[functions]]
+leaf = false
+size = 156
+source = "prologue"
+address = "0x00037878"
+name = "func_00037878"
+
+[[functions]]
+leaf = false
+size = 184
+source = "prologue"
+address = "0x00037914"
+name = "func_00037914"
+
+[[functions]]
+leaf = false
+size = 72
+source = "prologue"
+address = "0x000379CC"
+name = "func_000379CC"
+
+[[functions]]
+leaf = false
+size = 88
+source = "prologue"
+address = "0x00037A14"
+name = "func_00037A14"
+
+[[functions]]
+leaf = true
+size = 8
+source = "linear_sweep"
+address = "0x00037A6C"
+name = "func_00037A6C"
+
+[[functions]]
+leaf = true
+size = 8
+source = "linear_sweep"
+address = "0x00037A74"
+name = "func_00037A74"
+
+[[functions]]
+leaf = true
+size = 8
+source = "linear_sweep"
+address = "0x00037A7C"
+name = "func_00037A7C"
+
+[[functions]]
+leaf = true
+size = 8
+source = "linear_sweep"
+address = "0x00037A84"
+name = "func_00037A84"
+
+[[functions]]
+leaf = true
+size = 8
+source = "linear_sweep"
+address = "0x00037A8C"
+name = "func_00037A8C"
+
+[[functions]]
+leaf = true
+size = 20
+source = "linear_sweep"
+address = "0x00037A94"
+name = "func_00037A94"
+
+[[functions]]
+leaf = true
+size = 20
+source = "linear_sweep"
+address = "0x00037AA8"
+name = "func_00037AA8"
+
+[[functions]]
+leaf = true
+size = 8
+source = "linear_sweep"
+address = "0x00037ABC"
+name = "func_00037ABC"
+
+[[functions]]
+leaf = true
+size = 32
+source = "linear_sweep"
+address = "0x00037AC4"
+name = "func_00037AC4"
+
+[[functions]]
+leaf = true
+size = 36
+source = "linear_sweep"
+address = "0x00037AE4"
+name = "func_00037AE4"
+
+[[functions]]
+leaf = true
+size = 48
+source = "jal_target"
+address = "0x00037B08"
+name = "func_00037B08"
+
+[[functions]]
+leaf = true
+size = 116
+source = "linear_sweep"
+address = "0x00037B38"
+name = "func_00037B38"
+
+[[functions]]
+leaf = true
+size = 8
+source = "linear_sweep"
+address = "0x00037BAC"
+name = "func_00037BAC"
+
+[[functions]]
+leaf = true
+size = 8
+source = "linear_sweep"
+address = "0x00037BB4"
+name = "func_00037BB4"
+
+[[functions]]
+leaf = true
+size = 8
+source = "linear_sweep"
+address = "0x00037BBC"
+name = "func_00037BBC"
+
+[[functions]]
+leaf = true
+size = 8
+source = "linear_sweep"
+address = "0x00037BC4"
+name = "func_00037BC4"
+
+[[functions]]
+leaf = true
+size = 24
+source = "linear_sweep"
+address = "0x00037BCC"
+name = "func_00037BCC"
+
+[[functions]]
+leaf = true
+size = 24
+source = "linear_sweep"
+address = "0x00037BE4"
+name = "func_00037BE4"
+
+[[functions]]
+leaf = true
+size = 52
+source = "linear_sweep"
+address = "0x00037BFC"
+name = "func_00037BFC"
+
+[[functions]]
+leaf = true
+size = 84
+source = "linear_sweep"
+address = "0x00037C30"
+name = "func_00037C30"
+
+[[functions]]
+leaf = true
+size = 20
+source = "linear_sweep"
+address = "0x00037C84"
+name = "func_00037C84"
+
+[[functions]]
+leaf = true
+size = 20
+source = "linear_sweep"
+address = "0x00037C98"
+name = "func_00037C98"
+
+[[functions]]
+leaf = true
+size = 36
+source = "linear_sweep"
+address = "0x00037CAC"
+name = "func_00037CAC"
+
+[[functions]]
+leaf = true
+size = 32
+source = "linear_sweep"
+address = "0x00037CD0"
+name = "func_00037CD0"
+
+[[functions]]
+leaf = true
+size = 8
+source = "linear_sweep"
+address = "0x00037CF0"
+name = "func_00037CF0"
+
+[[functions]]
+leaf = true
+size = 8
+source = "linear_sweep"
+address = "0x00037CF8"
+name = "func_00037CF8"
+
+[[functions]]
+leaf = true
+size = 8
+source = "linear_sweep"
+address = "0x00037D00"
+name = "func_00037D00"
+
+[[functions]]
+leaf = false
+size = 72
+source = "prologue"
+address = "0x00037D08"
+name = "func_00037D08"
+
+[[functions]]
+leaf = false
+size = 64
+source = "prologue"
+address = "0x00037D50"
+name = "func_00037D50"
+
+[[functions]]
+leaf = false
+size = 80
+source = "prologue"
+address = "0x00037D90"
+name = "func_00037D90"
+
+[[functions]]
+leaf = false
+size = 80
+source = "prologue"
+address = "0x00037DE0"
+name = "func_00037DE0"
+
+[[functions]]
+leaf = false
+size = 100
+source = "prologue"
+address = "0x00037E30"
+name = "func_00037E30"
+
+[[functions]]
+leaf = false
+size = 100
+source = "prologue"
+address = "0x00037E94"
+name = "func_00037E94"
+
+[[functions]]
+leaf = false
+size = 92
+source = "prologue"
+address = "0x00037EF8"
+name = "func_00037EF8"
+
+[[functions]]
+leaf = false
+size = 92
+source = "prologue"
+address = "0x00037F54"
+name = "func_00037F54"
+
+[[functions]]
+leaf = true
+size = 72
+source = "linear_sweep"
+address = "0x00037FB0"
+name = "func_00037FB0"
+
+[[functions]]
+leaf = true
+size = 72
+source = "linear_sweep"
+address = "0x00037FF8"
+name = "func_00037FF8"
+
+[[functions]]
+leaf = true
+size = 88
+source = "linear_sweep"
+address = "0x00038040"
+name = "func_00038040"
+
+[[functions]]
+leaf = true
+size = 64
+source = "linear_sweep"
+address = "0x00038098"
+name = "func_00038098"
+
+[[functions]]
+leaf = true
+size = 8
+source = "linear_sweep"
+address = "0x000380D8"
+name = "func_000380D8"
+
+[[functions]]
+leaf = true
+size = 48
+source = "linear_sweep"
+address = "0x000380E0"
+name = "func_000380E0"
+
+[[functions]]
+leaf = true
+size = 48
+source = "linear_sweep"
+address = "0x00038110"
+name = "func_00038110"
+
+[[functions]]
+leaf = true
+size = 48
+source = "linear_sweep"
+address = "0x00038140"
+name = "func_00038140"
+
+[[functions]]
+leaf = true
+size = 84
+source = "linear_sweep"
+address = "0x00038170"
+name = "func_00038170"
+
+[[functions]]
+leaf = true
+size = 84
+source = "linear_sweep"
+address = "0x000381C4"
+name = "func_000381C4"
+
+[[functions]]
+leaf = false
+size = 152
+source = "jal_target"
+address = "0x00038218"
+name = "func_00038218"
+
+[[functions]]
+leaf = true
+size = 112
+source = "linear_sweep"
+address = "0x000382B0"
+name = "func_000382B0"
+
+[[functions]]
+leaf = false
+size = 144
+source = "linear_sweep"
+address = "0x00038320"
+name = "func_00038320"
+
+[[functions]]
+leaf = false
+size = 248
+source = "prologue"
+address = "0x000383B0"
+name = "func_000383B0"
+
+[[functions]]
+leaf = true
+size = 96
+source = "linear_sweep"
+address = "0x000384A8"
+name = "func_000384A8"
+
+[[functions]]
+leaf = true
+size = 80
+source = "linear_sweep"
+address = "0x00038508"
+name = "func_00038508"
+
+[[functions]]
+leaf = true
+size = 68
+source = "linear_sweep"
+address = "0x00038558"
+name = "func_00038558"
+
+[[functions]]
+leaf = true
+size = 48
+source = "linear_sweep"
+address = "0x0003859C"
+name = "func_0003859C"
+
+[[functions]]
+leaf = true
+size = 20
+source = "linear_sweep"
+address = "0x000385CC"
+name = "func_000385CC"
+
+[[functions]]
+leaf = false
+size = 148
+source = "prologue"
+address = "0x000385E0"
+name = "func_000385E0"
+
+[[functions]]
+leaf = true
+size = 20
+source = "linear_sweep"
+address = "0x00038674"
+name = "func_00038674"
+
+[[functions]]
+leaf = true
+size = 48
+source = "linear_sweep"
+address = "0x00038688"
+name = "func_00038688"
+
+[[functions]]
+leaf = false
+size = 136
+source = "prologue"
+address = "0x000386B8"
+name = "func_000386B8"
+
+[[functions]]
+leaf = false
+size = 96
+source = "prologue"
+address = "0x00038740"
+name = "func_00038740"
+
+[[functions]]
+leaf = false
+size = 392
+source = "jal_target"
+address = "0x000387A0"
+name = "func_000387A0"
+
+[[functions]]
+leaf = false
+size = 200
+source = "prologue"
+address = "0x00038928"
+name = "func_00038928"
+
+[[functions]]
+leaf = false
+size = 168
+source = "prologue"
+address = "0x000389F0"
+name = "func_000389F0"
+
+[[functions]]
+leaf = false
+size = 216
+source = "prologue"
+address = "0x00038A98"
+name = "func_00038A98"
+
+[[functions]]
+leaf = false
+size = 184
+source = "prologue"
+address = "0x00038B70"
+name = "func_00038B70"
+
+[[functions]]
+leaf = false
+size = 228
+source = "prologue"
+address = "0x00038C28"
+name = "func_00038C28"
+
+[[functions]]
+leaf = false
+size = 196
+source = "prologue"
+address = "0x00038D0C"
+name = "func_00038D0C"
+
+[[functions]]
+leaf = true
+size = 20
+source = "linear_sweep"
+address = "0x00038DD0"
+name = "func_00038DD0"
+
+[[functions]]
+leaf = true
+size = 20
+source = "linear_sweep"
+address = "0x00038DE4"
+name = "func_00038DE4"
+
+[[functions]]
+leaf = false
+size = 228
+source = "prologue"
+address = "0x00038DF8"
+name = "func_00038DF8"
+
+[[functions]]
+leaf = false
+size = 196
+source = "prologue"
+address = "0x00038EDC"
+name = "func_00038EDC"
+
+[[functions]]
+leaf = false
+size = 244
+source = "prologue"
+address = "0x00038FA0"
+name = "func_00038FA0"
+
+[[functions]]
+leaf = false
+size = 144
+source = "prologue"
+address = "0x00039094"
+name = "func_00039094"
+
+[[functions]]
+leaf = false
+size = 164
+source = "prologue"
+address = "0x00039124"
+name = "func_00039124"
+
+[[functions]]
+leaf = false
+size = 196
+source = "prologue"
+address = "0x000391C8"
+name = "func_000391C8"
+
+[[functions]]
+leaf = false
+size = 244
+source = "prologue"
+address = "0x0003928C"
+name = "func_0003928C"
+
+[[functions]]
+leaf = false
+size = 180
+source = "prologue"
+address = "0x00039380"
+name = "func_00039380"
+
+[[functions]]
+leaf = true
+size = 72
+source = "linear_sweep"
+address = "0x00039434"
+name = "func_00039434"
+
+[[functions]]
+leaf = true
+size = 8
+source = "linear_sweep"
+address = "0x0003947C"
+name = "func_0003947C"
+
+[[functions]]
+leaf = true
+size = 32
+source = "linear_sweep"
+address = "0x00039484"
+name = "func_00039484"
+
+[[functions]]
+leaf = true
+size = 20
+source = "linear_sweep"
+address = "0x000394A4"
+name = "func_000394A4"
+
+[[functions]]
+leaf = false
+size = 344
+source = "prologue"
+address = "0x000394B8"
+name = "func_000394B8"
+
+[[functions]]
+leaf = true
+size = 124
+source = "linear_sweep"
+address = "0x00039610"
+name = "func_00039610"
+
+[[functions]]
+leaf = true
+size = 184
+source = "linear_sweep"
+address = "0x0003968C"
+name = "func_0003968C"
+
+[[functions]]
+leaf = true
+size = 60
+source = "linear_sweep"
+address = "0x00039744"
+name = "func_00039744"
+
+[[functions]]
+leaf = true
+size = 64
+source = "linear_sweep"
+address = "0x00039780"
+name = "func_00039780"
+
+[[functions]]
+leaf = true
+size = 56
+source = "linear_sweep"
+address = "0x000397C0"
+name = "func_000397C0"
+
+[[functions]]
+leaf = true
+size = 64
+source = "linear_sweep"
+address = "0x000397F8"
+name = "func_000397F8"
+
+[[functions]]
+leaf = true
+size = 28
+source = "linear_sweep"
+address = "0x00039838"
+name = "func_00039838"
+
+[[functions]]
+leaf = true
+size = 28
+source = "linear_sweep"
+address = "0x00039854"
+name = "func_00039854"
+
+[[functions]]
+leaf = true
+size = 24
+source = "linear_sweep"
+address = "0x00039870"
+name = "func_00039870"
+
+[[functions]]
+leaf = true
+size = 8
+source = "linear_sweep"
+address = "0x00039888"
+name = "func_00039888"
+
+[[functions]]
+leaf = true
+size = 20
+source = "linear_sweep"
+address = "0x00039890"
+name = "func_00039890"
+
+[[functions]]
+leaf = true
+size = 8
+source = "linear_sweep"
+address = "0x000398A4"
+name = "func_000398A4"
+
+[[functions]]
+leaf = true
+size = 48
+source = "linear_sweep"
+address = "0x000398AC"
+name = "func_000398AC"
+
+[[functions]]
+leaf = true
+size = 76
+source = "linear_sweep"
+address = "0x000398DC"
+name = "func_000398DC"
+
+[[functions]]
+leaf = true
+size = 8
+source = "linear_sweep"
+address = "0x00039928"
+name = "func_00039928"
+
+[[functions]]
+leaf = true
+size = 8
+source = "linear_sweep"
+address = "0x00039930"
+name = "func_00039930"
+
+[[functions]]
+leaf = false
+size = 144
+source = "prologue"
+address = "0x00039938"
+name = "func_00039938"
+
+[[functions]]
+leaf = false
+size = 92
+source = "prologue"
+address = "0x000399C8"
+name = "func_000399C8"
+
+[[functions]]
+leaf = true
+size = 44
+source = "linear_sweep"
+address = "0x00039A24"
+name = "func_00039A24"
+
+[[functions]]
+leaf = true
+size = 44
+source = "linear_sweep"
+address = "0x00039A50"
+name = "func_00039A50"
+
+[[functions]]
+leaf = true
+size = 12
+source = "linear_sweep"
+address = "0x00039A7C"
+name = "func_00039A7C"
+
+[[functions]]
+leaf = true
+size = 12
+source = "linear_sweep"
+address = "0x00039A88"
+name = "func_00039A88"
+
+[[functions]]
+leaf = true
+size = 12
+source = "linear_sweep"
+address = "0x00039A94"
+name = "func_00039A94"
+
+[[functions]]
+leaf = true
+size = 40
+source = "linear_sweep"
+address = "0x00039AA0"
+name = "func_00039AA0"
+
+[[functions]]
+leaf = true
+size = 40
+source = "linear_sweep"
+address = "0x00039AC8"
+name = "func_00039AC8"
+
+[[functions]]
+leaf = true
+size = 40
+source = "linear_sweep"
+address = "0x00039AF0"
+name = "func_00039AF0"
+
+[[functions]]
+leaf = false
+size = 264
+source = "prologue"
+address = "0x00039B18"
+name = "func_00039B18"
+
+[[functions]]
+leaf = false
+size = 260
+source = "prologue"
+address = "0x00039C20"
+name = "func_00039C20"
+
+[[functions]]
+leaf = false
+size = 396
+source = "prologue"
+address = "0x00039D24"
+name = "func_00039D24"
+
+[[functions]]
+leaf = false
+size = 336
+source = "prologue"
+address = "0x00039EB0"
+name = "func_00039EB0"
+
+[[functions]]
+leaf = false
+size = 196
+source = "prologue"
+address = "0x0003A000"
+name = "func_0003A000"
+
+[[functions]]
+leaf = false
+size = 192
+source = "prologue"
+address = "0x0003A0C4"
+name = "func_0003A0C4"
+
+[[functions]]
+leaf = false
+size = 216
+source = "prologue"
+address = "0x0003A184"
+name = "func_0003A184"
+
+[[functions]]
+leaf = false
+size = 340
+source = "prologue"
+address = "0x0003A25C"
+name = "func_0003A25C"
+
+[[functions]]
+leaf = false
+size = 196
+source = "prologue"
+address = "0x0003A3B0"
+name = "func_0003A3B0"
+
+[[functions]]
+leaf = true
+size = 156
+source = "linear_sweep"
+address = "0x0003A474"
+name = "func_0003A474"
+
+[[functions]]
+leaf = false
+size = 196
+source = "prologue"
+address = "0x0003A510"
+name = "func_0003A510"
+
+[[functions]]
+leaf = true
+size = 12
+source = "linear_sweep"
+address = "0x0003A5D4"
+name = "func_0003A5D4"
+
+[[functions]]
+leaf = true
+size = 44
+source = "linear_sweep"
+address = "0x0003A5E0"
+name = "func_0003A5E0"
+
+[[functions]]
+leaf = true
+size = 156
+source = "linear_sweep"
+address = "0x0003A60C"
+name = "func_0003A60C"
+
+[[functions]]
+leaf = true
+size = 208
+source = "jal_target"
+address = "0x0003A6A8"
+name = "func_0003A6A8"
+
+[[functions]]
+leaf = true
+size = 168
+source = "linear_sweep"
+address = "0x0003A778"
+name = "func_0003A778"
+
+[[functions]]
+leaf = false
+size = 64
+source = "prologue"
+address = "0x0003A820"
+name = "func_0003A820"
+
+[[functions]]
+leaf = true
+size = 156
+source = "linear_sweep"
+address = "0x0003A860"
+name = "func_0003A860"
+
+[[functions]]
+leaf = false
+size = 48
+source = "linear_sweep"
+address = "0x0003A8FC"
+name = "func_0003A8FC"
+
+[[functions]]
+leaf = true
+size = 188
+source = "linear_sweep"
+address = "0x0003A92C"
+name = "func_0003A92C"
+
+[[functions]]
+leaf = true
+size = 452
+source = "prologue"
+address = "0x0003A9E8"
+name = "func_0003A9E8"
+
+[[functions]]
+leaf = false
+size = 116
+source = "prologue"
+address = "0x0003ABAC"
+name = "func_0003ABAC"
+
+[[functions]]
+leaf = false
+size = 116
+source = "prologue"
+address = "0x0003AC20"
+name = "func_0003AC20"
+
+[[functions]]
+leaf = false
+size = 124
+source = "prologue"
+address = "0x0003AC94"
+name = "func_0003AC94"
+
+[[functions]]
+leaf = false
+size = 124
+source = "prologue"
+address = "0x0003AD10"
+name = "func_0003AD10"
+
+[[functions]]
+leaf = true
+size = 44
+source = "linear_sweep"
+address = "0x0003AD8C"
+name = "func_0003AD8C"
+
+[[functions]]
+leaf = true
+size = 36
+source = "linear_sweep"
+address = "0x0003ADB8"
+name = "func_0003ADB8"
+
+[[functions]]
+leaf = true
+size = 8
+source = "linear_sweep"
+address = "0x0003ADDC"
+name = "func_0003ADDC"
+
+[[functions]]
+leaf = true
+size = 92
+source = "linear_sweep"
+address = "0x0003ADE4"
+name = "func_0003ADE4"
+
+[[functions]]
+leaf = false
+size = 80
+source = "prologue"
+address = "0x0003AE40"
+name = "func_0003AE40"
+
+[[functions]]
+leaf = true
+size = 8
+source = "linear_sweep"
+address = "0x0003AE90"
+name = "func_0003AE90"
+
+[[functions]]
+leaf = true
+size = 8
+source = "linear_sweep"
+address = "0x0003AE98"
+name = "func_0003AE98"
+
+[[functions]]
+leaf = true
+size = 40
+source = "linear_sweep"
+address = "0x0003AEA0"
+name = "func_0003AEA0"
+
+[[functions]]
+leaf = true
+size = 8
+source = "linear_sweep"
+address = "0x0003AEC8"
+name = "func_0003AEC8"
+
+[[functions]]
+leaf = true
+size = 52
+source = "linear_sweep"
+address = "0x0003AED0"
+name = "func_0003AED0"
+
+[[functions]]
+leaf = true
+size = 16
+source = "linear_sweep"
+address = "0x0003AF04"
+name = "func_0003AF04"
+
+[[functions]]
+leaf = true
+size = 8
+source = "linear_sweep"
+address = "0x0003AF14"
+name = "func_0003AF14"
+
+[[functions]]
+leaf = true
+size = 8
+source = "linear_sweep"
+address = "0x0003AF1C"
+name = "func_0003AF1C"
+
+[[functions]]
+leaf = true
+size = 8
+source = "linear_sweep"
+address = "0x0003AF24"
+name = "func_0003AF24"
+
+[[functions]]
+leaf = true
+size = 8
+source = "linear_sweep"
+address = "0x0003AF2C"
+name = "func_0003AF2C"
+
+[[functions]]
+leaf = true
+size = 28
+source = "linear_sweep"
+address = "0x0003AF34"
+name = "func_0003AF34"
+
+[[functions]]
+leaf = true
+size = 8
+source = "linear_sweep"
+address = "0x0003AF50"
+name = "func_0003AF50"
+
+[[functions]]
+leaf = true
+size = 8
+source = "linear_sweep"
+address = "0x0003AF58"
+name = "func_0003AF58"
+
+[[functions]]
+leaf = true
+size = 8
+source = "linear_sweep"
+address = "0x0003AF60"
+name = "func_0003AF60"
+
+[[functions]]
+leaf = true
+size = 8
+source = "linear_sweep"
+address = "0x0003AF68"
+name = "func_0003AF68"
+
+[[functions]]
+leaf = true
+size = 48
+source = "linear_sweep"
+address = "0x0003AF70"
+name = "func_0003AF70"
+
+[[functions]]
+leaf = true
+size = 48
+source = "linear_sweep"
+address = "0x0003AFA0"
+name = "func_0003AFA0"
+
+[[functions]]
+leaf = true
+size = 64
+source = "linear_sweep"
+address = "0x0003AFD0"
+name = "func_0003AFD0"
+
+[[functions]]
+leaf = true
+size = 68
+source = "linear_sweep"
+address = "0x0003B010"
+name = "func_0003B010"
+
+[[functions]]
+leaf = true
+size = 68
+source = "linear_sweep"
+address = "0x0003B054"
+name = "func_0003B054"
+
+[[functions]]
+leaf = true
+size = 20
+source = "linear_sweep"
+address = "0x0003B098"
+name = "func_0003B098"
+
+[[functions]]
+leaf = true
+size = 24
+source = "linear_sweep"
+address = "0x0003B0AC"
+name = "func_0003B0AC"
+
+[[functions]]
+leaf = true
+size = 8
+source = "linear_sweep"
+address = "0x0003B0C4"
+name = "func_0003B0C4"
+
+[[functions]]
+leaf = false
+size = 96
+source = "prologue"
+address = "0x0003B0CC"
+name = "func_0003B0CC"
+
+[[functions]]
+leaf = true
+size = 8
+source = "linear_sweep"
+address = "0x0003B12C"
+name = "func_0003B12C"
+
+[[functions]]
+leaf = false
+size = 140
+source = "prologue"
+address = "0x0003B134"
+name = "func_0003B134"
+
+[[functions]]
+leaf = false
+size = 112
+source = "prologue"
+address = "0x0003B1C0"
+name = "func_0003B1C0"
+
+[[functions]]
+leaf = false
+size = 140
+source = "prologue"
+address = "0x0003B230"
+name = "func_0003B230"
+
+[[functions]]
+leaf = false
+size = 112
+source = "prologue"
+address = "0x0003B2BC"
+name = "func_0003B2BC"
+
+[[functions]]
+leaf = false
+size = 304
+source = "prologue"
+address = "0x0003B32C"
+name = "func_0003B32C"
+
+[[functions]]
+leaf = false
+size = 212
+source = "prologue"
+address = "0x0003B45C"
+name = "func_0003B45C"
+
+[[functions]]
+leaf = false
+size = 248
+source = "prologue"
+address = "0x0003B530"
+name = "func_0003B530"
+
+[[functions]]
+leaf = true
+size = 52
+source = "jal_target"
+address = "0x0003B628"
+name = "func_0003B628"
+
+[[functions]]
+leaf = true
+size = 52
+source = "linear_sweep"
+address = "0x0003B65C"
+name = "func_0003B65C"
+
+[[functions]]
+leaf = true
+size = 28
+source = "linear_sweep"
+address = "0x0003B690"
+name = "func_0003B690"
+
+[[functions]]
+leaf = true
+size = 48
+source = "linear_sweep"
+address = "0x0003B6AC"
+name = "func_0003B6AC"
+
+[[functions]]
+leaf = true
+size = 96
+source = "linear_sweep"
+address = "0x0003B6DC"
+name = "func_0003B6DC"
+
+[[functions]]
+leaf = false
+size = 192
+source = "prologue"
+address = "0x0003B73C"
+name = "func_0003B73C"
+
+[[functions]]
+leaf = true
+size = 44
+source = "linear_sweep"
+address = "0x0003B7FC"
+name = "func_0003B7FC"
+
+[[functions]]
+leaf = true
+size = 52
+source = "linear_sweep"
+address = "0x0003B828"
+name = "func_0003B828"
+
+[[functions]]
+leaf = true
+size = 52
+source = "linear_sweep"
+address = "0x0003B85C"
+name = "func_0003B85C"
+
+[[functions]]
+leaf = true
+size = 40
+source = "linear_sweep"
+address = "0x0003B890"
+name = "func_0003B890"
+
+[[functions]]
+leaf = false
+size = 376
+source = "prologue"
+address = "0x0003B8B8"
+name = "func_0003B8B8"
+
+[[functions]]
+leaf = true
+size = 20
+source = "linear_sweep"
+address = "0x0003BA30"
+name = "func_0003BA30"
+
+[[functions]]
+leaf = true
+size = 32
+source = "linear_sweep"
+address = "0x0003BA44"
+name = "func_0003BA44"
+
+[[functions]]
+leaf = true
+size = 24
+source = "linear_sweep"
+address = "0x0003BA64"
+name = "func_0003BA64"
+
+[[functions]]
+leaf = true
+size = 40
+source = "linear_sweep"
+address = "0x0003BA7C"
+name = "func_0003BA7C"
+
+[[functions]]
+leaf = true
+size = 164
+source = "linear_sweep"
+address = "0x0003BAA4"
+name = "func_0003BAA4"
+
+[[functions]]
+leaf = true
+size = 64
+source = "linear_sweep"
+address = "0x0003BB48"
+name = "func_0003BB48"
+
+[[functions]]
+leaf = true
+size = 56
+source = "linear_sweep"
+address = "0x0003BB88"
+name = "func_0003BB88"
+
+[[functions]]
+leaf = true
+size = 116
+source = "linear_sweep"
+address = "0x0003BBC0"
+name = "func_0003BBC0"
+
+[[functions]]
+leaf = true
+size = 88
+source = "linear_sweep"
+address = "0x0003BC34"
+name = "func_0003BC34"
+
+[[functions]]
+leaf = true
+size = 8
+source = "linear_sweep"
+address = "0x0003BC8C"
+name = "func_0003BC8C"
+
+[[functions]]
+leaf = true
+size = 92
+source = "linear_sweep"
+address = "0x0003BC94"
+name = "func_0003BC94"
+
+[[functions]]
+leaf = true
+size = 244
+source = "linear_sweep"
+address = "0x0003BCF0"
+name = "func_0003BCF0"
+
+[[functions]]
+leaf = true
+size = 40
+source = "linear_sweep"
+address = "0x0003BDE4"
+name = "func_0003BDE4"
+
+[[functions]]
+leaf = true
+size = 28
+source = "linear_sweep"
+address = "0x0003BE0C"
+name = "func_0003BE0C"
+
+[[functions]]
+leaf = true
+size = 28
+source = "linear_sweep"
+address = "0x0003BE28"
+name = "func_0003BE28"
+
+[[functions]]
+leaf = true
+size = 28
+source = "linear_sweep"
+address = "0x0003BE44"
+name = "func_0003BE44"
+
+[[functions]]
+leaf = true
+size = 140
+source = "linear_sweep"
+address = "0x0003BE60"
+name = "func_0003BE60"
+
+[[functions]]
+leaf = true
+size = 8
+source = "linear_sweep"
+address = "0x0003BEEC"
+name = "func_0003BEEC"
+
+[[functions]]
+leaf = true
+size = 16
+source = "linear_sweep"
+address = "0x0003BEF4"
+name = "func_0003BEF4"
+
+[[functions]]
+leaf = true
+size = 8
+source = "linear_sweep"
+address = "0x0003BF04"
+name = "func_0003BF04"
+
+[[functions]]
+leaf = true
+size = 28
+source = "linear_sweep"
+address = "0x0003BF0C"
+name = "func_0003BF0C"
+
+[[functions]]
+leaf = true
+size = 16
+source = "linear_sweep"
+address = "0x0003BF28"
+name = "func_0003BF28"
+
+[[functions]]
+leaf = true
+size = 20
+source = "linear_sweep"
+address = "0x0003BF38"
+name = "func_0003BF38"
+
+[[functions]]
+leaf = true
+size = 8
+source = "linear_sweep"
+address = "0x0003BF4C"
+name = "func_0003BF4C"
+
+[[functions]]
+leaf = true
+size = 16
+source = "linear_sweep"
+address = "0x0003BF54"
+name = "func_0003BF54"
+
+[[functions]]
+leaf = true
+size = 24
+source = "linear_sweep"
+address = "0x0003BF64"
+name = "func_0003BF64"
+
+[[functions]]
+leaf = false
+size = 120
+source = "prologue"
+address = "0x0003BF7C"
+name = "func_0003BF7C"
+
+[[functions]]
+leaf = false
+size = 132
+source = "jal_target"
+address = "0x0003BFF4"
+name = "func_0003BFF4"
+
+[[functions]]
+leaf = false
+size = 64
+source = "prologue"
+address = "0x0003C078"
+name = "func_0003C078"
+
+[[functions]]
+leaf = false
+size = 68
+source = "prologue"
+address = "0x0003C0B8"
+name = "func_0003C0B8"
+
+[[functions]]
+leaf = true
+size = 172
+source = "linear_sweep"
+address = "0x0003C0FC"
+name = "func_0003C0FC"
+
+[[functions]]
+leaf = true
+size = 168
+source = "linear_sweep"
+address = "0x0003C1A8"
+name = "func_0003C1A8"
+
+[[functions]]
+leaf = false
+size = 64
+source = "prologue"
+address = "0x0003C250"
+name = "func_0003C250"
+
+[[functions]]
+leaf = false
+size = 68
+source = "prologue"
+address = "0x0003C290"
+name = "func_0003C290"
+
+[[functions]]
+leaf = true
+size = 176
+source = "linear_sweep"
+address = "0x0003C2D4"
+name = "func_0003C2D4"
+
+[[functions]]
+leaf = true
+size = 180
+source = "linear_sweep"
+address = "0x0003C384"
+name = "func_0003C384"
+
+[[functions]]
+leaf = true
+size = 40
+source = "linear_sweep"
+address = "0x0003C438"
+name = "func_0003C438"
+
+[[functions]]
+leaf = true
+size = 48
+source = "linear_sweep"
+address = "0x0003C460"
+name = "func_0003C460"
+
+[[functions]]
+leaf = true
+size = 40
+source = "linear_sweep"
+address = "0x0003C490"
+name = "func_0003C490"
+
+[[functions]]
+leaf = false
+size = 64
+source = "prologue"
+address = "0x0003C4B8"
+name = "func_0003C4B8"
+
+[[functions]]
+leaf = true
+size = 40
+source = "linear_sweep"
+address = "0x0003C4F8"
+name = "func_0003C4F8"
+
+[[functions]]
+leaf = false
+size = 68
+source = "prologue"
+address = "0x0003C520"
+name = "func_0003C520"
+
+[[functions]]
+leaf = false
+size = 912
+source = "jal_target"
+address = "0x0003C564"
+name = "func_0003C564"
+
+[[functions]]
+leaf = false
+size = 4976
+source = "jal_target"
+address = "0x0003C8F4"
+name = "func_0003C8F4"
+
+[[functions]]
+leaf = false
+size = 36
+source = "prologue"
+address = "0x0003DC64"
+name = "func_0003DC64"
+
+[[functions]]
+leaf = false
+size = 64
+source = "prologue"
+address = "0x0003DC88"
+name = "func_0003DC88"
+
+[[functions]]
+leaf = false
+size = 40
+source = "prologue"
+address = "0x0003DCC8"
+name = "func_0003DCC8"
+
+[[functions]]
+leaf = false
+size = 68
+source = "prologue"
+address = "0x0003DCF0"
+name = "func_0003DCF0"
+
+[[functions]]
+leaf = false
+size = 44
+source = "linear_sweep"
+address = "0x0003DD34"
+name = "func_0003DD34"
+
+[[functions]]
+leaf = false
+size = 68
+source = "prologue"
+address = "0x0003DD60"
+name = "func_0003DD60"
+
+[[functions]]
+leaf = false
+size = 68
+source = "prologue"
+address = "0x0003DDA4"
+name = "func_0003DDA4"
+
+[[functions]]
+leaf = false
+size = 44
+source = "linear_sweep"
+address = "0x0003DDE8"
+name = "func_0003DDE8"
+
+[[functions]]
+leaf = false
+size = 68
+source = "prologue"
+address = "0x0003DE14"
+name = "func_0003DE14"
+
+[[functions]]
+leaf = false
+size = 64
+source = "prologue"
+address = "0x0003DE58"
+name = "func_0003DE58"
+
+[[functions]]
+leaf = false
+size = 40
+source = "prologue"
+address = "0x0003DE98"
+name = "func_0003DE98"
+
+[[functions]]
+leaf = false
+size = 68
+source = "prologue"
+address = "0x0003DEC0"
+name = "func_0003DEC0"
+
+[[functions]]
+leaf = false
+size = 68
+source = "prologue"
+address = "0x0003DF04"
+name = "func_0003DF04"
+
+[[functions]]
+leaf = false
+size = 44
+source = "linear_sweep"
+address = "0x0003DF48"
+name = "func_0003DF48"
+
+[[functions]]
+leaf = false
+size = 68
+source = "prologue"
+address = "0x0003DF74"
+name = "func_0003DF74"
+
+[[functions]]
+leaf = false
+size = 68
+source = "prologue"
+address = "0x0003DFB8"
+name = "func_0003DFB8"
+
+[[functions]]
+leaf = false
+size = 44
+source = "linear_sweep"
+address = "0x0003DFFC"
+name = "func_0003DFFC"
+
+[[functions]]
+leaf = false
+size = 68
+source = "prologue"
+address = "0x0003E028"
+name = "func_0003E028"
+
+[[functions]]
+leaf = false
+size = 68
+source = "prologue"
+address = "0x0003E06C"
+name = "func_0003E06C"
+
+[[functions]]
+leaf = false
+size = 44
+source = "linear_sweep"
+address = "0x0003E0B0"
+name = "func_0003E0B0"
+
+[[functions]]
+leaf = false
+size = 68
+source = "prologue"
+address = "0x0003E0DC"
+name = "func_0003E0DC"
+
+[[functions]]
+leaf = false
+size = 64
+source = "prologue"
+address = "0x0003E120"
+name = "func_0003E120"
+
+[[functions]]
+leaf = false
+size = 40
+source = "prologue"
+address = "0x0003E160"
+name = "func_0003E160"
+
+[[functions]]
+leaf = false
+size = 68
+source = "prologue"
+address = "0x0003E188"
+name = "func_0003E188"
+
+[[functions]]
+leaf = true
+size = 104
+source = "linear_sweep"
+address = "0x0003E1CC"
+name = "func_0003E1CC"
+
+[[functions]]
+leaf = true
+size = 124
+source = "jal_target"
+address = "0x0003E234"
+name = "func_0003E234"
+
+[[functions]]
+leaf = false
+size = 104
+source = "prologue"
+address = "0x0003E2B0"
+name = "func_0003E2B0"
+
+[[functions]]
+leaf = false
+size = 108
+source = "prologue"
+address = "0x0003E318"
+name = "func_0003E318"
+
+[[functions]]
+leaf = false
+size = 108
+source = "prologue"
+address = "0x0003E384"
+name = "func_0003E384"
+
+[[functions]]
+leaf = false
+size = 108
+source = "prologue"
+address = "0x0003E3F0"
+name = "func_0003E3F0"
+
+[[functions]]
+leaf = true
+size = 116
+source = "jal_target"
+address = "0x0003E45C"
+name = "func_0003E45C"
+
+[[functions]]
+leaf = true
+size = 140
+source = "jal_target"
+address = "0x0003E4D0"
+name = "func_0003E4D0"
+
+[[functions]]
+leaf = false
+size = 40
+source = "linear_sweep"
+address = "0x0003E55C"
+name = "func_0003E55C"
+
+[[functions]]
+leaf = false
+size = 40
+source = "linear_sweep"
+address = "0x0003E584"
+name = "func_0003E584"
+
+[[functions]]
+leaf = false
+size = 40
+source = "linear_sweep"
+address = "0x0003E5AC"
+name = "func_0003E5AC"
+
+[[functions]]
+leaf = false
+size = 40
+source = "linear_sweep"
+address = "0x0003E5D4"
+name = "func_0003E5D4"
+
+[[functions]]
+leaf = false
+size = 400
+source = "prologue"
+address = "0x0003E5FC"
+name = "func_0003E5FC"
+
+[[functions]]
+leaf = true
+size = 20
+source = "linear_sweep"
+address = "0x0003E78C"
+name = "func_0003E78C"
+
+[[functions]]
+leaf = true
+size = 20
+source = "linear_sweep"
+address = "0x0003E7A0"
+name = "func_0003E7A0"
+
+[[functions]]
+leaf = true
+size = 36
+source = "linear_sweep"
+address = "0x0003E7B4"
+name = "func_0003E7B4"
+
+[[functions]]
+leaf = true
+size = 24
+source = "linear_sweep"
+address = "0x0003E7D8"
+name = "func_0003E7D8"
+
+[[functions]]
+leaf = true
+size = 36
+source = "linear_sweep"
+address = "0x0003E7F0"
+name = "func_0003E7F0"
+
+[[functions]]
+leaf = true
+size = 76
+source = "linear_sweep"
+address = "0x0003E814"
+name = "func_0003E814"
+
+[[functions]]
+leaf = true
+size = 36
+source = "linear_sweep"
+address = "0x0003E860"
+name = "func_0003E860"
+
+[[functions]]
+leaf = true
+size = 44
+source = "linear_sweep"
+address = "0x0003E884"
+name = "func_0003E884"
+
+[[functions]]
+leaf = true
+size = 40
+source = "jal_target"
+address = "0x0003E8B0"
+name = "func_0003E8B0"
+
+[[functions]]
+leaf = true
+size = 32
+source = "linear_sweep"
+address = "0x0003E8D8"
+name = "func_0003E8D8"
+
+[[functions]]
+leaf = true
+size = 40
+source = "linear_sweep"
+address = "0x0003E8F8"
+name = "func_0003E8F8"
+
+[[functions]]
+leaf = false
+size = 68
+source = "prologue"
+address = "0x0003E920"
+name = "func_0003E920"
+
+[[functions]]
+leaf = true
+size = 44
+source = "linear_sweep"
+address = "0x0003E964"
+name = "func_0003E964"
+
+[[functions]]
+leaf = true
+size = 36
+source = "linear_sweep"
+address = "0x0003E990"
+name = "func_0003E990"
+
+[[functions]]
+leaf = true
+size = 20
+source = "linear_sweep"
+address = "0x0003E9B4"
+name = "func_0003E9B4"
+
+[[functions]]
+leaf = true
+size = 20
+source = "linear_sweep"
+address = "0x0003E9C8"
+name = "func_0003E9C8"
+
+[[functions]]
+leaf = true
+size = 32
+source = "linear_sweep"
+address = "0x0003E9DC"
+name = "func_0003E9DC"
+
+[[functions]]
+leaf = true
+size = 40
+source = "linear_sweep"
+address = "0x0003E9FC"
+name = "func_0003E9FC"
+
+[[functions]]
+leaf = true
+size = 28
+source = "linear_sweep"
+address = "0x0003EA24"
+name = "func_0003EA24"
+
+[[functions]]
+leaf = true
+size = 168
+source = "linear_sweep"
+address = "0x0003EA40"
+name = "func_0003EA40"
+
+[[functions]]
+leaf = true
+size = 144
+source = "linear_sweep"
+address = "0x0003EAE8"
+name = "func_0003EAE8"
+
+[[functions]]
+leaf = true
+size = 44
+source = "linear_sweep"
+address = "0x0003EB78"
+name = "func_0003EB78"
+
+[[functions]]
+leaf = true
+size = 44
+source = "linear_sweep"
+address = "0x0003EBA4"
+name = "func_0003EBA4"
+
+[[functions]]
+leaf = true
+size = 44
+source = "linear_sweep"
+address = "0x0003EBD0"
+name = "func_0003EBD0"
+
+[[functions]]
+leaf = false
+size = 64
+source = "prologue"
+address = "0x0003EBFC"
+name = "func_0003EBFC"
+
+[[functions]]
+leaf = false
+size = 72
+source = "prologue"
+address = "0x0003EC3C"
+name = "func_0003EC3C"
+
+[[functions]]
+leaf = true
+size = 36
+source = "linear_sweep"
+address = "0x0003EC84"
+name = "func_0003EC84"
+
+[[functions]]
+leaf = true
+size = 36
+source = "linear_sweep"
+address = "0x0003ECA8"
+name = "func_0003ECA8"
+
+[[functions]]
+leaf = true
+size = 40
+source = "linear_sweep"
+address = "0x0003ECCC"
+name = "func_0003ECCC"
+
+[[functions]]
+leaf = true
+size = 48
+source = "linear_sweep"
+address = "0x0003ECF4"
+name = "func_0003ECF4"
+
+[[functions]]
+leaf = true
+size = 52
+source = "linear_sweep"
+address = "0x0003ED24"
+name = "func_0003ED24"
+
+[[functions]]
+leaf = true
+size = 52
+source = "linear_sweep"
+address = "0x0003ED58"
+name = "func_0003ED58"
+
+[[functions]]
+leaf = true
+size = 48
+source = "linear_sweep"
+address = "0x0003ED8C"
+name = "func_0003ED8C"
+
+[[functions]]
+leaf = true
+size = 176
+source = "linear_sweep"
+address = "0x0003EDBC"
+name = "func_0003EDBC"
+
+[[functions]]
+leaf = true
+size = 28
+source = "linear_sweep"
+address = "0x0003EE6C"
+name = "func_0003EE6C"
+
+[[functions]]
+leaf = true
+size = 44
+source = "linear_sweep"
+address = "0x0003EE88"
+name = "func_0003EE88"
+
+[[functions]]
+leaf = true
+size = 44
+source = "linear_sweep"
+address = "0x0003EEB4"
+name = "func_0003EEB4"
+
+[[functions]]
+leaf = true
+size = 44
+source = "linear_sweep"
+address = "0x0003EEE0"
+name = "func_0003EEE0"
+
+[[functions]]
+leaf = true
+size = 44
+source = "linear_sweep"
+address = "0x0003EF0C"
+name = "func_0003EF0C"
+
+[[functions]]
+leaf = true
+size = 44
+source = "linear_sweep"
+address = "0x0003EF38"
+name = "func_0003EF38"
+
+[[functions]]
+leaf = true
+size = 52
+source = "linear_sweep"
+address = "0x0003EF64"
+name = "func_0003EF64"
+
+[[functions]]
+leaf = true
+size = 20
+source = "linear_sweep"
+address = "0x0003EF98"
+name = "func_0003EF98"
+
+[[functions]]
+leaf = true
+size = 32
+source = "linear_sweep"
+address = "0x0003EFAC"
+name = "func_0003EFAC"
+
+[[functions]]
+leaf = true
+size = 20
+source = "linear_sweep"
+address = "0x0003EFCC"
+name = "func_0003EFCC"
+
+[[functions]]
+leaf = true
+size = 56
+source = "linear_sweep"
+address = "0x0003EFE0"
+name = "func_0003EFE0"
+
+[[functions]]
+leaf = true
+size = 68
+source = "linear_sweep"
+address = "0x0003F018"
+name = "func_0003F018"
+
+[[functions]]
+leaf = true
+size = 56
+source = "linear_sweep"
+address = "0x0003F05C"
+name = "func_0003F05C"
+
+[[functions]]
+leaf = true
+size = 56
+source = "linear_sweep"
+address = "0x0003F094"
+name = "func_0003F094"
+
+[[functions]]
+leaf = true
+size = 68
+source = "linear_sweep"
+address = "0x0003F0CC"
+name = "func_0003F0CC"
+
+[[functions]]
+leaf = true
+size = 40
+source = "linear_sweep"
+address = "0x0003F110"
+name = "func_0003F110"
+
+[[functions]]
+leaf = true
+size = 388
+source = "linear_sweep"
+address = "0x0003F138"
+name = "func_0003F138"
+
+[[functions]]
+leaf = true
+size = 388
+source = "linear_sweep"
+address = "0x0003F2BC"
+name = "func_0003F2BC"
+
+[[functions]]
+leaf = true
+size = 8
+source = "linear_sweep"
+address = "0x0003F440"
+name = "func_0003F440"
+
+[[functions]]
+leaf = true
+size = 8
+source = "linear_sweep"
+address = "0x0003F448"
+name = "func_0003F448"
+
+[[functions]]
+leaf = true
+size = 8
+source = "linear_sweep"
+address = "0x0003F450"
+name = "func_0003F450"
+
+[[functions]]
+leaf = true
+size = 8
+source = "linear_sweep"
+address = "0x0003F458"
+name = "func_0003F458"
+
+[[functions]]
+leaf = false
+size = 344
+source = "prologue"
+address = "0x0003F460"
+name = "func_0003F460"
+
+[[functions]]
+leaf = false
+size = 552
+source = "prologue"
+address = "0x0003F5B8"
+name = "func_0003F5B8"
+
+[[functions]]
+leaf = true
+size = 8
+source = "linear_sweep"
+address = "0x0003F7E0"
+name = "func_0003F7E0"
+
+[[functions]]
+leaf = true
+size = 8
+source = "linear_sweep"
+address = "0x0003F7E8"
+name = "func_0003F7E8"
+
+[[functions]]
+leaf = true
+size = 8
+source = "linear_sweep"
+address = "0x0003F7F0"
+name = "func_0003F7F0"
+
+[[functions]]
+leaf = true
+size = 8
+source = "linear_sweep"
+address = "0x0003F7F8"
+name = "func_0003F7F8"
+
+[[functions]]
+leaf = true
+size = 52
+source = "linear_sweep"
+address = "0x0003F800"
+name = "func_0003F800"
+
+[[functions]]
+leaf = true
+size = 36
+source = "linear_sweep"
+address = "0x0003F834"
+name = "func_0003F834"
+
+[[functions]]
+leaf = true
+size = 8
+source = "linear_sweep"
+address = "0x0003F858"
+name = "func_0003F858"
+
+[[functions]]
+leaf = true
+size = 84
+source = "linear_sweep"
+address = "0x0003F860"
+name = "func_0003F860"
+
+[[functions]]
+leaf = true
+size = 44
+source = "linear_sweep"
+address = "0x0003F8B4"
+name = "func_0003F8B4"
+
+[[functions]]
+leaf = false
+size = 92
+source = "prologue"
+address = "0x0003F8E0"
+name = "func_0003F8E0"
+
+[[functions]]
+leaf = true
+size = 92
+source = "linear_sweep"
+address = "0x0003F93C"
+name = "func_0003F93C"
+
+[[functions]]
+leaf = false
+size = 132
+source = "prologue"
+address = "0x0003F998"
+name = "func_0003F998"
+
+[[functions]]
+leaf = true
+size = 100
+source = "linear_sweep"
+address = "0x0003FA1C"
+name = "func_0003FA1C"
+
+[[functions]]
+leaf = true
+size = 124
+source = "linear_sweep"
+address = "0x0003FA80"
+name = "func_0003FA80"
+
+[[functions]]
+leaf = true
+size = 136
+source = "linear_sweep"
+address = "0x0003FAFC"
+name = "func_0003FAFC"
+
+[[functions]]
+leaf = true
+size = 128
+source = "linear_sweep"
+address = "0x0003FB84"
+name = "func_0003FB84"
+
+[[functions]]
+leaf = true
+size = 8
+source = "linear_sweep"
+address = "0x0003FC04"
+name = "func_0003FC04"
+
+[[functions]]
+leaf = true
+size = 236
+source = "linear_sweep"
+address = "0x0003FC0C"
+name = "func_0003FC0C"
+
+[[functions]]
+leaf = true
+size = 24
+source = "linear_sweep"
+address = "0x0003FCF8"
+name = "func_0003FCF8"
+
+[[functions]]
+leaf = false
+size = 204
+source = "prologue"
+address = "0x0003FD10"
+name = "func_0003FD10"
+
+[[functions]]
+leaf = true
+size = 100
+source = "linear_sweep"
+address = "0x0003FDDC"
+name = "func_0003FDDC"
+
+[[functions]]
+leaf = true
+size = 20
+source = "linear_sweep"
+address = "0x0003FE40"
+name = "func_0003FE40"
+
+[[functions]]
+leaf = true
+size = 28
+source = "linear_sweep"
+address = "0x0003FE54"
+name = "func_0003FE54"
+
+[[functions]]
+leaf = true
+size = 28
+source = "linear_sweep"
+address = "0x0003FE70"
+name = "func_0003FE70"
+
+[[functions]]
+leaf = true
+size = 28
+source = "linear_sweep"
+address = "0x0003FE8C"
+name = "func_0003FE8C"
+
+[[functions]]
+leaf = true
+size = 20
+source = "linear_sweep"
+address = "0x0003FEA8"
+name = "func_0003FEA8"
+
+[[functions]]
+leaf = true
+size = 20
+source = "linear_sweep"
+address = "0x0003FEBC"
+name = "func_0003FEBC"
+
+[[functions]]
+leaf = true
+size = 72
+source = "linear_sweep"
+address = "0x0003FED0"
+name = "func_0003FED0"
+
+[[functions]]
+leaf = true
+size = 116
+source = "linear_sweep"
+address = "0x0003FF18"
+name = "func_0003FF18"
+
+[[functions]]
+leaf = false
+size = 40
+source = "linear_sweep"
+address = "0x0003FF8C"
+name = "func_0003FF8C"
+
+[[functions]]
+leaf = false
+size = 40
+source = "linear_sweep"
+address = "0x0003FFB4"
+name = "func_0003FFB4"
+
+[[functions]]
+leaf = true
+size = 20
+source = "linear_sweep"
+address = "0x0003FFDC"
+name = "func_0003FFDC"
+
+[[functions]]
+leaf = true
+size = 20
+source = "linear_sweep"
+address = "0x0003FFF0"
+name = "func_0003FFF0"
+
+[[functions]]
+leaf = true
+size = 20
+source = "linear_sweep"
+address = "0x00040004"
+name = "func_00040004"
+
+[[functions]]
+leaf = true
+size = 28
+source = "linear_sweep"
+address = "0x00040018"
+name = "func_00040018"
+
+[[functions]]
+leaf = true
+size = 20
+source = "linear_sweep"
+address = "0x00040034"
+name = "func_00040034"
+
+[[functions]]
+leaf = true
+size = 28
+source = "linear_sweep"
+address = "0x00040048"
+name = "func_00040048"
+
+[[functions]]
+leaf = true
+size = 32
+source = "linear_sweep"
+address = "0x00040064"
+name = "func_00040064"
+
+[[functions]]
+leaf = true
+size = 20
+source = "linear_sweep"
+address = "0x00040084"
+name = "func_00040084"
+
+[[functions]]
+leaf = true
+size = 8
+source = "linear_sweep"
+address = "0x00040098"
+name = "func_00040098"
+
+[[functions]]
+leaf = true
+size = 204
+source = "jal_target"
+address = "0x000400A0"
+name = "func_000400A0"
+
+[[functions]]
+leaf = false
+size = 44
+source = "prologue"
+address = "0x0004016C"
+name = "func_0004016C"
+
+[[functions]]
+leaf = false
+size = 80
+source = "prologue"
+address = "0x00040198"
+name = "func_00040198"
+
+[[functions]]
+leaf = false
+size = 44
+source = "prologue"
+address = "0x000401E8"
+name = "func_000401E8"
+
+[[functions]]
+leaf = false
+size = 80
+source = "prologue"
+address = "0x00040214"
+name = "func_00040214"
+
+[[functions]]
+leaf = true
+size = 84
+source = "linear_sweep"
+address = "0x00040264"
+name = "func_00040264"
+
+[[functions]]
+leaf = false
+size = 80
+source = "prologue"
+address = "0x000402B8"
+name = "func_000402B8"
+
+[[functions]]
+leaf = false
+size = 52
+source = "prologue"
+address = "0x00040308"
+name = "func_00040308"
+
+[[functions]]
+leaf = true
+size = 48
+source = "linear_sweep"
+address = "0x0004033C"
+name = "func_0004033C"
+
+[[functions]]
+leaf = true
+size = 48
+source = "linear_sweep"
+address = "0x0004036C"
+name = "func_0004036C"
+
+[[functions]]
+leaf = true
+size = 128
+source = "linear_sweep"
+address = "0x0004039C"
+name = "func_0004039C"
+
+[[functions]]
+leaf = false
+size = 88
+source = "prologue"
+address = "0x0004041C"
+name = "func_0004041C"
+
+[[functions]]
+leaf = false
+size = 380
+source = "prologue"
+address = "0x00040474"
+name = "func_00040474"
+
+[[functions]]
+leaf = false
+size = 212
+source = "prologue"
+address = "0x000405F0"
+name = "func_000405F0"
+
+[[functions]]
+leaf = true
+size = 24
+source = "jal_target"
+address = "0x000406C4"
+name = "func_000406C4"
+
+[[functions]]
+leaf = false
+size = 120
+source = "jal_target"
+address = "0x000406DC"
+name = "func_000406DC"
+
+[[functions]]
+leaf = false
+size = 128
+source = "prologue"
+address = "0x00040754"
+name = "func_00040754"
+
+[[functions]]
+leaf = false
+size = 136
+source = "prologue"
+address = "0x000407D4"
+name = "func_000407D4"
+
+[[functions]]
+leaf = false
+size = 100
+source = "prologue"
+address = "0x0004085C"
+name = "func_0004085C"
+
+[[functions]]
+leaf = false
+size = 108
+source = "prologue"
+address = "0x000408C0"
+name = "func_000408C0"
+
+[[functions]]
+leaf = false
+size = 116
+source = "prologue"
+address = "0x0004092C"
+name = "func_0004092C"
+
+[[functions]]
+leaf = false
+size = 124
+source = "prologue"
+address = "0x000409A0"
+name = "func_000409A0"
+
+[[functions]]
+leaf = true
+size = 72
+source = "linear_sweep"
+address = "0x00040A1C"
+name = "func_00040A1C"
+
+[[functions]]
+leaf = false
+size = 128
+source = "prologue"
+address = "0x00040A64"
+name = "func_00040A64"
+
+[[functions]]
+leaf = false
+size = 616
+source = "prologue"
+address = "0x00040AE4"
+name = "func_00040AE4"
+
+[[functions]]
+leaf = true
+size = 28
+source = "linear_sweep"
+address = "0x00040D4C"
+name = "func_00040D4C"
+
+[[functions]]
+leaf = false
+size = 60
+source = "prologue"
+address = "0x00040D68"
+name = "func_00040D68"
+
+[[functions]]
+leaf = true
+size = 44
+source = "linear_sweep"
+address = "0x00040DA4"
+name = "func_00040DA4"
+
+[[functions]]
+leaf = true
+size = 64
+source = "linear_sweep"
+address = "0x00040DD0"
+name = "func_00040DD0"
+
+[[functions]]
+leaf = true
+size = 56
+source = "linear_sweep"
+address = "0x00040E10"
+name = "func_00040E10"
+
+[[functions]]
+leaf = true
+size = 56
+source = "linear_sweep"
+address = "0x00040E48"
+name = "func_00040E48"
+
+[[functions]]
+leaf = true
+size = 76
+source = "linear_sweep"
+address = "0x00040E80"
+name = "func_00040E80"
+
+[[functions]]
+leaf = true
+size = 108
+source = "linear_sweep"
+address = "0x00040ECC"
+name = "func_00040ECC"
+
+[[functions]]
+leaf = true
+size = 56
+source = "linear_sweep"
+address = "0x00040F38"
+name = "func_00040F38"
+
+[[functions]]
+leaf = true
+size = 56
+source = "linear_sweep"
+address = "0x00040F70"
+name = "func_00040F70"
+
+[[functions]]
+leaf = true
+size = 56
+source = "linear_sweep"
+address = "0x00040FA8"
+name = "func_00040FA8"
+
+[[functions]]
+leaf = true
+size = 56
+source = "linear_sweep"
+address = "0x00040FE0"
+name = "func_00040FE0"
+
+[[functions]]
+leaf = true
+size = 104
+source = "linear_sweep"
+address = "0x00041018"
+name = "func_00041018"
+
+[[functions]]
+leaf = true
+size = 96
+source = "linear_sweep"
+address = "0x00041080"
+name = "func_00041080"
+
+[[functions]]
+leaf = true
+size = 56
+source = "linear_sweep"
+address = "0x000410E0"
+name = "func_000410E0"
+
+[[functions]]
+leaf = true
+size = 104
+source = "linear_sweep"
+address = "0x00041118"
+name = "func_00041118"
+
+[[functions]]
+leaf = false
+size = 172
+source = "prologue"
+address = "0x00041180"
+name = "func_00041180"
+
+[[functions]]
+leaf = false
+size = 268
+source = "prologue"
+address = "0x0004122C"
+name = "func_0004122C"
+
+[[functions]]
+leaf = true
+size = 20
+source = "linear_sweep"
+address = "0x00041338"
+name = "func_00041338"
+
+[[functions]]
+leaf = false
+size = 64
+source = "prologue"
+address = "0x0004134C"
+name = "func_0004134C"
+
+[[functions]]
+leaf = false
+size = 64
+source = "prologue"
+address = "0x0004138C"
+name = "func_0004138C"
+
+[[functions]]
+leaf = false
+size = 152
+source = "prologue"
+address = "0x000413CC"
+name = "func_000413CC"
+
+[[functions]]
+leaf = false
+size = 132
+source = "prologue"
+address = "0x00041464"
+name = "func_00041464"
+
+[[functions]]
+leaf = false
+size = 92
+source = "prologue"
+address = "0x000414E8"
+name = "func_000414E8"
+
+[[functions]]
+leaf = false
+size = 176
+source = "prologue"
+address = "0x00041544"
+name = "func_00041544"
+
+[[functions]]
+leaf = false
+size = 268
+source = "prologue"
+address = "0x000415F4"
+name = "func_000415F4"
+
+[[functions]]
+leaf = true
+size = 24
+source = "linear_sweep"
+address = "0x00041700"
+name = "func_00041700"
+
+[[functions]]
+leaf = false
+size = 64
+source = "prologue"
+address = "0x00041718"
+name = "func_00041718"
+
+[[functions]]
+leaf = false
+size = 64
+source = "prologue"
+address = "0x00041758"
+name = "func_00041758"
+
+[[functions]]
+leaf = false
+size = 168
+source = "prologue"
+address = "0x00041798"
+name = "func_00041798"
+
+[[functions]]
+leaf = false
+size = 220
+source = "prologue"
+address = "0x00041840"
+name = "func_00041840"
+
+[[functions]]
+leaf = true
+size = 188
+source = "linear_sweep"
+address = "0x0004191C"
+name = "func_0004191C"
+
+[[functions]]
+leaf = false
+size = 80
+source = "prologue"
+address = "0x000419D8"
+name = "func_000419D8"
+
+[[functions]]
+leaf = true
+size = 164
+source = "linear_sweep"
+address = "0x00041A28"
+name = "func_00041A28"
+
+[[functions]]
+leaf = true
+size = 456
+source = "linear_sweep"
+address = "0x00041ACC"
+name = "func_00041ACC"
+
+[[functions]]
+leaf = true
+size = 476
+source = "linear_sweep"
+address = "0x00041C94"
+name = "func_00041C94"
+
+[[functions]]
+leaf = true
+size = 180
+source = "linear_sweep"
+address = "0x00041E70"
+name = "func_00041E70"
+
+[[functions]]
+leaf = true
+size = 96
+source = "linear_sweep"
+address = "0x00041F24"
+name = "func_00041F24"
+
+[[functions]]
+leaf = true
+size = 8
+source = "linear_sweep"
+address = "0x00041F84"
+name = "func_00041F84"
+
+[[functions]]
+leaf = false
+size = 168
+source = "prologue"
+address = "0x00041F8C"
+name = "func_00041F8C"
+
+[[functions]]
+leaf = true
+size = 80
+source = "linear_sweep"
+address = "0x00042034"
+name = "func_00042034"
+
+[[functions]]
+leaf = true
+size = 84
+source = "linear_sweep"
+address = "0x00042084"
+name = "func_00042084"
+
+[[functions]]
+leaf = false
+size = 84
+source = "prologue"
+address = "0x000420D8"
+name = "func_000420D8"
+
+[[functions]]
+leaf = false
+size = 32
+source = "prologue"
+address = "0x0004212C"
+name = "func_0004212C"
+
+[[functions]]
+leaf = true
+size = 48
+source = "linear_sweep"
+address = "0x0004214C"
+name = "func_0004214C"
+
+[[functions]]
+leaf = false
+size = 60
+source = "prologue"
+address = "0x0004217C"
+name = "func_0004217C"
+
+[[functions]]
+leaf = false
+size = 60
+source = "prologue"
+address = "0x000421B8"
+name = "func_000421B8"
+
+[[functions]]
+leaf = true
+size = 128
+source = "jal_target"
+address = "0x000421F4"
+name = "func_000421F4"
+
+[[functions]]
+leaf = false
+size = 748
+source = "prologue"
+address = "0x00042274"
+name = "func_00042274"
+
+[[functions]]
+leaf = true
+size = 32
+source = "linear_sweep"
+address = "0x00042560"
+name = "func_00042560"
+
+[[functions]]
+leaf = false
+size = 120
+source = "prologue"
+address = "0x00042580"
+name = "func_00042580"
+
+[[functions]]
+leaf = false
+size = 120
+source = "prologue"
+address = "0x000425F8"
+name = "func_000425F8"
+
+[[functions]]
+leaf = false
+size = 120
+source = "prologue"
+address = "0x00042670"
+name = "func_00042670"
+
+[[functions]]
+leaf = true
+size = 112
+source = "linear_sweep"
+address = "0x000426E8"
+name = "func_000426E8"
+
+[[functions]]
+leaf = true
+size = 8
+source = "linear_sweep"
+address = "0x00042758"
+name = "func_00042758"
+
+[[functions]]
+leaf = false
+size = 252
+source = "jal_target"
+address = "0x00042760"
+name = "func_00042760"
+
+[[functions]]
+leaf = true
+size = 328
+source = "jal_target"
+address = "0x0004285C"
+name = "func_0004285C"
+
+[[functions]]
+leaf = false
+size = 96
+source = "jal_target"
+address = "0x000429A4"
+name = "func_000429A4"
+
+[[functions]]
+leaf = false
+size = 72
+source = "jal_target"
+address = "0x00042A04"
+name = "func_00042A04"
+
+[[functions]]
+leaf = true
+size = 8
+source = "jal_target"
+address = "0x00042A4C"
+name = "func_00042A4C"
+
+[[functions]]
+leaf = false
+size = 224
+source = "jal_target"
+address = "0x00042A54"
+name = "func_00042A54"
+
+[[functions]]
+leaf = false
+size = 48
+source = "jal_target"
+address = "0x00042B34"
+name = "func_00042B34"
+
+[[functions]]
+leaf = true
+size = 24
+source = "jal_target"
+address = "0x00042B64"
+name = "func_00042B64"
+
+[[functions]]
+leaf = false
+size = 336
+source = "jal_target"
+address = "0x00042B7C"
+name = "func_00042B7C"
+
+[[functions]]
+leaf = false
+size = 804
+source = "jal_target"
+address = "0x00042CCC"
+name = "func_00042CCC"
+
+[[functions]]
+leaf = false
+size = 1044
+source = "jal_target"
+address = "0x00042FF0"
+name = "func_00042FF0"
+
+[[functions]]
+leaf = true
+size = 208
+source = "jal_target"
+address = "0x00043404"
+name = "func_00043404"
+
+[[functions]]
+leaf = true
+size = 1448
+source = "jal_target"
+address = "0x000434D4"
+name = "func_000434D4"
+
+[[functions]]
+leaf = true
+size = 1520
+source = "jal_target"
+address = "0x00043A7C"
+name = "func_00043A7C"
+
+[[functions]]
+leaf = false
+size = 832
+source = "jal_target"
+address = "0x0004406C"
+name = "func_0004406C"
+
+[[functions]]
+leaf = false
+size = 312
+source = "jal_target"
+address = "0x000443AC"
+name = "func_000443AC"
+
+[[functions]]
+leaf = true
+size = 1496
+source = "jal_target"
+address = "0x000444E4"
+name = "func_000444E4"
+
+[[functions]]
+leaf = true
+size = 1872
+source = "jal_target"
+address = "0x00044ABC"
+name = "func_00044ABC"
+
+[[functions]]
+leaf = true
+size = 72
+source = "jal_target"
+address = "0x0004520C"
+name = "func_0004520C"
+
+[[functions]]
+leaf = false
+size = 124
+source = "jal_target"
+address = "0x00045254"
+name = "func_00045254"
+
+[[functions]]
+leaf = false
+size = 128
+source = "jal_target"
+address = "0x000452D0"
+name = "func_000452D0"
+
+[[functions]]
+leaf = false
+size = 120
+source = "jal_target"
+address = "0x00045350"
+name = "func_00045350"
+
+[[functions]]
+leaf = false
+size = 96
+source = "jal_target"
+address = "0x000453C8"
+name = "func_000453C8"
+
+[[functions]]
+leaf = false
+size = 88
+source = "jal_target"
+address = "0x00045428"
+name = "func_00045428"
+
+[[functions]]
+leaf = false
+size = 80
+source = "jal_target"
+address = "0x00045480"
+name = "func_00045480"
+
+[[functions]]
+leaf = false
+size = 124
+source = "jal_target"
+address = "0x000454D0"
+name = "func_000454D0"
+
+[[functions]]
+leaf = false
+size = 184
+source = "jal_target"
+address = "0x0004554C"
+name = "func_0004554C"
+
+[[functions]]
+leaf = false
+size = 508
+source = "jal_target"
+address = "0x00045604"
+name = "func_00045604"
+
+[[functions]]
+leaf = false
+size = 872
+source = "jal_target"
+address = "0x00045800"
+name = "func_00045800"
+
+[[functions]]
+leaf = false
+size = 100
+source = "jal_target"
+address = "0x00045B68"
+name = "func_00045B68"
+
+[[functions]]
+leaf = false
+size = 784
+source = "jal_target"
+address = "0x00045BCC"
+name = "func_00045BCC"
+
+[[functions]]
+leaf = true
+size = 172
+source = "jal_target"
+address = "0x00045EDC"
+name = "func_00045EDC"
+
+[[functions]]
+leaf = true
+size = 2136
+source = "jal_target"
+address = "0x00045F88"
+name = "func_00045F88"
+
+[[functions]]
+leaf = false
+size = 52
+source = "jal_target"
+address = "0x000467E0"
+name = "func_000467E0"
+
+[[functions]]
+leaf = false
+size = 860
+source = "jal_target"
+address = "0x00046814"
+name = "func_00046814"
+
+[[functions]]
+leaf = true
+size = 28
+source = "jal_target"
+address = "0x00046B70"
+name = "func_00046B70"
+
+[[functions]]
+leaf = true
+size = 52
+source = "jal_target"
+address = "0x00046B8C"
+name = "func_00046B8C"
+
+[[functions]]
+leaf = true
+size = 72
+source = "jal_target"
+address = "0x00046BC0"
+name = "func_00046BC0"
+
+[[functions]]
+leaf = true
+size = 156
+source = "jal_target"
+address = "0x00046C08"
+name = "func_00046C08"
+
+[[functions]]
+leaf = true
+size = 104
+source = "jal_target"
+address = "0x00046CA4"
+name = "func_00046CA4"
+
+[[functions]]
+leaf = false
+size = 216
+source = "jal_target"
+address = "0x00046D0C"
+name = "func_00046D0C"
+
+[[functions]]
+leaf = false
+size = 52
+source = "jal_target"
+address = "0x00046DE4"
+name = "func_00046DE4"
+
+[[functions]]
+leaf = false
+size = 228
+source = "jal_target"
+address = "0x00046E18"
+name = "func_00046E18"
+
+[[functions]]
+leaf = false
+size = 240
+source = "prologue"
+address = "0x00046EFC"
+name = "func_00046EFC"
+
+[[functions]]
+leaf = false
+size = 332
+source = "jal_target"
+address = "0x00046FEC"
+name = "func_00046FEC"
+
+[[functions]]
+leaf = true
+size = 20
+source = "jal_target"
+address = "0x00047138"
+name = "func_00047138"
+
+[[functions]]
+leaf = false
+size = 260
+source = "jal_target"
+address = "0x0004714C"
+name = "func_0004714C"
+
+[[functions]]
+leaf = true
+size = 48
+source = "jal_target"
+address = "0x00047250"
+name = "func_00047250"
+
+[[functions]]
+leaf = false
+size = 100
+source = "prologue"
+address = "0x00047280"
+name = "func_00047280"
+
+[[functions]]
+leaf = false
+size = 120
+source = "prologue"
+address = "0x000472E4"
+name = "func_000472E4"
+
+[[functions]]
+leaf = false
+size = 244
+source = "jal_target"
+address = "0x0004735C"
+name = "func_0004735C"
+
+[[functions]]
+leaf = false
+size = 584
+source = "jal_target"
+address = "0x00047450"
+name = "func_00047450"
+
+[[functions]]
+leaf = false
+size = 184
+source = "jal_target"
+address = "0x00047698"
+name = "func_00047698"
+
+[[functions]]
+leaf = true
+size = 40
+source = "jal_target"
+address = "0x00047750"
+name = "func_00047750"
+
+[[functions]]
+leaf = true
+size = 64
+source = "jal_target"
+address = "0x00047778"
+name = "func_00047778"
+
+[[functions]]
+leaf = true
+size = 40
+source = "jal_target"
+address = "0x000477B8"
+name = "func_000477B8"
+
+[[functions]]
+leaf = false
+size = 132
+source = "jal_target"
+address = "0x000477E0"
+name = "func_000477E0"
+
+[[functions]]
+leaf = false
+size = 132
+source = "jal_target"
+address = "0x00047864"
+name = "func_00047864"
+
+[[functions]]
+leaf = false
+size = 224
+source = "jal_target"
+address = "0x000478E8"
+name = "func_000478E8"
+
+[[functions]]
+leaf = false
+size = 180
+source = "jal_target"
+address = "0x000479C8"
+name = "func_000479C8"
+
+[[functions]]
+leaf = true
+size = 20
+source = "jal_target"
+address = "0x00047A7C"
+name = "func_00047A7C"
+
+[[functions]]
+leaf = false
+size = 464
+source = "jal_target"
+address = "0x00047A90"
+name = "func_00047A90"
+
+[[functions]]
+leaf = false
+size = 176
+source = "jal_target"
+address = "0x00047C60"
+name = "func_00047C60"
+
+[[functions]]
+leaf = false
+size = 108
+source = "prologue"
+address = "0x00047D10"
+name = "func_00047D10"
+
+[[functions]]
+leaf = false
+size = 432
+source = "jal_target"
+address = "0x00047D7C"
+name = "func_00047D7C"
+
+[[functions]]
+leaf = false
+size = 192
+source = "jal_target"
+address = "0x00047F2C"
+name = "func_00047F2C"
+
+[[functions]]
+leaf = false
+size = 164
+source = "jal_target"
+address = "0x00047FEC"
+name = "func_00047FEC"
+
+[[functions]]
+leaf = true
+size = 68
+source = "jal_target"
+address = "0x00048090"
+name = "func_00048090"
+
+[[functions]]
+leaf = false
+size = 88
+source = "jal_target"
+address = "0x000480D4"
+name = "func_000480D4"
+
+[[functions]]
+leaf = true
+size = 88
+source = "jal_target"
+address = "0x0004812C"
+name = "func_0004812C"
+
+[[functions]]
+leaf = true
+size = 72
+source = "jal_target"
+address = "0x00048184"
+name = "func_00048184"
+
+[[functions]]
+leaf = true
+size = 48
+source = "jal_target"
+address = "0x000481CC"
+name = "func_000481CC"
+
+[[functions]]
+leaf = true
+size = 48
+source = "jal_target"
+address = "0x000481FC"
+name = "func_000481FC"
+
+[[functions]]
+leaf = true
+size = 84
+source = "jal_target"
+address = "0x0004822C"
+name = "func_0004822C"
+
+[[functions]]
+leaf = true
+size = 116
+source = "jal_target"
+address = "0x00048280"
+name = "func_00048280"
+
+[[functions]]
+leaf = false
+size = 48
+source = "jal_target"
+address = "0x000482F4"
+name = "func_000482F4"
+
+[[functions]]
+leaf = false
+size = 40
+source = "prologue"
+address = "0x00048324"
+name = "func_00048324"
+
+[[functions]]
+leaf = false
+size = 264
+source = "jal_target"
+address = "0x0004834C"
+name = "func_0004834C"
+
+[[functions]]
+leaf = false
+size = 232
+source = "jal_target"
+address = "0x00048454"
+name = "func_00048454"
+
+[[functions]]
+leaf = false
+size = 628
+source = "jal_target"
+address = "0x0004853C"
+name = "func_0004853C"
+
+[[functions]]
+leaf = false
+size = 116
+source = "prologue"
+address = "0x000487B0"
+name = "func_000487B0"
+
+[[functions]]
+leaf = false
+size = 164
+source = "jal_target"
+address = "0x00048824"
+name = "func_00048824"
+
+[[functions]]
+leaf = false
+size = 436
+source = "jal_target"
+address = "0x000488C8"
+name = "func_000488C8"
+
+[[functions]]
+leaf = false
+size = 688
+source = "prologue"
+address = "0x00048A7C"
+name = "func_00048A7C"
+
+[[functions]]
+leaf = false
+size = 204
+source = "prologue"
+address = "0x00048D2C"
+name = "func_00048D2C"
+
+[[functions]]
+leaf = false
+size = 204
+source = "prologue"
+address = "0x00048DF8"
+name = "func_00048DF8"
+
+[[functions]]
+leaf = false
+size = 236
+source = "prologue"
+address = "0x00048EC4"
+name = "func_00048EC4"
+
+[[functions]]
+leaf = false
+size = 208
+source = "jal_target"
+address = "0x00048FB0"
+name = "func_00048FB0"
+
+[[functions]]
+leaf = false
+size = 220
+source = "jal_target"
+address = "0x00049080"
+name = "func_00049080"
+
+[[functions]]
+leaf = false
+size = 316
+source = "jal_target"
+address = "0x0004915C"
+name = "func_0004915C"
+
+[[functions]]
+leaf = true
+size = 40
+source = "jal_target"
+address = "0x00049298"
+name = "func_00049298"
+
+[[functions]]
+leaf = false
+size = 200
+source = "prologue"
+address = "0x000492C0"
+name = "func_000492C0"
+
+[[functions]]
+leaf = false
+size = 448
+source = "prologue"
+address = "0x00049388"
+name = "func_00049388"
+
+[[functions]]
+leaf = false
+size = 208
+source = "prologue"
+address = "0x00049548"
+name = "func_00049548"
+
+[[functions]]
+leaf = false
+size = 220
+source = "prologue"
+address = "0x00049618"
+name = "func_00049618"
+
+[[functions]]
+leaf = true
+size = 8
+source = "linear_sweep"
+address = "0x000496F4"
+name = "func_000496F4"
+
+[[functions]]
+leaf = false
+size = 128
+source = "prologue"
+address = "0x000496FC"
+name = "func_000496FC"
+
+[[functions]]
+leaf = false
+size = 92
+source = "jal_target"
+address = "0x0004977C"
+name = "func_0004977C"
+
+[[functions]]
+leaf = false
+size = 392
+source = "jal_target"
+address = "0x000497D8"
+name = "func_000497D8"
+
+[[functions]]
+leaf = false
+size = 540
+source = "prologue"
+address = "0x00049960"
+name = "func_00049960"
+
+[[functions]]
+leaf = false
+size = 532
+source = "jal_target"
+address = "0x00049B7C"
+name = "func_00049B7C"
+
+[[functions]]
+leaf = false
+size = 208
+source = "prologue"
+address = "0x00049D90"
+name = "func_00049D90"
+
+[[functions]]
+leaf = true
+size = 276
+source = "jal_target"
+address = "0x00049E60"
+name = "func_00049E60"
+
+[[functions]]
+leaf = false
+size = 188
+source = "prologue"
+address = "0x00049F74"
+name = "func_00049F74"
+
+[[functions]]
+leaf = false
+size = 284
+source = "jal_target"
+address = "0x0004A030"
+name = "func_0004A030"
+
+[[functions]]
+leaf = false
+size = 364
+source = "jal_target"
+address = "0x0004A14C"
+name = "func_0004A14C"
+
+[[functions]]
+leaf = false
+size = 128
+source = "prologue"
+address = "0x0004A2B8"
+name = "func_0004A2B8"
+
+[[functions]]
+leaf = false
+size = 308
+source = "jal_target"
+address = "0x0004A338"
+name = "func_0004A338"
+
+[[functions]]
+leaf = true
+size = 56
+source = "jal_target"
+address = "0x0004A46C"
+name = "func_0004A46C"
+
+[[functions]]
+leaf = false
+size = 304
+source = "jal_target"
+address = "0x0004A4A4"
+name = "func_0004A4A4"
+
+[[functions]]
+leaf = false
+size = 308
+source = "jal_target"
+address = "0x0004A5D4"
+name = "func_0004A5D4"
+
+[[functions]]
+leaf = false
+size = 60
+source = "jal_target"
+address = "0x0004A708"
+name = "func_0004A708"
+
+[[functions]]
+leaf = false
+size = 1112
+source = "jal_target"
+address = "0x0004A744"
+name = "func_0004A744"
+
+[[functions]]
+leaf = false
+size = 372
+source = "jal_target"
+address = "0x0004AB9C"
+name = "func_0004AB9C"
+
+[[functions]]
+leaf = false
+size = 536
+source = "jal_target"
+address = "0x0004AD10"
+name = "func_0004AD10"
+
+[[functions]]
+leaf = false
+size = 216
+source = "jal_target"
+address = "0x0004AF28"
+name = "func_0004AF28"
+
+[[functions]]
+leaf = false
+size = 216
+source = "jal_target"
+address = "0x0004B000"
+name = "func_0004B000"
+
+[[functions]]
+leaf = false
+size = 212
+source = "jal_target"
+address = "0x0004B0D8"
+name = "func_0004B0D8"
+
+[[functions]]
+leaf = false
+size = 276
+source = "jal_target"
+address = "0x0004B1AC"
+name = "func_0004B1AC"
+
+[[functions]]
+leaf = false
+size = 396
+source = "jal_target"
+address = "0x0004B2C0"
+name = "func_0004B2C0"
+
+[[functions]]
+leaf = true
+size = 144
+source = "jal_target"
+address = "0x0004B44C"
+name = "func_0004B44C"
+
+[[functions]]
+leaf = true
+size = 120
+source = "jal_target"
+address = "0x0004B4DC"
+name = "func_0004B4DC"
+
+[[functions]]
+leaf = true
+size = 28
+source = "jal_target"
+address = "0x0004B554"
+name = "func_0004B554"
+
+[[functions]]
+leaf = false
+size = 536
+source = "jal_target"
+address = "0x0004B570"
+name = "func_0004B570"
+
+[[functions]]
+leaf = false
+size = 936
+source = "jal_target"
+address = "0x0004B788"
+name = "func_0004B788"
+
+[[functions]]
+leaf = false
+size = 960
+source = "jal_target"
+address = "0x0004BB30"
+name = "func_0004BB30"
+
+[[functions]]
+leaf = false
+size = 344
+source = "jal_target"
+address = "0x0004BEF0"
+name = "func_0004BEF0"
+
+[[functions]]
+leaf = false
+size = 148
+source = "jal_target"
+address = "0x0004C048"
+name = "func_0004C048"
+
+[[functions]]
+leaf = true
+size = 116
+source = "jal_target"
+address = "0x0004C0DC"
+name = "func_0004C0DC"
+
+[[functions]]
+leaf = false
+size = 384
+source = "jal_target"
+address = "0x0004C150"
+name = "func_0004C150"
+
+[[functions]]
+leaf = true
+size = 48
+source = "jal_target"
+address = "0x0004C2D0"
+name = "func_0004C2D0"
+
+[[functions]]
+leaf = true
+size = 348
+source = "jal_target"
+address = "0x0004C300"
+name = "func_0004C300"
+
+[[functions]]
+leaf = false
+size = 152
+source = "jal_target"
+address = "0x0004C45C"
+name = "func_0004C45C"
+
+[[functions]]
+leaf = true
+size = 36
+source = "jal_target"
+address = "0x0004C4F4"
+name = "func_0004C4F4"
+
+[[functions]]
+leaf = true
+size = 28
+source = "jal_target"
+address = "0x0004C518"
+name = "func_0004C518"
+
+[[functions]]
+leaf = true
+size = 28
+source = "jal_target"
+address = "0x0004C534"
+name = "func_0004C534"
+
+[[functions]]
+leaf = false
+size = 240
+source = "jal_target"
+address = "0x0004C550"
+name = "func_0004C550"
+
+[[functions]]
+leaf = false
+size = 112
+source = "jal_target"
+address = "0x0004C640"
+name = "func_0004C640"
+
+[[functions]]
+leaf = false
+size = 76
+source = "jal_target"
+address = "0x0004C6B0"
+name = "func_0004C6B0"
+
+[[functions]]
+leaf = false
+size = 76
+source = "jal_target"
+address = "0x0004C6FC"
+name = "func_0004C6FC"
+
+[[functions]]
+leaf = false
+size = 44
+source = "jal_target"
+address = "0x0004C748"
+name = "func_0004C748"
+
+[[functions]]
+leaf = false
+size = 92
+source = "jal_target"
+address = "0x0004C774"
+name = "func_0004C774"
+
+[[functions]]
+leaf = false
+size = 68
+source = "jal_target"
+address = "0x0004C7D0"
+name = "func_0004C7D0"
+
+[[functions]]
+leaf = false
+size = 32
+source = "jal_target"
+address = "0x0004C814"
+name = "func_0004C814"
+
+[[functions]]
+leaf = false
+size = 32
+source = "jal_target"
+address = "0x0004C834"
+name = "func_0004C834"
+
+[[functions]]
+leaf = false
+size = 44
+source = "jal_target"
+address = "0x0004C854"
+name = "func_0004C854"
+
+[[functions]]
+leaf = false
+size = 44
+source = "jal_target"
+address = "0x0004C880"
+name = "func_0004C880"
+
+[[functions]]
+leaf = false
+size = 32
+source = "jal_target"
+address = "0x0004C8AC"
+name = "func_0004C8AC"
+
+[[functions]]
+leaf = true
+size = 180
+source = "jal_target"
+address = "0x0004C8CC"
+name = "func_0004C8CC"
+
+[[functions]]
+leaf = true
+size = 144
+source = "jal_target"
+address = "0x0004C980"
+name = "func_0004C980"
+
+[[functions]]
+leaf = true
+size = 44
+source = "jal_target"
+address = "0x0004CA10"
+name = "func_0004CA10"
+
+[[functions]]
+leaf = false
+size = 160
+source = "jal_target"
+address = "0x0004CA3C"
+name = "func_0004CA3C"
+
+[[functions]]
+leaf = false
+size = 420
+source = "jal_target"
+address = "0x0004CADC"
+name = "func_0004CADC"
+
+[[functions]]
+leaf = true
+size = 44
+source = "jal_target"
+address = "0x0004CC80"
+name = "func_0004CC80"
+
+[[functions]]
+leaf = false
+size = 116
+source = "jal_target"
+address = "0x0004CCAC"
+name = "func_0004CCAC"
+
+[[functions]]
+leaf = false
+size = 32
+source = "jal_target"
+address = "0x0004CD20"
+name = "func_0004CD20"
+
+[[functions]]
+leaf = false
+size = 148
+source = "jal_target"
+address = "0x0004CD40"
+name = "func_0004CD40"
+
+[[functions]]
+leaf = true
+size = 156
+source = "jal_target"
+address = "0x0004CDD4"
+name = "func_0004CDD4"
+
+[[functions]]
+leaf = false
+size = 64
+source = "jal_target"
+address = "0x0004CE70"
+name = "func_0004CE70"
+
+[[functions]]
+leaf = false
+size = 52
+source = "jal_target"
+address = "0x0004CEB0"
+name = "func_0004CEB0"
+
+[[functions]]
+leaf = false
+size = 52
+source = "jal_target"
+address = "0x0004CEE4"
+name = "func_0004CEE4"
+
+[[functions]]
+leaf = false
+size = 52
+source = "jal_target"
+address = "0x0004CF18"
+name = "func_0004CF18"
+
+[[functions]]
+leaf = false
+size = 52
+source = "jal_target"
+address = "0x0004CF4C"
+name = "func_0004CF4C"
+
+[[functions]]
+leaf = false
+size = 216
+source = "jal_target"
+address = "0x0004CF80"
+name = "func_0004CF80"
+
+[[functions]]
+leaf = false
+size = 152
+source = "jal_target"
+address = "0x0004D058"
+name = "func_0004D058"
+
+[[functions]]
+leaf = true
+size = 292
+source = "jal_target"
+address = "0x0004D0F0"
+name = "func_0004D0F0"
+
+[[functions]]
+leaf = false
+size = 1164
+source = "jal_target"
+address = "0x0004D214"
+name = "func_0004D214"
+
+[[functions]]
+leaf = true
+size = 108
+source = "jal_target"
+address = "0x0004D6A0"
+name = "func_0004D6A0"
+
+[[functions]]
+leaf = false
+size = 196
+source = "jal_target"
+address = "0x0004D70C"
+name = "func_0004D70C"
+
+[[functions]]
+leaf = true
+size = 420
+source = "jal_target"
+address = "0x0004D7D0"
+name = "func_0004D7D0"
+
+[[functions]]
+leaf = true
+size = 96
+source = "jal_target"
+address = "0x0004D974"
+name = "func_0004D974"
+
+[[functions]]
+leaf = false
+size = 136
+source = "jal_target"
+address = "0x0004D9D4"
+name = "func_0004D9D4"
+
+[[functions]]
+leaf = true
+size = 92
+source = "jal_target"
+address = "0x0004DA5C"
+name = "func_0004DA5C"
+
+[[functions]]
+leaf = false
+size = 48
+source = "jal_target"
+address = "0x0004DAB8"
+name = "func_0004DAB8"
+
+[[functions]]
+leaf = true
+size = 8
+source = "jal_target"
+address = "0x0004DAE8"
+name = "func_0004DAE8"
+
+[[functions]]
+leaf = false
+size = 76
+source = "jal_target"
+address = "0x0004DAF0"
+name = "func_0004DAF0"
+
+[[functions]]
+leaf = true
+size = 144
+source = "jal_target"
+address = "0x0004DB3C"
+name = "func_0004DB3C"
+
+[[functions]]
+leaf = false
+size = 1312
+source = "jal_target"
+address = "0x0004DBCC"
+name = "func_0004DBCC"
+
+[[functions]]
+leaf = false
+size = 352
+source = "jal_target"
+address = "0x0004E0EC"
+name = "func_0004E0EC"
+
+[[functions]]
+leaf = false
+size = 488
+source = "jal_target"
+address = "0x0004E24C"
+name = "func_0004E24C"
+
+[[functions]]
+leaf = false
+size = 428
+source = "jal_target"
+address = "0x0004E434"
+name = "func_0004E434"
+
+[[functions]]
+leaf = false
+size = 72
+source = "jal_target"
+address = "0x0004E5E0"
+name = "func_0004E5E0"
+
+[[functions]]
+leaf = true
+size = 24
+source = "jal_target"
+address = "0x0004E628"
+name = "func_0004E628"
+
+[[functions]]
+leaf = true
+size = 72
+source = "jal_target"
+address = "0x0004E640"
+name = "func_0004E640"
+
+[[functions]]
+leaf = true
+size = 132
+source = "jal_target"
+address = "0x0004E688"
+name = "func_0004E688"
+
+[[functions]]
+leaf = true
+size = 64
+source = "jal_target"
+address = "0x0004E70C"
+name = "func_0004E70C"
+
+[[functions]]
+leaf = true
+size = 52
+source = "jal_target"
+address = "0x0004E74C"
+name = "func_0004E74C"
+
+[[functions]]
+leaf = true
+size = 236
+source = "jal_target"
+address = "0x0004E780"
+name = "func_0004E780"
+
+[[functions]]
+leaf = true
+size = 84
+source = "jal_target"
+address = "0x0004E86C"
+name = "func_0004E86C"
+
+[[functions]]
+leaf = true
+size = 52
+source = "jal_target"
+address = "0x0004E8C0"
+name = "func_0004E8C0"
+
+[[functions]]
+leaf = true
+size = 216
+source = "jal_target"
+address = "0x0004E8F4"
+name = "func_0004E8F4"
+
+[[functions]]
+leaf = true
+size = 80
+source = "jal_target"
+address = "0x0004E9CC"
+name = "func_0004E9CC"
+
+[[functions]]
+leaf = true
+size = 16
+source = "jal_target"
+address = "0x0004EA1C"
+name = "func_0004EA1C"
+
+[[functions]]
+leaf = true
+size = 52
+source = "jal_target"
+address = "0x0004EA2C"
+name = "func_0004EA2C"
+
+[[functions]]
+leaf = true
+size = 12
+source = "jal_target"
+address = "0x0004EA60"
+name = "func_0004EA60"
+
+[[functions]]
+leaf = true
+size = 16
+source = "jal_target"
+address = "0x0004EA6C"
+name = "func_0004EA6C"
+
+[[functions]]
+leaf = true
+size = 52
+source = "jal_target"
+address = "0x0004EA7C"
+name = "func_0004EA7C"
+
+[[functions]]
+leaf = true
+size = 16
+source = "jal_target"
+address = "0x0004EAB0"
+name = "func_0004EAB0"
+
+[[functions]]
+leaf = true
+size = 60
+source = "jal_target"
+address = "0x0004EAC0"
+name = "func_0004EAC0"
+
+[[functions]]
+leaf = true
+size = 16
+source = "jal_target"
+address = "0x0004EAFC"
+name = "func_0004EAFC"
+
+[[functions]]
+leaf = true
+size = 52
+source = "jal_target"
+address = "0x0004EB0C"
+name = "func_0004EB0C"
+
+[[functions]]
+leaf = true
+size = 24
+source = "jal_target"
+address = "0x0004EB40"
+name = "func_0004EB40"
+
+[[functions]]
+leaf = true
+size = 24
+source = "jal_target"
+address = "0x0004EB58"
+name = "func_0004EB58"
+
+[[functions]]
+leaf = false
+size = 32
+source = "prologue"
+address = "0x0004EB70"
+name = "func_0004EB70"
+
+[[functions]]
+leaf = false
+size = 32
+source = "prologue"
+address = "0x0004EB90"
+name = "func_0004EB90"
+
+[[functions]]
+leaf = false
+size = 52
+source = "prologue"
+address = "0x0004EBB0"
+name = "func_0004EBB0"
+
+[[functions]]
+leaf = false
+size = 176
+source = "prologue"
+address = "0x0004EBE4"
+name = "func_0004EBE4"
+
+[[functions]]
+leaf = false
+size = 76
+source = "prologue"
+address = "0x0004EC94"
+name = "func_0004EC94"
+
+[[functions]]
+leaf = false
+size = 76
+source = "prologue"
+address = "0x0004ECE0"
+name = "func_0004ECE0"
+
+[[functions]]
+leaf = false
+size = 52
+source = "prologue"
+address = "0x0004ED2C"
+name = "func_0004ED2C"
+
+[[functions]]
+leaf = true
+size = 116
+source = "linear_sweep"
+address = "0x0004ED60"
+name = "func_0004ED60"
+
+[[functions]]
+leaf = true
+size = 276
+source = "linear_sweep"
+address = "0x0004EDD4"
+name = "func_0004EDD4"
+
+[[functions]]
+leaf = false
+size = 88
+source = "prologue"
+address = "0x0004EEE8"
+name = "func_0004EEE8"
+
+[[functions]]
+leaf = false
+size = 88
+source = "prologue"
+address = "0x0004EF40"
+name = "func_0004EF40"
+
+[[functions]]
+leaf = false
+size = 88
+source = "prologue"
+address = "0x0004EF98"
+name = "func_0004EF98"
+
+[[functions]]
+leaf = false
+size = 96
+source = "prologue"
+address = "0x0004EFF0"
+name = "func_0004EFF0"
+
+[[functions]]
+leaf = false
+size = 96
+source = "prologue"
+address = "0x0004F050"
+name = "func_0004F050"
+
+[[functions]]
+leaf = false
+size = 96
+source = "prologue"
+address = "0x0004F0B0"
+name = "func_0004F0B0"
+
+[[functions]]
+leaf = false
+size = 52
+source = "prologue"
+address = "0x0004F110"
+name = "func_0004F110"
+
+[[functions]]
+leaf = false
+size = 52
+source = "prologue"
+address = "0x0004F144"
+name = "func_0004F144"
+
+[[functions]]
+leaf = false
+size = 52
+source = "prologue"
+address = "0x0004F178"
+name = "func_0004F178"
+
+[[functions]]
+leaf = true
+size = 40
+source = "linear_sweep"
+address = "0x0004F1AC"
+name = "func_0004F1AC"
+
+[[functions]]
+leaf = true
+size = 76
+source = "linear_sweep"
+address = "0x0004F1D4"
+name = "func_0004F1D4"
+
+[[functions]]
+leaf = false
+size = 60
+source = "prologue"
+address = "0x0004F220"
+name = "func_0004F220"
+
+[[functions]]
+leaf = false
+size = 60
+source = "prologue"
+address = "0x0004F25C"
+name = "func_0004F25C"
+
+[[functions]]
+leaf = false
+size = 60
+source = "prologue"
+address = "0x0004F298"
+name = "func_0004F298"
+
+[[functions]]
+leaf = false
+size = 60
+source = "prologue"
+address = "0x0004F2D4"
+name = "func_0004F2D4"
+
+[[functions]]
+leaf = false
+size = 60
+source = "prologue"
+address = "0x0004F310"
+name = "func_0004F310"
+
+[[functions]]
+leaf = false
+size = 60
+source = "prologue"
+address = "0x0004F34C"
+name = "func_0004F34C"
+
+[[functions]]
+leaf = true
+size = 36
+source = "linear_sweep"
+address = "0x0004F388"
+name = "func_0004F388"
+
+[[functions]]
+leaf = false
+size = 52
+source = "prologue"
+address = "0x0004F3AC"
+name = "func_0004F3AC"
+
+[[functions]]
+leaf = false
+size = 52
+source = "prologue"
+address = "0x0004F3E0"
+name = "func_0004F3E0"
+
+[[functions]]
+leaf = false
+size = 52
+source = "prologue"
+address = "0x0004F414"
+name = "func_0004F414"
+
+[[functions]]
+leaf = false
+size = 140
+source = "prologue"
+address = "0x0004F448"
+name = "func_0004F448"
+
+[[functions]]
+leaf = false
+size = 116
+source = "prologue"
+address = "0x0004F4D4"
+name = "func_0004F4D4"
+
+[[functions]]
+leaf = false
+size = 188
+source = "prologue"
+address = "0x0004F548"
+name = "func_0004F548"
+
+[[functions]]
+leaf = false
+size = 68
+source = "prologue"
+address = "0x0004F604"
+name = "func_0004F604"
+
+[[functions]]
+leaf = false
+size = 148
+source = "prologue"
+address = "0x0004F648"
+name = "func_0004F648"
+
+[[functions]]
+leaf = false
+size = 164
+source = "prologue"
+address = "0x0004F6DC"
+name = "func_0004F6DC"
+
+[[functions]]
+leaf = false
+size = 240
+source = "prologue"
+address = "0x0004F780"
+name = "func_0004F780"
+
+[[functions]]
+leaf = true
+size = 144
+source = "linear_sweep"
+address = "0x0004F870"
+name = "func_0004F870"
+
+[[functions]]
+leaf = false
+size = 1072
+source = "jal_target"
+address = "0x0004F900"
+name = "func_0004F900"
+
+[[functions]]
+leaf = true
+size = 84
+source = "jal_target"
+address = "0x0004FD30"
+name = "func_0004FD30"
+
+[[functions]]
+leaf = false
+size = 7332
+source = "jal_target"
+address = "0x0004FD84"
+name = "func_0004FD84"
+
+[[functions]]
+leaf = false
+size = 756
+source = "jal_target"
+address = "0x00051A28"
+name = "func_00051A28"
+
+[[functions]]
+leaf = true
+size = 44
+source = "jal_target"
+address = "0x00051D1C"
+name = "func_00051D1C"
+
+[[functions]]
+leaf = false
+size = 884
+source = "jal_target"
+address = "0x00051D48"
+name = "func_00051D48"
+
+[[functions]]
+leaf = true
+size = 244
+source = "jal_target"
+address = "0x000520BC"
+name = "func_000520BC"
+
+[[functions]]
+leaf = true
+size = 140
+source = "linear_sweep"
+address = "0x000521B0"
+name = "func_000521B0"
+
+[[functions]]
+leaf = false
+size = 796
+source = "prologue"
+address = "0x0005223C"
+name = "func_0005223C"
+
+[[functions]]
+leaf = true
+size = 44
+source = "linear_sweep"
+address = "0x00052558"
+name = "func_00052558"
+
+[[functions]]
+leaf = true
+size = 108
+source = "jal_target"
+address = "0x00052584"
+name = "func_00052584"
+
+[[functions]]
+leaf = false
+size = 256
+source = "jal_target"
+address = "0x000525F0"
+name = "func_000525F0"
+
+[[functions]]
+leaf = false
+size = 132
+source = "jal_target"
+address = "0x000526F0"
+name = "func_000526F0"
+
+[[functions]]
+leaf = true
+size = 44
+source = "jal_target"
+address = "0x00052774"
+name = "func_00052774"
+
+[[functions]]
+leaf = false
+size = 104
+source = "jal_target"
+address = "0x000527A0"
+name = "func_000527A0"
+
+[[functions]]
+leaf = false
+size = 1012
+source = "jal_target"
+address = "0x00052808"
+name = "func_00052808"
+
+[[functions]]
+leaf = false
+size = 76
+source = "prologue"
+address = "0x00052BFC"
+name = "func_00052BFC"
+
+[[functions]]
+leaf = false
+size = 80
+source = "prologue"
+address = "0x00052C48"
+name = "func_00052C48"
+
+[[functions]]
+leaf = false
+size = 96
+source = "prologue"
+address = "0x00052C98"
+name = "func_00052C98"
+
+[[functions]]
+leaf = false
+size = 96
+source = "prologue"
+address = "0x00052CF8"
+name = "func_00052CF8"
+
+[[functions]]
+leaf = false
+size = 88
+source = "prologue"
+address = "0x00052D58"
+name = "func_00052D58"
+
+[[functions]]
+leaf = false
+size = 104
+source = "prologue"
+address = "0x00052DB0"
+name = "func_00052DB0"
+
+[[functions]]
+leaf = true
+size = 20
+source = "linear_sweep"
+address = "0x00052E18"
+name = "func_00052E18"
+
+[[functions]]
+leaf = true
+size = 20
+source = "linear_sweep"
+address = "0x00052E2C"
+name = "func_00052E2C"
+
+[[functions]]
+leaf = true
+size = 8
+source = "linear_sweep"
+address = "0x00052E40"
+name = "func_00052E40"
+
+[[functions]]
+leaf = true
+size = 8
+source = "linear_sweep"
+address = "0x00052E48"
+name = "func_00052E48"
+
+[[functions]]
+leaf = false
+size = 68
+source = "prologue"
+address = "0x00052E50"
+name = "func_00052E50"
+
+[[functions]]
+leaf = false
+size = 68
+source = "prologue"
+address = "0x00052E94"
+name = "func_00052E94"
+
+[[functions]]
+leaf = true
+size = 8
+source = "linear_sweep"
+address = "0x00052ED8"
+name = "func_00052ED8"
+
+[[functions]]
+leaf = true
+size = 8
+source = "linear_sweep"
+address = "0x00052EE0"
+name = "func_00052EE0"
+
+[[functions]]
+leaf = true
+size = 44
+source = "jal_target"
+address = "0x00052EE8"
+name = "func_00052EE8"
+
+[[functions]]
+leaf = false
+size = 56
+source = "jal_target"
+address = "0x00052F14"
+name = "func_00052F14"
+
+[[functions]]
+leaf = false
+size = 1024
+source = "jal_target"
+address = "0x00052F4C"
+name = "func_00052F4C"
+
+[[functions]]
+leaf = false
+size = 448
+source = "jal_target"
+address = "0x0005334C"
+name = "func_0005334C"
+
+[[functions]]
+leaf = false
+size = 56
+source = "jal_target"
+address = "0x0005350C"
+name = "func_0005350C"
+
+[[functions]]
+leaf = false
+size = 432
+source = "jal_target"
+address = "0x00053544"
+name = "func_00053544"
+
+[[functions]]
+leaf = true
+size = 80
+source = "jal_target"
+address = "0x000536F4"
+name = "func_000536F4"
+
+[[functions]]
+leaf = true
+size = 128
+source = "jal_target"
+address = "0x00053744"
+name = "func_00053744"
+
+[[functions]]
+leaf = false
+size = 184
+source = "jal_target"
+address = "0x000537C4"
+name = "func_000537C4"
+
+[[functions]]
+leaf = false
+size = 148
+source = "jal_target"
+address = "0x0005387C"
+name = "func_0005387C"
+
+[[functions]]
+leaf = false
+size = 908
+source = "jal_target"
+address = "0x00053910"
+name = "func_00053910"
+
+[[functions]]
+leaf = false
+size = 120
+source = "jal_target"
+address = "0x00053C9C"
+name = "func_00053C9C"
+
+[[functions]]
+leaf = false
+size = 204
+source = "jal_target"
+address = "0x00053D14"
+name = "func_00053D14"
+
+[[functions]]
+leaf = false
+size = 132
+source = "jal_target"
+address = "0x00053DE0"
+name = "func_00053DE0"
+
+[[functions]]
+leaf = false
+size = 100
+source = "linear_sweep"
+address = "0x00053E64"
+name = "func_00053E64"
+
+[[functions]]
+leaf = false
+size = 52
+source = "jal_target"
+address = "0x00053EC8"
+name = "func_00053EC8"
+
+[[functions]]
+leaf = false
+size = 368
+source = "jal_target"
+address = "0x00053EFC"
+name = "func_00053EFC"
+
+[[functions]]
+leaf = false
+size = 68
+source = "jal_target"
+address = "0x0005406C"
+name = "func_0005406C"
+
+[[functions]]
+leaf = false
+size = 176
+source = "jal_target"
+address = "0x000540B0"
+name = "func_000540B0"
+
+[[functions]]
+leaf = true
+size = 152
+source = "jal_target"
+address = "0x00054160"
+name = "func_00054160"
+
+[[functions]]
+leaf = false
+size = 580
+source = "linear_sweep"
+address = "0x000541F8"
+name = "func_000541F8"
+
+[[functions]]
+leaf = false
+size = 212
+source = "jal_target"
+address = "0x0005443C"
+name = "func_0005443C"
+
+[[functions]]
+leaf = false
+size = 144
+source = "jal_target"
+address = "0x00054510"
+name = "func_00054510"
+
+[[functions]]
+leaf = true
+size = 184
+source = "jal_target"
+address = "0x000545A0"
+name = "func_000545A0"
+
+[[functions]]
+leaf = false
+size = 80
+source = "jal_target"
+address = "0x00054658"
+name = "func_00054658"
+
+[[functions]]
+leaf = false
+size = 964
+source = "jal_target"
+address = "0x000546A8"
+name = "func_000546A8"
+
+[[functions]]
+leaf = true
+size = 76
+source = "jal_target"
+address = "0x00054A6C"
+name = "func_00054A6C"
+
+[[functions]]
+leaf = false
+size = 268
+source = "jal_target"
+address = "0x00054AB8"
+name = "func_00054AB8"
+
+[[functions]]
+leaf = true
+size = 52
+source = "symbol"
+address = "0x00054BC4"
+name = "func_added_00054BC4"
+
+[[functions]]
+leaf = true
+size = 92
+source = "jal_target"
+address = "0x00054BF8"
+name = "func_00054BF8"
+
+[[functions]]
+leaf = true
+size = 288
+source = "symbol"
+address = "0x00054C54"
+name = "func_added_00054C54"
+
+[[functions]]
+leaf = false
+size = 588
+source = "jal_target"
+address = "0x00054D74"
+name = "func_00054D74"
+
+[[functions]]
+leaf = true
+size = 112
+source = "jal_target"
+address = "0x00054FC0"
+name = "func_00054FC0"
+
+[[functions]]
+leaf = true
+size = 116
+source = "jal_target"
+address = "0x00055030"
+name = "func_00055030"
+
+[[functions]]
+leaf = true
+size = 1224
+source = "jal_target"
+address = "0x000550A4"
+name = "func_000550A4"
+
+[[functions]]
+leaf = false
+size = 524
+source = "jal_target"
+address = "0x0005556C"
+name = "func_0005556C"
+
+[[functions]]
+leaf = true
+size = 196
+source = "jal_target"
+address = "0x00055778"
+name = "func_00055778"
+
+[[functions]]
+leaf = false
+size = 328
+source = "jal_target"
+address = "0x0005583C"
+name = "func_0005583C"
+
+[[functions]]
+leaf = false
+size = 420
+source = "jal_target"
+address = "0x00055984"
+name = "func_00055984"
+
+[[functions]]
+leaf = false
+size = 448
+source = "jal_target"
+address = "0x00055B28"
+name = "func_00055B28"
+
+[[functions]]
+leaf = true
+size = 40
+source = "linear_sweep"
+address = "0x00055CE8"
+name = "func_00055CE8"
+
+[[functions]]
+leaf = true
+size = 40
+source = "linear_sweep"
+address = "0x00055D10"
+name = "func_00055D10"
+
+[[functions]]
+leaf = true
+size = 32
+source = "linear_sweep"
+address = "0x00055D38"
+name = "func_00055D38"
+
+[[functions]]
+leaf = true
+size = 40
+source = "linear_sweep"
+address = "0x00055D58"
+name = "func_00055D58"
+
+[[functions]]
+leaf = true
+size = 40
+source = "linear_sweep"
+address = "0x00055D80"
+name = "func_00055D80"
+
+[[functions]]
+leaf = true
+size = 60
+source = "linear_sweep"
+address = "0x00055DA8"
+name = "func_00055DA8"
+
+[[functions]]
+leaf = true
+size = 28
+source = "linear_sweep"
+address = "0x00055DE4"
+name = "func_00055DE4"
+
+[[functions]]
+leaf = true
+size = 32
+source = "linear_sweep"
+address = "0x00055E00"
+name = "func_00055E00"
+
+[[functions]]
+leaf = true
+size = 40
+source = "linear_sweep"
+address = "0x00055E20"
+name = "func_00055E20"
+
+[[functions]]
+leaf = true
+size = 48
+source = "linear_sweep"
+address = "0x00055E48"
+name = "func_00055E48"
+
+[[functions]]
+leaf = true
+size = 40
+source = "linear_sweep"
+address = "0x00055E78"
+name = "func_00055E78"
+
+[[functions]]
+leaf = true
+size = 64
+source = "linear_sweep"
+address = "0x00055EA0"
+name = "func_00055EA0"
+
+[[functions]]
+leaf = true
+size = 196
+source = "jal_target"
+address = "0x00055EE0"
+name = "func_00055EE0"
+
+[[functions]]
+leaf = true
+size = 232
+source = "jal_target"
+address = "0x00055FA4"
+name = "func_00055FA4"
+
+[[functions]]
+leaf = true
+size = 384
+source = "jal_target"
+address = "0x0005608C"
+name = "func_0005608C"
+
+[[functions]]
+leaf = true
+size = 296
+source = "jal_target"
+address = "0x0005620C"
+name = "func_0005620C"
+
+[[functions]]
+leaf = true
+size = 604
+source = "jal_target"
+address = "0x00056334"
+name = "func_00056334"
+
+[[functions]]
+leaf = true
+size = 6460
+source = "jal_target"
+address = "0x00056590"
+name = "func_00056590"
+
+[[functions]]
+leaf = true
+size = 292
+source = "jal_target"
+address = "0x00057ECC"
+name = "func_00057ECC"
+
+[[functions]]
+leaf = true
+size = 1200
+source = "jal_target"
+address = "0x00057FF0"
+name = "func_00057FF0"
+
+[[functions]]
+leaf = false
+size = 48
+source = "jal_target"
+address = "0x000584A0"
+name = "func_000584A0"
+
+[[functions]]
+leaf = false
+size = 48
+source = "jal_target"
+address = "0x000584D0"
+name = "func_000584D0"
+
+[[functions]]
+leaf = false
+size = 48
+source = "jal_target"
+address = "0x00058500"
+name = "func_00058500"
+
+[[functions]]
+leaf = false
+size = 48
+source = "jal_target"
+address = "0x00058564"
+name = "func_00058564"
+
+[[functions]]
+leaf = false
+size = 48
+source = "jal_target"
+address = "0x00058594"
+name = "func_00058594"
+
+[[functions]]
+leaf = true
+size = 16
+source = "jal_target"
+address = "0x000585C4"
+name = "func_000585C4"
+
+[[functions]]
+leaf = true
+size = 24
+source = "jal_target"
+address = "0x000585D4"
+name = "func_000585D4"
+
+[[functions]]
+leaf = false
+size = 216
+source = "prologue"
+address = "0x000585EC"
+name = "func_000585EC"
+
+[[functions]]
+leaf = false
+size = 464
+source = "jal_target"
+address = "0x000586C4"
+name = "func_000586C4"
+
+[[functions]]
+leaf = false
+size = 328
+source = "prologue"
+address = "0x00058894"
+name = "func_00058894"
+
+[[functions]]
+leaf = false
+size = 160
+source = "prologue"
+address = "0x000589DC"
+name = "func_000589DC"
+
+[[functions]]
+leaf = false
+size = 120
+source = "prologue"
+address = "0x00058A7C"
+name = "func_00058A7C"
+
+[[functions]]
+leaf = true
+size = 36
+source = "jal_target"
+address = "0x00058AF4"
+name = "func_00058AF4"
+
+[[functions]]
+leaf = false
+size = 92
+source = "jal_target"
+address = "0x00058C8C"
+name = "func_00058C8C"
+
+[[functions]]
+leaf = false
+size = 104
+source = "jal_target"
+address = "0x00058D80"
+name = "func_00058D80"
+
+[[functions]]
+leaf = false
+size = 284
+source = "jal_target"
+address = "0x00058DE8"
+name = "func_00058DE8"
+
+[[functions]]
+leaf = false
+size = 152
+source = "jal_target"
+address = "0x00058F94"
+name = "func_00058F94"
+
+[[functions]]
+leaf = false
+size = 96
+source = "jal_target"
+address = "0x0005902C"
+name = "func_0005902C"
+
+[[functions]]
+leaf = false
+size = 172
+source = "jal_target"
+address = "0x00059144"
+name = "func_00059144"
+
+[[functions]]
+leaf = false
+size = 128
+source = "jal_target"
+address = "0x00059874"
+name = "func_00059874"
+
+[[functions]]
+leaf = false
+size = 64
+source = "jal_target"
+address = "0x000598F4"
+name = "func_000598F4"
+
+[[functions]]
+leaf = false
+size = 504
+source = "prologue"
+address = "0x00059934"
+name = "func_00059934"
+
+[[functions]]
+leaf = false
+size = 624
+source = "jal_target"
+address = "0x00059B2C"
+name = "func_00059B2C"
+
+[[functions]]
+leaf = true
+size = 32
+source = "jal_target"
+address = "0x00059D9C"
+name = "func_00059D9C"
+
+[[functions]]
+leaf = true
+size = 152
+source = "jal_target"
+address = "0x00059DBC"
+name = "func_00059DBC"
+
+[[functions]]
+leaf = true
+size = 152
+source = "jal_target"
+address = "0x00059E54"
+name = "func_00059E54"
+
+[[functions]]
+leaf = true
+size = 28
+source = "jal_target"
+address = "0x00059EEC"
+name = "func_00059EEC"
+
+[[functions]]
+leaf = true
+size = 128
+source = "jal_target"
+address = "0x00059F08"
+name = "func_00059F08"
+
+[[functions]]
+leaf = true
+size = 24
+source = "linear_sweep"
+address = "0x00059F88"
+name = "func_00059F88"
+
+[[functions]]
+leaf = false
+size = 224
+source = "prologue"
+address = "0x00059FA0"
+name = "func_00059FA0"
+
+[[functions]]
+leaf = false
+size = 560
+source = "prologue"
+address = "0x0005A080"
+name = "func_0005A080"
+
+[[functions]]
+leaf = false
+size = 572
+source = "prologue"
+address = "0x0005A2B0"
+name = "func_0005A2B0"
+
+[[functions]]
+leaf = false
+size = 640
+source = "prologue"
+address = "0x0005A4EC"
+name = "func_0005A4EC"
+
+[[functions]]
+leaf = true
+size = 20
+source = "linear_sweep"
+address = "0x0005A76C"
+name = "func_0005A76C"
+
+[[functions]]
+leaf = true
+size = 8
+source = "linear_sweep"
+address = "0x0005A780"
+name = "func_0005A780"
+
+[[functions]]
+leaf = true
+size = 64
+source = "linear_sweep"
+address = "0x0005A788"
+name = "func_0005A788"
+
+[[functions]]
+leaf = true
+size = 72
+source = "jal_target"
+address = "0x0005A7C8"
+name = "func_0005A7C8"
+
+[[functions]]
+leaf = true
+size = 48
+source = "jal_target"
+address = "0x0005A810"
+name = "func_0005A810"
+
+[[functions]]
+leaf = false
+size = 688
+source = "jal_target"
+address = "0x0005A864"
+name = "func_0005A864"
+
+[[functions]]
+leaf = false
+size = 608
+source = "jal_target"
+address = "0x0005AB14"
+name = "func_0005AB14"
+
+[[functions]]
+leaf = false
+size = 316
+source = "jal_target"
+address = "0x0005AD74"
+name = "func_0005AD74"
+
+[[functions]]
+leaf = false
+size = 316
+source = "prologue"
+address = "0x0005AEB0"
+name = "func_0005AEB0"
+
+[[functions]]
+leaf = false
+size = 52
+source = "jal_target"
+address = "0x0005AFEC"
+name = "func_0005AFEC"
+
+[[functions]]
+leaf = false
+size = 324
+source = "jal_target"
+address = "0x0005B020"
+name = "func_0005B020"
+
+[[functions]]
+leaf = true
+size = 160
+source = "jal_target"
+address = "0x0005B164"
+name = "func_0005B164"
+
+[[functions]]
+leaf = false
+size = 40
+source = "prologue"
+address = "0x0005B204"
+name = "func_0005B204"
+
+[[functions]]
+leaf = true
+size = 40
+source = "jal_target"
+address = "0x0005B22C"
+name = "func_0005B22C"
+
+[[functions]]
+leaf = true
+size = 32
+source = "jal_target"
+address = "0x0005B254"
+name = "func_0005B254"
+
+[[functions]]
+leaf = false
+size = 192
+source = "entry_point"
+address = "0x0005B274"
+name = "__start"
+
+[[functions]]
+leaf = false
+size = 88
+source = "jal_target"
+address = "0x0005B334"
+name = "func_0005B334"
+
+[[functions]]
+leaf = false
+size = 288
+source = "jal_target"
+address = "0x0005B38C"
+name = "func_0005B38C"
+
+[[functions]]
+leaf = true
+size = 16
+source = "jal_target"
+address = "0x0005B4AC"
+name = "func_0005B4AC"
+
+[[functions]]
+leaf = true
+size = 32
+source = "jal_target"
+address = "0x0005B4BC"
+name = "func_0005B4BC"
+
+[[functions]]
+leaf = false
+size = 192
+source = "jal_target"
+address = "0x0005B4DC"
+name = "func_0005B4DC"
+
+[[functions]]
+leaf = false
+size = 376
+source = "jal_target"
+address = "0x0005B59C"
+name = "func_0005B59C"
+
+[[functions]]
+leaf = false
+size = 152
+source = "jal_target"
+address = "0x0005B714"
+name = "func_0005B714"
+
+[[functions]]
+leaf = false
+size = 2192
+source = "jal_target"
+address = "0x0005B7AC"
+name = "func_0005B7AC"
+
+[[functions]]
+leaf = true
+size = 16
+source = "jal_target"
+address = "0x0005C03C"
+name = "func_0005C03C"
+
+[[functions]]
+leaf = true
+size = 16
+source = "jal_target"
+address = "0x0005C04C"
+name = "func_0005C04C"
+
+[[functions]]
+leaf = false
+size = 32
+source = "jal_target"
+address = "0x0005C08C"
+name = "func_0005C08C"
+
+[[functions]]
+leaf = false
+size = 144
+source = "jal_target"
+address = "0x0005C0AC"
+name = "func_0005C0AC"
+
+[[functions]]
+leaf = false
+size = 60
+source = "jal_target"
+address = "0x0005C13C"
+name = "func_0005C13C"
+
+[[functions]]
+leaf = false
+size = 40
+source = "prologue"
+address = "0x0005C178"
+name = "func_0005C178"
+
+[[functions]]
+leaf = false
+size = 40
+source = "prologue"
+address = "0x0005C1A0"
+name = "func_0005C1A0"
+
+[[functions]]
+leaf = false
+size = 52
+source = "prologue"
+address = "0x0005C1C8"
+name = "func_0005C1C8"
+
+[[functions]]
+leaf = false
+size = 728
+source = "jal_target"
+address = "0x0005C1FC"
+name = "func_0005C1FC"
+
+[[functions]]
+leaf = false
+size = 32
+source = "jal_target"
+address = "0x0005C4D4"
+name = "func_0005C4D4"
+
+[[functions]]
+leaf = false
+size = 708
+source = "jal_target"
+address = "0x0005C4F4"
+name = "func_0005C4F4"
+
+[[functions]]
+leaf = false
+size = 164
+source = "jal_target"
+address = "0x0005C7B8"
+name = "func_0005C7B8"
+
+[[functions]]
+leaf = false
+size = 668
+source = "jal_target"
+address = "0x0005C85C"
+name = "func_0005C85C"
+
+[[functions]]
+leaf = false
+size = 116
+source = "jal_target"
+address = "0x0005CAF8"
+name = "func_0005CAF8"
+
+[[functions]]
+leaf = true
+size = 128
+source = "jal_target"
+address = "0x0005CB6C"
+name = "func_0005CB6C"
+
+[[functions]]
+leaf = true
+size = 272
+source = "jal_target"
+address = "0x0005CBEC"
+name = "func_0005CBEC"
+
+[[functions]]
+leaf = false
+size = 336
+source = "jal_target"
+address = "0x0005CF6C"
+name = "func_0005CF6C"
+
+[[functions]]
+leaf = false
+size = 32
+source = "jal_target"
+address = "0x0005D0BC"
+name = "func_0005D0BC"
+
+[[functions]]
+leaf = true
+size = 160
+source = "jal_target"
+address = "0x0005D0DC"
+name = "func_0005D0DC"
+
+[[functions]]
+leaf = true
+size = 16
+source = "jal_target"
+address = "0x0005D17C"
+name = "func_0005D17C"
+
+[[functions]]
+leaf = true
+size = 20
+source = "jal_target"
+address = "0x0005D18C"
+name = "func_0005D18C"
+
+[[functions]]
+leaf = true
+size = 32
+source = "jal_target"
+address = "0x0005D1BC"
+name = "func_0005D1BC"
+
+[[functions]]
+leaf = true
+size = 64
+source = "jal_target"
+address = "0x0005D1DC"
+name = "func_0005D1DC"
+
+[[functions]]
+leaf = false
+size = 176
+source = "jal_target"
+address = "0x0005D21C"
+name = "func_0005D21C"
+
+[[functions]]
+leaf = false
+size = 256
+source = "jal_target"
+address = "0x0005D2CC"
+name = "func_0005D2CC"
+
+[[functions]]
+leaf = false
+size = 208
+source = "jal_target"
+address = "0x0005D3CC"
+name = "func_0005D3CC"
+
+[[functions]]
+leaf = false
+size = 204
+source = "jal_target"
+address = "0x0005D49C"
+name = "func_0005D49C"
+
+[[functions]]
+leaf = false
+size = 124
+source = "jal_target"
+address = "0x0005D568"
+name = "func_0005D568"
+
+[[functions]]
+leaf = false
+size = 40
+source = "prologue"
+address = "0x0005D5E4"
+name = "func_0005D5E4"
+
+[[functions]]
+leaf = true
+size = 204
+source = "linear_sweep"
+address = "0x0005D60C"
+name = "func_0005D60C"
+
+[[functions]]
+leaf = true
+size = 384
+source = "jal_target"
+address = "0x0005D6D8"
+name = "func_0005D6D8"
+
+[[functions]]
+leaf = false
+size = 156
+source = "jal_target"
+address = "0x0005D858"
+name = "func_0005D858"
+
+[[functions]]
+leaf = false
+size = 88
+source = "prologue"
+address = "0x0005D8F4"
+name = "func_0005D8F4"
+
+[[functions]]
+leaf = false
+size = 108
+source = "prologue"
+address = "0x0005D94C"
+name = "func_0005D94C"
+
+[[functions]]
+leaf = false
+size = 64
+source = "jal_target"
+address = "0x0005D9B8"
+name = "func_0005D9B8"
+
+[[functions]]
+leaf = true
+size = 160
+source = "jal_target"
+address = "0x0005D9F8"
+name = "func_0005D9F8"
+
+[[functions]]
+leaf = true
+size = 16
+source = "jal_target"
+address = "0x0005DA98"
+name = "func_0005DA98"
+
+[[functions]]
+leaf = true
+size = 24
+source = "jal_target"
+address = "0x0005DAA8"
+name = "func_0005DAA8"
+
+[[functions]]
+leaf = false
+size = 136
+source = "jal_target"
+address = "0x0005DAC0"
+name = "func_0005DAC0"
+
+[[functions]]
+leaf = true
+size = 352
+source = "jal_target"
+address = "0x0005DB48"
+name = "func_0005DB48"
+
+[[functions]]
+leaf = true
+size = 528
+source = "jal_target"
+address = "0x0005DCA8"
+name = "func_0005DCA8"
+
+[[functions]]
+leaf = true
+size = 48
+source = "jal_target"
+address = "0x0005DEB8"
+name = "func_0005DEB8"
+
+[[functions]]
+leaf = true
+size = 656
+source = "jal_target"
+address = "0x0005DEE8"
+name = "func_0005DEE8"
+
+[[functions]]
+leaf = true
+size = 272
+source = "jal_target"
+address = "0x0005E178"
+name = "func_0005E178"
+
+[[functions]]
+leaf = true
+size = 144
+source = "jal_target"
+address = "0x0005E288"
+name = "func_0005E288"
+
+[[functions]]
+leaf = true
+size = 48
+source = "jal_target"
+address = "0x0005E318"
+name = "func_0005E318"
+
+[[functions]]
+leaf = true
+size = 48
+source = "jal_target"
+address = "0x0005E348"
+name = "func_0005E348"
+
+[[functions]]
+leaf = false
+size = 112
+source = "jal_target"
+address = "0x0005E378"
+name = "func_0005E378"
+
+[[functions]]
+leaf = false
+size = 104
+source = "jal_target"
+address = "0x0005E3E8"
+name = "func_0005E3E8"
+
+[[functions]]
+leaf = false
+size = 796
+source = "prologue"
+address = "0x0005E450"
+name = "func_0005E450"
+
+[[functions]]
+leaf = false
+size = 104
+source = "jal_target"
+address = "0x0005E76C"
+name = "func_0005E76C"
+
+[[functions]]
+leaf = false
+size = 680
+source = "prologue"
+address = "0x0005E7D4"
+name = "func_0005E7D4"
+
+[[functions]]
+leaf = false
+size = 392
+source = "jal_target"
+address = "0x0005EA7C"
+name = "func_0005EA7C"
+
+[[functions]]
+leaf = false
+size = 68
+source = "jal_target"
+address = "0x0005EC04"
+name = "func_0005EC04"
+
+[[functions]]
+leaf = false
+size = 184
+source = "jal_target"
+address = "0x0005EC48"
+name = "func_0005EC48"
+
+[[functions]]
+leaf = false
+size = 432
+source = "prologue"
+address = "0x0005ED00"
+name = "func_0005ED00"
+
+[[functions]]
+leaf = false
+size = 184
+source = "jal_target"
+address = "0x0005EEB0"
+name = "func_0005EEB0"
+
+[[functions]]
+leaf = false
+size = 428
+source = "prologue"
+address = "0x0005EF68"
+name = "func_0005EF68"
+
+[[functions]]
+leaf = false
+size = 280
+source = "jal_target"
+address = "0x0005F114"
+name = "func_0005F114"
+
+[[functions]]
+leaf = false
+size = 264
+source = "prologue"
+address = "0x0005F22C"
+name = "func_0005F22C"
+
+[[functions]]
+leaf = false
+size = 604
+source = "jal_target"
+address = "0x0005F334"
+name = "func_0005F334"
+
+[[functions]]
+leaf = true
+size = 20
+source = "jal_target"
+address = "0x0005F590"
+name = "func_0005F590"
+
+[[functions]]
+leaf = true
+size = 284
+source = "jal_target"
+address = "0x0005F5A4"
+name = "func_0005F5A4"
+
+[[functions]]
+leaf = false
+size = 252
+source = "jal_target"
+address = "0x0005F6C0"
+name = "func_0005F6C0"
+
+[[functions]]
+leaf = false
+size = 116
+source = "jal_target"
+address = "0x0005F7BC"
+name = "func_0005F7BC"
+
+[[functions]]
+leaf = true
+size = 84
+source = "jal_target"
+address = "0x0005F830"
+name = "func_0005F830"
+
+[[functions]]
+leaf = false
+size = 172
+source = "prologue"
+address = "0x0005F884"
+name = "func_0005F884"
+
+[[functions]]
+leaf = true
+size = 92
+source = "jal_target"
+address = "0x0005F930"
+name = "func_0005F930"
+
+[[functions]]
+leaf = false
+size = 48
+source = "jal_target"
+address = "0x0005F98C"
+name = "func_0005F98C"
+
+[[functions]]
+leaf = true
+size = 64
+source = "jal_target"
+address = "0x0005F9BC"
+name = "func_0005F9BC"
+
+[[functions]]
+leaf = true
+size = 48
+source = "jal_target"
+address = "0x0005F9FC"
+name = "func_0005F9FC"
+
+[[functions]]
+leaf = true
+size = 32
+source = "jal_target"
+address = "0x0005FA2C"
+name = "func_0005FA2C"
+
+[[functions]]
+leaf = true
+size = 16
+source = "jal_target"
+address = "0x0005FA4C"
+name = "func_0005FA4C"
+
+[[functions]]
+leaf = true
+size = 48
+source = "jal_target"
+address = "0x0005FA5C"
+name = "func_0005FA5C"
+
+[[functions]]
+leaf = true
+size = 112
+source = "jal_target"
+address = "0x0005FA8C"
+name = "func_0005FA8C"
+
+[[functions]]
+leaf = true
+size = 96
+source = "jal_target"
+address = "0x0005FAFC"
+name = "func_0005FAFC"
+
+[[functions]]
+leaf = true
+size = 16
+source = "jal_target"
+address = "0x0005FB5C"
+name = "func_0005FB5C"
+
+[[functions]]
+leaf = true
+size = 16
+source = "jal_target"
+address = "0x0005FB6C"
+name = "func_0005FB6C"
+
+[[functions]]
+leaf = true
+size = 160
+source = "jal_target"
+address = "0x0005FB7C"
+name = "func_0005FB7C"
+
+[[functions]]
+leaf = false
+size = 60
+source = "jal_target"
+address = "0x0005FC1C"
+name = "func_0005FC1C"
+
+[[functions]]
+leaf = true
+size = 148
+source = "jal_target"
+address = "0x0005FC58"
+name = "func_0005FC58"
+
+[[functions]]
+leaf = true
+size = 16
+source = "jal_target"
+address = "0x0005FCEC"
+name = "func_0005FCEC"
+
+[[functions]]
+leaf = true
+size = 48
+source = "jal_target"
+address = "0x0005FCFC"
+name = "func_0005FCFC"
+
+[[functions]]
+leaf = true
+size = 16
+source = "jal_target"
+address = "0x0005FD2C"
+name = "func_0005FD2C"
+
+[[functions]]
+leaf = true
+size = 16
+source = "jal_target"
+address = "0x0005FD3C"
+name = "func_0005FD3C"
+
+[[functions]]
+leaf = false
+size = 96
+source = "jal_target"
+address = "0x0005FD4C"
+name = "func_0005FD4C"
+
+[[functions]]
+leaf = true
+size = 80
+source = "jal_target"
+address = "0x0005FDAC"
+name = "func_0005FDAC"
+
+[[functions]]
+leaf = false
+size = 1248
+source = "jal_target"
+address = "0x0005FDFC"
+name = "func_0005FDFC"
+
+[[functions]]
+leaf = false
+size = 32
+source = "jal_target"
+address = "0x000602DC"
+name = "func_000602DC"
+
+[[functions]]
+leaf = true
+size = 48
+source = "jal_target"
+address = "0x000602FC"
+name = "func_000602FC"
+
+[[functions]]
+leaf = false
+size = 320
+source = "jal_target"
+address = "0x0006032C"
+name = "func_0006032C"
+
+[[functions]]
+leaf = false
+size = 64
+source = "jal_target"
+address = "0x0006046C"
+name = "func_0006046C"
+
+[[functions]]
+leaf = true
+size = 896
+source = "jal_target"
+address = "0x000604AC"
+name = "func_000604AC"
+
+[[functions]]
+leaf = true
+size = 32
+source = "jal_target"
+address = "0x0006082C"
+name = "func_0006082C"
+
+[[functions]]
+leaf = true
+size = 448
+source = "jal_target"
+address = "0x0006084C"
+name = "func_0006084C"
+
+[[functions]]
+leaf = false
+size = 32
+source = "jal_target"
+address = "0x00060A0C"
+name = "func_00060A0C"
+
+[[functions]]
+leaf = true
+size = 48
+source = "jal_target"
+address = "0x00060A2C"
+name = "func_00060A2C"
+
+[[functions]]
+leaf = false
+size = 144
+source = "jal_target"
+address = "0x00060A5C"
+name = "func_00060A5C"
+
+[[functions]]
+leaf = false
+size = 48
+source = "jal_target"
+address = "0x00060AEC"
+name = "func_00060AEC"
+
+[[functions]]
+leaf = false
+size = 240
+source = "jal_target"
+address = "0x00060B1C"
+name = "func_00060B1C"
+
+[[functions]]
+leaf = false
+size = 64
+source = "jal_target"
+address = "0x00060C0C"
+name = "func_00060C0C"
+
+[[functions]]
+leaf = false
+size = 128
+source = "jal_target"
+address = "0x00060C4C"
+name = "func_00060C4C"
+
+[[functions]]
+leaf = false
+size = 1008
+source = "jal_target"
+address = "0x00060CCC"
+name = "func_00060CCC"
+
+[[functions]]
+leaf = false
+size = 464
+source = "jal_target"
+address = "0x000610BC"
+name = "func_000610BC"
+
+[[functions]]
+leaf = false
+size = 1536
+source = "jal_target"
+address = "0x0006128C"
+name = "func_0006128C"
+
+[[functions]]
+leaf = true
+size = 64
+source = "jal_target"
+address = "0x0006188C"
+name = "func_0006188C"
+
+[[functions]]
+leaf = false
+size = 2332
+source = "jal_target"
+address = "0x000618CC"
+name = "func_000618CC"
+
+[[functions]]
+leaf = true
+size = 44
+source = "jal_target"
+address = "0x000621E8"
+name = "func_000621E8"
+
+[[functions]]
+leaf = false
+size = 424
+source = "jal_target"
+address = "0x00062214"
+name = "func_00062214"
+
+[[functions]]
+leaf = false
+size = 52
+source = "jal_target"
+address = "0x000623BC"
+name = "func_000623BC"
+
+[[functions]]
+leaf = false
+size = 124
+source = "jal_target"
+address = "0x000623F0"
+name = "func_000623F0"
+
+[[functions]]
+leaf = false
+size = 32
+source = "jal_target"
+address = "0x0006246C"
+name = "func_0006246C"
+
+[[functions]]
+leaf = false
+size = 36
+source = "jal_target"
+address = "0x0006248C"
+name = "func_0006248C"
+
+[[functions]]
+leaf = false
+size = 240
+source = "jal_target"
+address = "0x000624B0"
+name = "func_000624B0"
+
+[[functions]]
+leaf = false
+size = 144
+source = "jal_target"
+address = "0x000625A0"
+name = "func_000625A0"
+
+[[functions]]
+leaf = false
+size = 140
+source = "jal_target"
+address = "0x00062630"
+name = "func_00062630"
+
+[[functions]]
+leaf = false
+size = 148
+source = "jal_target"
+address = "0x000626BC"
+name = "func_000626BC"
+
+[[functions]]
+leaf = false
+size = 148
+source = "jal_target"
+address = "0x00062750"
+name = "func_00062750"
+
+[[functions]]
+leaf = true
+size = 24
+source = "linear_sweep"
+address = "0x000627E4"
+name = "func_000627E4"
+
+[[functions]]
+leaf = false
+size = 132
+source = "jal_target"
+address = "0x000627FC"
+name = "func_000627FC"
+
+[[functions]]
+leaf = false
+size = 132
+source = "jal_target"
+address = "0x00062880"
+name = "func_00062880"
+
+[[functions]]
+leaf = false
+size = 44
+source = "prologue"
+address = "0x00062904"
+name = "func_00062904"
+
+[[functions]]
+leaf = false
+size = 144
+source = "jal_target"
+address = "0x00062930"
+name = "func_00062930"
+
+[[functions]]
+leaf = true
+size = 64
+source = "jal_target"
+address = "0x000629C0"
+name = "func_000629C0"
+
+[[functions]]
+leaf = false
+size = 48
+source = "jal_target"
+address = "0x00062A00"
+name = "func_00062A00"
+
+[[functions]]
+leaf = true
+size = 192
+source = "jal_target"
+address = "0x00062A30"
+name = "func_00062A30"
+
+[[functions]]
+leaf = true
+size = 32
+source = "jal_target"
+address = "0x00062AF0"
+name = "func_00062AF0"
+
+[[functions]]
+leaf = true
+size = 32
+source = "jal_target"
+address = "0x00062B10"
+name = "func_00062B10"
+
+[[functions]]
+leaf = true
+size = 176
+source = "jal_target"
+address = "0x00062B30"
+name = "func_00062B30"
+
+[[functions]]
+leaf = true
+size = 16
+source = "jal_target"
+address = "0x00062BE0"
+name = "func_00062BE0"
+
+[[functions]]
+leaf = false
+size = 88
+source = "jal_target"
+address = "0x00062C00"
+name = "func_00062C00"
+
+[[functions]]
+leaf = false
+size = 108
+source = "linear_sweep"
+address = "0x00062C58"
+name = "func_00062C58"
+
+[[functions]]
+leaf = true
+size = 44
+source = "linear_sweep"
+address = "0x00062CC4"
+name = "func_00062CC4"
+
+[[functions]]
+leaf = true
+size = 48
+source = "jal_target"
+address = "0x00062CF0"
+name = "func_00062CF0"
+
+[[functions]]
+leaf = false
+size = 76
+source = "jal_target"
+address = "0x00062D20"
+name = "func_00062D20"
+
+[[functions]]
+leaf = false
+size = 384
+source = "linear_sweep"
+address = "0x00062D6C"
+name = "func_00062D6C"
+
+[[functions]]
+leaf = true
+size = 172
+source = "linear_sweep"
+address = "0x00062EEC"
+name = "func_00062EEC"
+
+[[functions]]
+leaf = true
+size = 48
+source = "jal_target"
+address = "0x00062F98"
+name = "func_00062F98"
+
+[[functions]]
+leaf = true
+size = 16
+source = "jal_target"
+address = "0x00063030"
+name = "func_00063030"
+
+[[functions]]
+leaf = false
+size = 1380
+source = "jal_target"
+address = "0x00063050"
+name = "func_00063050"
+
+[[functions]]
+leaf = false
+size = 640
+source = "jal_target"
+address = "0x000635B4"
+name = "func_000635B4"
+
+[[functions]]
+leaf = false
+size = 712
+source = "jal_target"
+address = "0x00063834"
+name = "func_00063834"
+
+[[functions]]
+leaf = false
+size = 1036
+source = "jal_target"
+address = "0x00063AFC"
+name = "func_00063AFC"
+
+[[functions]]
+leaf = true
+size = 212
+source = "jal_target"
+address = "0x00063F08"
+name = "func_00063F08"
+
+[[functions]]
+leaf = true
+size = 240
+source = "jal_target"
+address = "0x00063FDC"
+name = "func_00063FDC"
+
+[[functions]]
+leaf = false
+size = 480
+source = "jal_target"
+address = "0x000640CC"
+name = "func_000640CC"
+
+[[functions]]
+leaf = true
+size = 12
+source = "linear_sweep"
+address = "0x00064414"
+name = "func_00064414"
+
+[[functions]]
+leaf = false
+size = 220
+source = "linear_sweep"
+address = "0x00064420"
+name = "func_00064420"
+
+[[functions]]
+leaf = false
+size = 92
+source = "jal_target"
+address = "0x0006450C"
+name = "func_0006450C"
+
+[[functions]]
+leaf = false
+size = 104
+source = "linear_sweep"
+address = "0x00064568"
+name = "func_00064568"
+
+[[functions]]
+leaf = false
+size = 400
+source = "linear_sweep"
+address = "0x000645D0"
+name = "func_000645D0"
+
+[[functions]]
+leaf = false
+size = 820
+source = "jal_target"
+address = "0x00064760"
+name = "func_00064760"
+
+[[functions]]
+leaf = false
+size = 240
+source = "jal_target"
+address = "0x00064A94"
+name = "func_00064A94"
+
+[[functions]]
+leaf = false
+size = 548
+source = "jal_target"
+address = "0x00064B84"
+name = "func_00064B84"
+
+[[functions]]
+leaf = false
+size = 636
+source = "jal_target"
+address = "0x00064DA8"
+name = "func_00064DA8"
+
+[[functions]]
+leaf = false
+size = 144
+source = "jal_target"
+address = "0x00065024"
+name = "func_00065024"
+
+[[functions]]
+leaf = true
+size = 40
+source = "jal_target"
+address = "0x000650B4"
+name = "func_000650B4"
+
+[[functions]]
+leaf = true
+size = 16
+source = "jal_target"
+address = "0x000650DC"
+name = "func_000650DC"
+
+[[functions]]
+leaf = false
+size = 132
+source = "jal_target"
+address = "0x000650EC"
+name = "func_000650EC"
+
+[[functions]]
+leaf = false
+size = 624
+source = "jal_target"
+address = "0x00065170"
+name = "func_00065170"
+
+[[functions]]
+leaf = true
+size = 56
+source = "jal_target"
+address = "0x000653E0"
+name = "func_000653E0"
+
+[[functions]]
+leaf = false
+size = 212
+source = "jal_target"
+address = "0x00065418"
+name = "func_00065418"
+
+[[functions]]
+leaf = false
+size = 168
+source = "prologue"
+address = "0x000654EC"
+name = "func_000654EC"
+
+[[functions]]
+leaf = true
+size = 1016
+source = "linear_sweep"
+address = "0x00065594"
+name = "func_00065594"
+
+[[functions]]
+leaf = true
+size = 32
+source = "jal_target"
+address = "0x0006598C"
+name = "func_0006598C"
+
+[[functions]]
+leaf = true
+size = 20
+source = "jal_target"
+address = "0x000659AC"
+name = "func_000659AC"
+
+[[functions]]
+leaf = true
+size = 32
+source = "jal_target"
+address = "0x000659C0"
+name = "func_000659C0"
+
+[[functions]]
+leaf = true
+size = 32
+source = "jal_target"
+address = "0x000659E0"
+name = "func_000659E0"
+
+[[functions]]
+leaf = true
+size = 32
+source = "jal_target"
+address = "0x00065A00"
+name = "func_00065A00"
+
+[[functions]]
+leaf = true
+size = 20
+source = "jal_target"
+address = "0x00065A20"
+name = "func_00065A20"
+
+[[functions]]
+leaf = true
+size = 32
+source = "jal_target"
+address = "0x00065A34"
+name = "func_00065A34"
+
+[[functions]]
+leaf = true
+size = 160
+source = "jal_target"
+address = "0x00065A54"
+name = "func_00065A54"
+
+[[functions]]
+leaf = false
+size = 72
+source = "prologue"
+address = "0x00065AF4"
+name = "func_00065AF4"
+
+[[functions]]
+leaf = false
+size = 216
+source = "linear_sweep"
+address = "0x00065B3C"
+name = "func_00065B3C"
+
+[[functions]]
+leaf = false
+size = 172
+source = "linear_sweep"
+address = "0x00065C14"
+name = "func_00065C14"
+
+[[functions]]
+leaf = false
+size = 284
+source = "prologue"
+address = "0x00065CC0"
+name = "func_00065CC0"
+
+[[functions]]
+leaf = false
+size = 1540
+source = "linear_sweep"
+address = "0x00065DDC"
+name = "func_00065DDC"
+
+[[functions]]
+leaf = true
+size = 24
+source = "jal_target"
+address = "0x000663E0"
+name = "func_000663E0"
+
+[[functions]]
+leaf = true
+size = 16
+source = "jal_target"
+address = "0x000663F8"
+name = "func_000663F8"
+
+[[functions]]
+leaf = true
+size = 16
+source = "jal_target"
+address = "0x00066408"
+name = "func_00066408"
+
+[[functions]]
+leaf = true
+size = 112
+source = "jal_target"
+address = "0x00066418"
+name = "func_00066418"
+
+[[functions]]
+leaf = true
+size = 256
+source = "jal_target"
+address = "0x00066488"
+name = "func_00066488"
+
+[[functions]]
+leaf = true
+size = 16
+source = "jal_target"
+address = "0x00066598"
+name = "func_00066598"
+
+[[functions]]
+leaf = false
+size = 52
+source = "prologue"
+address = "0x000665A8"
+name = "func_000665A8"
+
+[[functions]]
+leaf = false
+size = 628
+source = "prologue"
+address = "0x000665DC"
+name = "func_000665DC"
+
+[[functions]]
+leaf = false
+size = 208
+source = "prologue"
+address = "0x00066850"
+name = "func_00066850"
+
+[[functions]]
+leaf = false
+size = 488
+source = "jal_target"
+address = "0x00066920"
+name = "func_00066920"
+
+[[functions]]
+leaf = false
+size = 232
+source = "jal_target"
+address = "0x00066DA8"
+name = "func_00066DA8"
+
+[[functions]]
+leaf = false
+size = 120
+source = "jal_target"
+address = "0x00066E90"
+name = "func_00066E90"
+
+[[functions]]
+leaf = false
+size = 240
+source = "jal_target"
+address = "0x00066F08"
+name = "func_00066F08"
+
+[[functions]]
+leaf = true
+size = 104
+source = "linear_sweep"
+address = "0x00066FF8"
+name = "func_00066FF8"
+
+[[functions]]
+leaf = false
+size = 244
+source = "prologue"
+address = "0x00067060"
+name = "func_00067060"
+
+[[functions]]
+leaf = true
+size = 16
+source = "jal_target"
+address = "0x00067154"
+name = "func_00067154"
+
+[[functions]]
+leaf = true
+size = 188
+source = "linear_sweep"
+address = "0x00067164"
+name = "func_00067164"
+
+[[functions]]
+leaf = false
+size = 636
+source = "prologue"
+address = "0x00067220"
+name = "func_00067220"
+
+[[functions]]
+leaf = true
+size = 32
+source = "linear_sweep"
+address = "0x0006749C"
+name = "func_0006749C"
+
+[[functions]]
+leaf = false
+size = 272
+source = "prologue"
+address = "0x000674BC"
+name = "func_000674BC"
+
+[[functions]]
+leaf = false
+size = 620
+source = "prologue"
+address = "0x000675CC"
+name = "func_000675CC"
+
+[[functions]]
+leaf = false
+size = 224
+source = "jal_target"
+address = "0x00067838"
+name = "func_00067838"
+
+[[functions]]
+leaf = true
+size = 48
+source = "linear_sweep"
+address = "0x00067918"
+name = "func_00067918"
+
+[[functions]]
+leaf = true
+size = 16
+source = "jal_target"
+address = "0x00067948"
+name = "func_00067948"
+
+[[functions]]
+leaf = true
+size = 16
+source = "jal_target"
+address = "0x00067958"
+name = "func_00067958"
+
+[[functions]]
+leaf = false
+size = 224
+source = "jal_target"
+address = "0x00067968"
+name = "func_00067968"
+
+[[functions]]
+leaf = true
+size = 16
+source = "jal_target"
+address = "0x00067A48"
+name = "func_00067A48"
+
+[[functions]]
+leaf = false
+size = 124
+source = "jal_target"
+address = "0x00067A58"
+name = "func_00067A58"
+
+[[functions]]
+leaf = false
+size = 108
+source = "jal_target"
+address = "0x00067AD4"
+name = "func_00067AD4"
+
+[[functions]]
+leaf = true
+size = 24
+source = "jal_target"
+address = "0x00067B40"
+name = "func_00067B40"
+
+[[functions]]
+leaf = true
+size = 20
+source = "linear_sweep"
+address = "0x00067B58"
+name = "func_00067B58"
+
+[[functions]]
+leaf = true
+size = 20
+source = "linear_sweep"
+address = "0x00067B6C"
+name = "func_00067B6C"
+
+[[functions]]
+leaf = true
+size = 20
+source = "linear_sweep"
+address = "0x00067B80"
+name = "func_00067B80"
+
+[[functions]]
+leaf = true
+size = 20
+source = "linear_sweep"
+address = "0x00067B94"
+name = "func_00067B94"
+
+[[functions]]
+leaf = true
+size = 20
+source = "linear_sweep"
+address = "0x00067BA8"
+name = "func_00067BA8"
+
+[[functions]]
+leaf = true
+size = 20
+source = "linear_sweep"
+address = "0x00067BBC"
+name = "func_00067BBC"
+
+[[functions]]
+leaf = true
+size = 20
+source = "linear_sweep"
+address = "0x00067BD0"
+name = "func_00067BD0"
+
+[[functions]]
+leaf = true
+size = 20
+source = "linear_sweep"
+address = "0x00067BE4"
+name = "func_00067BE4"
+
+[[functions]]
+leaf = false
+size = 476
+source = "jal_target"
+address = "0x00067BF8"
+name = "func_00067BF8"
+
+[[functions]]
+leaf = false
+size = 264
+source = "jal_target"
+address = "0x00067DD4"
+name = "func_00067DD4"
+
+[[functions]]
+leaf = false
+size = 216
+source = "jal_target"
+address = "0x00067EDC"
+name = "func_00067EDC"
+
+[[functions]]
+leaf = false
+size = 216
+source = "jal_target"
+address = "0x00067FB4"
+name = "func_00067FB4"
+
+[[functions]]
+leaf = true
+size = 60
+source = "jal_target"
+address = "0x0006808C"
+name = "func_0006808C"
+
+[[functions]]
+leaf = true
+size = 60
+source = "jal_target"
+address = "0x000680C8"
+name = "func_000680C8"
+
+[[functions]]
+leaf = true
+size = 16
+source = "jal_target"
+address = "0x00068104"
+name = "func_00068104"
+
+[[functions]]
+leaf = false
+size = 64
+source = "jal_target"
+address = "0x00068114"
+name = "func_00068114"
+
+[[functions]]
+leaf = true
+size = 16
+source = "jal_target"
+address = "0x00068154"
+name = "func_00068154"
+
+[[functions]]
+leaf = true
+size = 16
+source = "jal_target"
+address = "0x00068184"
+name = "func_00068184"
+
+[[functions]]
+leaf = false
+size = 412
+source = "jal_target"
+address = "0x000681B4"
+name = "func_000681B4"
+
+[[functions]]
+leaf = false
+size = 260
+source = "prologue"
+address = "0x00068350"
+name = "func_00068350"
+
+[[functions]]
+leaf = false
+size = 976
+source = "jal_target"
+address = "0x00068464"
+name = "func_00068464"
+
+[[functions]]
+leaf = false
+size = 1728
+source = "jal_target"
+address = "0x00068834"
+name = "func_00068834"
+
+[[functions]]
+leaf = false
+size = 144
+source = "jal_target"
+address = "0x00068EF4"
+name = "func_00068EF4"
+
+[[functions]]
+leaf = false
+size = 72
+source = "jal_target"
+address = "0x00068F84"
+name = "func_00068F84"
+
+[[functions]]
+leaf = false
+size = 640
+source = "jal_target"
+address = "0x00068FDC"
+name = "func_00068FDC"
+
+[[functions]]
+leaf = false
+size = 448
+source = "jal_target"
+address = "0x0006925C"
+name = "func_0006925C"
+
+[[functions]]
+leaf = false
+size = 188
+source = "linear_sweep"
+address = "0x0006941C"
+name = "func_0006941C"
+
+[[functions]]
+leaf = false
+size = 640
+source = "jal_target"
+address = "0x000694D8"
+name = "func_000694D8"
+
+[[functions]]
+leaf = false
+size = 132
+source = "jal_target"
+address = "0x00069758"
+name = "func_00069758"
+
+[[functions]]
+leaf = true
+size = 68
+source = "jal_target"
+address = "0x000697DC"
+name = "func_000697DC"
+
+[[functions]]
+leaf = true
+size = 164
+source = "jal_target"
+address = "0x00069820"
+name = "func_00069820"
+
+[[functions]]
+leaf = true
+size = 88
+source = "linear_sweep"
+address = "0x000698C4"
+name = "func_000698C4"
+
+[[functions]]
+leaf = true
+size = 40
+source = "jal_target"
+address = "0x0006991C"
+name = "func_0006991C"
+
+[[functions]]
+leaf = true
+size = 40
+source = "jal_target"
+address = "0x00069944"
+name = "func_00069944"
+
+[[functions]]
+leaf = true
+size = 104
+source = "jal_target"
+address = "0x0006996C"
+name = "func_0006996C"
+
+[[functions]]
+leaf = true
+size = 144
+source = "jal_target"
+address = "0x000699D4"
+name = "func_000699D4"
+
+[[functions]]
+leaf = true
+size = 1232
+source = "jal_target"
+address = "0x00069A64"
+name = "func_00069A64"
+
+[[functions]]
+leaf = false
+size = 416
+source = "jal_target"
+address = "0x00069F34"
+name = "func_00069F34"
+
+[[functions]]
+leaf = true
+size = 704
+source = "jal_target"
+address = "0x0006A104"
+name = "func_0006A104"
+
+[[functions]]
+leaf = true
+size = 208
+source = "jal_target"
+address = "0x0006A414"
+name = "func_0006A414"
+
+[[functions]]
+leaf = true
+size = 304
+source = "jal_target"
+address = "0x0006A4E4"
+name = "func_0006A4E4"
+
+[[functions]]
+leaf = false
+size = 32
+source = "jal_target"
+address = "0x0006A614"
+name = "func_0006A614"
+
+[[functions]]
+leaf = true
+size = 64
+source = "jal_target"
+address = "0x0006A634"
+name = "func_0006A634"
+
+[[functions]]
+leaf = false
+size = 140
+source = "jal_target"
+address = "0x0006A674"
+name = "func_0006A674"
+
+[[functions]]
+leaf = false
+size = 96
+source = "jal_target"
+address = "0x0006A720"
+name = "func_0006A720"
+
+[[functions]]
+leaf = false
+size = 32
+source = "jal_target"
+address = "0x0006A780"
+name = "func_0006A780"
+
+[[functions]]
+leaf = false
+size = 32
+source = "jal_target"
+address = "0x0006A7A0"
+name = "func_0006A7A0"
+
+[[functions]]
+leaf = true
+size = 16
+source = "jal_target"
+address = "0x0006A7C0"
+name = "func_0006A7C0"
+
+[[functions]]
+leaf = true
+size = 16
+source = "jal_target"
+address = "0x0006A7F0"
+name = "func_0006A7F0"
+
+[[functions]]
+leaf = true
+size = 16
+source = "jal_target"
+address = "0x0006A800"
+name = "func_0006A800"
+
+[[functions]]
+leaf = true
+size = 16
+source = "jal_target"
+address = "0x0006A820"
+name = "func_0006A820"
+
+[[functions]]
+leaf = true
+size = 16
+source = "jal_target"
+address = "0x0006A830"
+name = "func_0006A830"
+
+[[functions]]
+leaf = true
+size = 16
+source = "jal_target"
+address = "0x0006A840"
+name = "func_0006A840"
+
+[[functions]]
+leaf = true
+size = 16
+source = "jal_target"
+address = "0x0006A850"
+name = "func_0006A850"
+
+[[functions]]
+leaf = true
+size = 16
+source = "jal_target"
+address = "0x0006A860"
+name = "func_0006A860"
+
+[[functions]]
+leaf = true
+size = 16
+source = "jal_target"
+address = "0x0006A870"
+name = "func_0006A870"
+
+[[functions]]
+leaf = true
+size = 16
+source = "jal_target"
+address = "0x0006A880"
+name = "func_0006A880"
+
+[[functions]]
+leaf = false
+size = 68
+source = "jal_target"
+address = "0x0006A890"
+name = "func_0006A890"
+
+[[functions]]
+leaf = true
+size = 44
+source = "linear_sweep"
+address = "0x0006A8D4"
+name = "func_0006A8D4"
+
+[[functions]]
+leaf = true
+size = 68
+source = "linear_sweep"
+address = "0x0006A900"
+name = "func_0006A900"
+
+[[functions]]
+leaf = false
+size = 40
+source = "linear_sweep"
+address = "0x0006A944"
+name = "func_0006A944"
+
+[[functions]]
+leaf = false
+size = 148
+source = "jal_target"
+address = "0x0006A96C"
+name = "func_0006A96C"
+
+[[functions]]
+leaf = false
+size = 112
+source = "jal_target"
+address = "0x0006AA00"
+name = "func_0006AA00"
+
+[[functions]]
+leaf = true
+size = 64
+source = "jal_target"
+address = "0x0006AA70"
+name = "func_0006AA70"
+
+[[functions]]
+leaf = true
+size = 16
+source = "jal_target"
+address = "0x0006AAB0"
+name = "func_0006AAB0"
+
+[[functions]]
+leaf = true
+size = 16
+source = "jal_target"
+address = "0x0006AAC0"
+name = "func_0006AAC0"
+
+[[functions]]
+leaf = true
+size = 480
+source = "jal_target"
+address = "0x0006AAD0"
+name = "func_0006AAD0"
+
+[[functions]]
+leaf = false
+size = 100
+source = "linear_sweep"
+address = "0x0006ACB0"
+name = "func_0006ACB0"
+
+[[functions]]
+leaf = false
+size = 80
+source = "linear_sweep"
+address = "0x0006AD14"
+name = "func_0006AD14"
+
+[[functions]]
+leaf = true
+size = 64
+source = "linear_sweep"
+address = "0x0006AD64"
+name = "func_0006AD64"
+
+[[functions]]
+leaf = true
+size = 52
+source = "linear_sweep"
+address = "0x0006ADA4"
+name = "func_0006ADA4"
+
+[[functions]]
+leaf = true
+size = 44
+source = "linear_sweep"
+address = "0x0006ADD8"
+name = "func_0006ADD8"
+
+[[functions]]
+leaf = true
+size = 8
+source = "linear_sweep"
+address = "0x0006AE04"
+name = "func_0006AE04"
+
+[[functions]]
+leaf = true
+size = 16
+source = "linear_sweep"
+address = "0x0006AE0C"
+name = "func_0006AE0C"
+
+[[functions]]
+leaf = false
+size = 120
+source = "linear_sweep"
+address = "0x0006AE1C"
+name = "func_0006AE1C"
+
+[[functions]]
+leaf = true
+size = 96
+source = "linear_sweep"
+address = "0x0006AE94"
+name = "func_0006AE94"
+
+[[functions]]
+leaf = true
+size = 16
+source = "linear_sweep"
+address = "0x0006AEF4"
+name = "func_0006AEF4"
+
+[[functions]]
+leaf = true
+size = 16
+source = "linear_sweep"
+address = "0x0006AF04"
+name = "func_0006AF04"
+
+[[functions]]
+leaf = true
+size = 16
+source = "linear_sweep"
+address = "0x0006AF14"
+name = "func_0006AF14"
+
+[[functions]]
+leaf = true
+size = 704
+source = "linear_sweep"
+address = "0x0006AF24"
+name = "func_0006AF24"
+
+[[functions]]
+leaf = true
+size = 96
+source = "linear_sweep"
+address = "0x0006B1E4"
+name = "func_0006B1E4"
+
+[[functions]]
+leaf = true
+size = 28
+source = "linear_sweep"
+address = "0x0006B244"
+name = "func_0006B244"
+
+[[functions]]
+leaf = true
+size = 192
+source = "linear_sweep"
+address = "0x0006B260"
+name = "func_0006B260"
+
+[[functions]]
+leaf = true
+size = 28
+source = "linear_sweep"
+address = "0x0006B320"
+name = "func_0006B320"
+
+[[functions]]
+leaf = true
+size = 172
+source = "linear_sweep"
+address = "0x0006B33C"
+name = "func_0006B33C"
+
+[[functions]]
+leaf = true
+size = 52
+source = "linear_sweep"
+address = "0x0006B3E8"
+name = "func_0006B3E8"
+
+[[functions]]
+leaf = true
+size = 140
+source = "linear_sweep"
+address = "0x0006B41C"
+name = "func_0006B41C"
+
+[[functions]]
+leaf = true
+size = 156
+source = "linear_sweep"
+address = "0x0006B4A8"
+name = "func_0006B4A8"
+
+[[functions]]
+leaf = true
+size = 76
+source = "linear_sweep"
+address = "0x0006B544"
+name = "func_0006B544"
+
+[[functions]]
+leaf = true
+size = 132
+source = "linear_sweep"
+address = "0x0006B590"
+name = "func_0006B590"
+
+[[functions]]
+leaf = true
+size = 108
+source = "linear_sweep"
+address = "0x0006B614"
+name = "func_0006B614"
+
+[[functions]]
+leaf = true
+size = 376
+source = "linear_sweep"
+address = "0x0006B680"
+name = "func_0006B680"
+
+[[functions]]
+leaf = true
+size = 48
+source = "linear_sweep"
+address = "0x0006B7F8"
+name = "func_0006B7F8"
+
+[[functions]]
+leaf = true
+size = 188
+source = "linear_sweep"
+address = "0x0006B828"
+name = "func_0006B828"
+
+[[functions]]
+leaf = false
+size = 16956
+source = "linear_sweep"
+address = "0x0006B8E4"
+name = "func_0006B8E4"
+
+[[functions]]
+leaf = false
+size = 684
+source = "linear_sweep"
+address = "0x0006FB20"
+name = "func_0006FB20"
+
+[[functions]]
+leaf = false
+size = 408
+source = "linear_sweep"
+address = "0x0006FDCC"
+name = "func_0006FDCC"
+
+[[functions]]
+leaf = false
+size = 212
+source = "linear_sweep"
+address = "0x0006FF64"
+name = "func_0006FF64"
+
+[[functions]]
+leaf = false
+size = 216
+source = "linear_sweep"
+address = "0x00070038"
+name = "func_00070038"
+
+[[functions]]
+leaf = false
+size = 264
+source = "linear_sweep"
+address = "0x00070110"
+name = "func_00070110"
+
+[[functions]]
+leaf = false
+size = 276
+source = "linear_sweep"
+address = "0x00070218"
+name = "func_00070218"
+
+[[functions]]
+leaf = false
+size = 316
+source = "linear_sweep"
+address = "0x0007032C"
+name = "func_0007032C"
+
+[[functions]]
+leaf = false
+size = 6800
+source = "linear_sweep"
+address = "0x00070468"
+name = "func_00070468"
+
+[[functions]]
+leaf = false
+size = 8768
+source = "linear_sweep"
+address = "0x00071EF8"
+name = "func_00071EF8"
+
+[[functions]]
+leaf = true
+size = 32
+source = "linear_sweep"
+address = "0x00074138"
+name = "func_00074138"
+
+[[functions]]
+leaf = false
+size = 316
+source = "linear_sweep"
+address = "0x00074158"
+name = "func_00074158"
+
+[[functions]]
+leaf = false
+size = 4328
+source = "linear_sweep"
+address = "0x00074294"
+name = "func_00074294"
+
+[[functions]]
+leaf = false
+size = 3748
+source = "linear_sweep"
+address = "0x0007537C"
+name = "func_0007537C"
+
+[[functions]]
+leaf = true
+size = 60
+source = "linear_sweep"
+address = "0x00076220"
+name = "func_00076220"
+
+[[functions]]
+leaf = true
+size = 20
+source = "linear_sweep"
+address = "0x0007625C"
+name = "func_0007625C"
+
+[[functions]]
+leaf = true
+size = 180
+source = "linear_sweep"
+address = "0x00076270"
+name = "func_00076270"
+
+[[functions]]
+leaf = true
+size = 180
+source = "linear_sweep"
+address = "0x00076324"
+name = "func_00076324"
+
+[[functions]]
+leaf = true
+size = 16
+source = "linear_sweep"
+address = "0x000763D8"
+name = "func_000763D8"
+
+[[functions]]
+leaf = true
+size = 92
+source = "linear_sweep"
+address = "0x000763E8"
+name = "func_000763E8"
+
+[[functions]]
+leaf = true
+size = 612
+source = "linear_sweep"
+address = "0x00076444"
+name = "func_00076444"
+
+[[functions]]
+leaf = true
+size = 128
+source = "linear_sweep"
+address = "0x000766A8"
+name = "func_000766A8"
+
+[[functions]]
+leaf = true
+size = 104
+source = "linear_sweep"
+address = "0x00076728"
+name = "func_00076728"
+
+[[functions]]
+leaf = true
+size = 20
+source = "linear_sweep"
+address = "0x00076790"
+name = "func_00076790"
+
+[[functions]]
+leaf = true
+size = 80
+source = "linear_sweep"
+address = "0x000767A4"
+name = "func_000767A4"
+
+[[functions]]
+leaf = true
+size = 56
+source = "linear_sweep"
+address = "0x000767F4"
+name = "func_000767F4"
+
+[[functions]]
+leaf = true
+size = 116
+source = "linear_sweep"
+address = "0x0007682C"
+name = "func_0007682C"
+
+[[functions]]
+leaf = true
+size = 180
+source = "linear_sweep"
+address = "0x000768A0"
+name = "func_000768A0"
+
+[[functions]]
+leaf = true
+size = 2104
+source = "linear_sweep"
+address = "0x00076954"
+name = "func_00076954"
+
+[[functions]]
+leaf = true
+size = 44
+source = "linear_sweep"
+address = "0x0007718C"
+name = "func_0007718C"
+
+[[functions]]
+leaf = false
+size = 2352
+source = "linear_sweep"
+address = "0x000771B8"
+name = "func_000771B8"
+
+[[functions]]
+leaf = false
+size = 5400
+source = "linear_sweep"
+address = "0x00077AE8"
+name = "func_00077AE8"
+
+[[passthroughs]]
+library = "libapi"
+address = "0x000644FC"
+name = "InitHeap"
+
+[stats]
+skips = 0
+stubs = 25
+game_functions = 1458
+psyq_functions = 103
+passthroughs = 8
+total_functions = 1561
+
+[binary]
+total_data_size = 0
+text_size = 430080
+total_code_size = 430080
+entry_point = "0x0005B274"
+text_start = "0x00010000"
+path = "local/extracted/EURO2.GAM"
+

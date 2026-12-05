@@ -1,0 +1,82 @@
+# ============================================================================
+# Datos que NUNCA deben entrar al repositorio
+# ============================================================================
+local/
+original-game/
+extracted/
+generated-assets/
+generated/recomp/
+traces-private/
+bios/
+build/
+
+# Copias del juego, imágenes de disco, ejecutables extraídos
+*.bin
+*.cue
+*.iso
+*.chd
+*.pbp
+*.dat
+*.dir
+*.gam
+*.wad
+*.img
+*.vag
+*.xa
+*.str
+*.mov
+*.mp4
+*.png
+*.jpg
+*.jpeg
+*.bmp
+*.tga
+*.tim
+*.ps-x-exe
+EBOOT.PBP
+KEYS.BIN
+
+# Trazas, volcados y capturas
+*.trace
+*.snap
+*.dump
+*.sav
+*.mcr
+*.mcd
+*.hpsave
+
+# Python
+__pycache__/
+*.py[cod]
+
+# Salidas de compilación
+target/
+.cache/
+*.o
+*.obj
+*.a
+*.lib
+*.so
+*.dll
+*.exe
+*.pdb
+*.ilk
+*.dSYM/
+CMakeFiles/
+CMakeCache.txt
+cmake-build-*/
+compile_commands.json
+
+# Entornos y secretos
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+
+# Sistema
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp

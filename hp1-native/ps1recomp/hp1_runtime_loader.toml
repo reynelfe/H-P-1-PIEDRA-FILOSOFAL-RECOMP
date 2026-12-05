@@ -1,0 +1,29 @@
+[game]
+name = "Harry Potter and the Philosopher's Stone"
+serial = "SLES-03663"
+
+# Las rutas son relativas a hp1-native/ (el CWD del runtime).
+# Tarjetas del proyecto (128 KiB, formateadas). Solo se usan con PS1_CARD=1;
+# por defecto el runtime arranca sin tarjeta (ver GOAL.md).
+[paths]
+memcard_dir = "memcards"
+
+[disc]
+cue_path = "../Harry Potter and the Philosopher's Stone (Europe) (Es,It,Pt).cue"
+exe_path = "local/extracted/SLES_036.63"
+
+[video]
+width = 640
+height = 480
+res_scale = 1
+vsync = true
+
+[audio]
+volume = 60
+mute = false
+
+# Bloque `info` de libgpu: `LoadImage` recorta cada subida contra
+# info.w/info.h (PsyQ sys.c).  El ResetGraph del overlay está hleado y sin
+# esto los deja a 0, así que ninguna textura llega a VRAM.
+[timing]
+gpu_info_addr = "0x6FB56"

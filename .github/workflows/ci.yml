@@ -1,0 +1,84 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  rust:
+    name: Rust (fmt, clippy, test, build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: hp1-native
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - name: Format
+        run: cargo fmt --check
+      - name: Clippy
+        run: cargo clippy --all-targets -- -D warnings
+      - name: Test
+        run: cargo test --all-targets
+      - name: Build release
+        run: cargo build --release
+
+  python:
+    name: Python (sintaxis y TOML)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compilar scripts
+        run: |
+          python3 -m py_compile hp1-native/tools/*.py hp1-native/ps1recomp/*.py
+          rm -rf hp1-native/tools/__pycache__ hp1-native/ps1recomp/__pycache__
+      - name: Validar TOML del runtime
+        run: |
+          python3 - <<'PY'
+          import glob, tomllib
+          for path in glob.glob("hp1-native/ps1recomp/*.toml"):
+              with open(path, "rb") as fh:
+                  tomllib.load(fh)
+              print("ok", path)
+          PY
+
+  no-game-data:
+    name: Sin datos del juego
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rechazar imágenes, BIOS y artefactos
+        run: |
+          set -euo pipefail
+          bad="$(git ls-files | grep -Ei '\.(bin|cue|iso|chd|pbp|dat|dir|gam|wad|img|vag|xa|str|mov|mp4|mcr|mcd|hpsave|ppm|sav|ps-x-exe)$|\.boot\.exe$' || true)"
+          if [ -n "$bad" ]; then
+            echo "ERROR: archivos de juego o volcados versionados:"
+            echo "$bad"
+            exit 1
+          fi
+          bad="$(git ls-files | grep -E '(^|/)(bios|memcards|saves|original-game|extracted|generated-assets|traces-private|local)/' || true)"
+          if [ -n "$bad" ]; then
+            echo "ERROR: directorios privados versionados:"
+            echo "$bad"
+            exit 1
+          fi
+          echo "OK: sin datos del juego"
+      - name: Rechazar archivos grandes
+        run: |
+          set -euo pipefail
+          git ls-files -z | while IFS= read -r -d '' f; do
+            size=$(wc -c < "$f")
+            if [ "$size" -gt 5242880 ]; then
+              echo "ERROR: $f pesa $size bytes (> 5 MiB)"
+              exit 1
+            fi
+          done
+          echo "OK: ningún archivo supera 5 MiB"
