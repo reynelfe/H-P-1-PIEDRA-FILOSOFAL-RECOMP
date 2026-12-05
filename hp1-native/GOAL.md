@@ -291,7 +291,7 @@ Cada hito se documenta en `docs/architecture/ps1recomp-poc.md`; al cerrar,
 - **Persistencia** — el build vivo está en `local/ps1recomp/build/` y el
   archivo histórico en `local/artifacts/` (config, generado, logs, métricas,
   capturas y notas). No se usa `/tmp/opencode` para este proyecto. Detalle en
-  `local/artifacts/README.md`.
+  [`docs/session-notes/artifacts-inventory.md`](docs/session-notes/artifacts-inventory.md).
 - Reproducción base:
   ```bash
   HP1_SKIP_CDINIT=1 HP1_PRELOAD_OVERLAY_DIR=1 HP1_FORCE_AUDIO_CONSUME=1 \

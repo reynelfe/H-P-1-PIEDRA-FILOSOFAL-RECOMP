@@ -54,7 +54,8 @@ directamente a GP0.
 - `local/ps1recomp/build/`: build vivo (configuración, `recompiled*.cpp`,
   logs de CMake/runtime, `vram.ppm`, `pacing.log`).
 - `local/artifacts/`: archivo histórico (config, generado, logs, métricas,
-  capturas y notas). Ver `local/artifacts/README.md`.
+  capturas y notas). Ver el
+  [`inventario de artefactos`](../docs/session-notes/artifacts-inventory.md).
 - **No se usa `/tmp/opencode` para este proyecto.** Los scripts y documentos
   apuntan a rutas dentro de `hp1-native/`.
 

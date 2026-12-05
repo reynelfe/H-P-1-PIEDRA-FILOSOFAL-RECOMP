@@ -4,10 +4,11 @@
 - **Objetivo:** comprobar si PS1Recomp puede analizar, recompilar y ejecutar el
   ejecutable principal de SLES-03663 sin emulador MIPS.
 - **Resultado:** análisis y recompilación correctos; runtime compilado y en
-  **bring-up** (aún sin frame válido).
+  **bring-up** (título, idioma, menú y prólogo visibles; escena 3D pendiente).
 - **Persistencia:** build vivo en `local/ps1recomp/build/`; archivo histórico
   en `local/artifacts/` (config, generado, logs, métricas, capturas y notas).
-  Ver `local/artifacts/README.md`. No se usa `/tmp/opencode` para este proyecto.
+  Ver el [`inventario de artefactos`](../session-notes/artifacts-inventory.md).
+  No se usa `/tmp/opencode` para este proyecto.
 
 ## Versiones
 

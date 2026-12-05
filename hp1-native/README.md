@@ -40,7 +40,8 @@ El trabajo de bring-up se guarda **dentro del proyecto**, no en `/tmp`:
 - `local/ps1recomp/build/`: build vivo (configuración, C++ generado, logs de
   CMake/runtime, `vram.ppm`, `pacing.log`).
 - `local/artifacts/`: archivo histórico (config, generado, logs, métricas,
-  capturas y notas). Ver [`local/artifacts/README.md`](local/artifacts/README.md).
+  capturas y notas). Ver el
+  [`inventario de artefactos`](docs/session-notes/artifacts-inventory.md).
 
 `ps1recomp/build_loader.sh` escribe en `local/ps1recomp/build/`; ninguna
 herramienta del proyecto usa `/tmp/opencode`.
